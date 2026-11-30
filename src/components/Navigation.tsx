@@ -30,13 +30,13 @@ export default function Navigation() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#060B16]/85 backdrop-blur-xl supports-[backdrop-filter]:bg-[#060B16]/75 print:hidden">
       <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-blue-500/30 to-transparent pointer-events-none" />
-      <nav className="container flex h-[76px] items-center justify-between gap-4">
+      <nav className="container flex h-[84px] sm:h-[92px] items-center justify-between gap-4">
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-3 group shrink-0">
+        <Link href="/" className="flex items-center gap-3 group shrink-0 -ml-2">
           <img
             src="/logo_transparent.png"
             alt="Capital Bridge Solutions"
-            className="h-14 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+            className="h-16 sm:h-[76px] lg:h-[82px] w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
           />
         </Link>
 
@@ -58,7 +58,7 @@ export default function Navigation() {
               >
                 {item.name}
                 {isActive && (
-                  <span className="absolute inset-x-3 -bottom-[19px] h-[2px] bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full" />
+                  <span className="absolute inset-x-3 -bottom-[27px] h-[2px] bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full" />
                 )}
               </Link>
             );

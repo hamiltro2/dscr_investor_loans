@@ -466,7 +466,7 @@ export default function BlogPage() {
       </section>
 
       {/* Silo Navigation Menu */}
-      <nav className="sticky top-20 z-40 bg-dark-950/85 backdrop-blur-md border-b border-white/5 py-4 shadow-md">
+      <nav className="sticky top-[84px] sm:top-[92px] z-40 bg-dark-950/85 backdrop-blur-md border-b border-white/5 py-4 shadow-md">
         <div className="container mx-auto px-4">
           <div className="flex flex-wrap justify-center gap-3">
             {silos.map((silo) => (
