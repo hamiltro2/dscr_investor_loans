@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import Link from 'next/link';
+import { Plus, Minus, Phone, ArrowRight } from 'lucide-react';
 import { trackFAQClick } from './IntentTracking';
 
 interface FAQItem {
@@ -10,67 +11,53 @@ interface FAQItem {
 }
 
 export function FAQ() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const faqs: FAQItem[] = [
     {
-      question: "Can I get a DSCR loan with bad credit or a low credit score?",
-      answer: "Yes! At Capital Bridge Solutions, we understand that credit challenges happen. While traditional lenders may turn you away, our flexible programs can help you secure financing with credit scores as low as 620 for purchases. If you are looking to refinance an existing property, we can help borrowers with credit scores as low as 500. We focus on the property's income potential rather than just your credit score."
+      question: 'Can I qualify for a DSCR loan if I am self-employed or write off income?',
+      answer:
+        'Absolutely. Unlike conventional banks, our DSCR investment loans do not require personal tax returns, W-2s, or employment verification. Qualification is reviewed strictly on the property’s rental income and equity position, making it ideal for self-employed investors, 1099 earners, and business owners.',
     },
     {
-      question: "Why should I choose Capital Bridge Solutions over other lenders like Kiavi or AngelOak?",
-      answer: "Capital Bridge Solutions stands out from competitors like Kiavi and AngelOak because we offer one-on-one professional expertise in real estate investing. You get direct access to a professional real estate investor who will help you analyze and fund your deals, even on Saturdays."
+      question: 'What credit score is required for DSCR or private equity financing?',
+      answer:
+        'Our standard DSCR purchase programs start at a 620 credit score, and for refinances or equity-backed solutions we can review scenarios down to 500 depending on loan-to-value and property cash flow.',
     },
     {
-      question: "I'm self-employed - can I still qualify for an investment property loan?",
-      answer: "Absolutely! Being self-employed is not a barrier with our DSCR loan programs. Unlike traditional mortgages, we don't require tax returns, W-2s, or employment verification. We qualify you based on the rental income from the investment property, making it perfect for self-employed investors, business owners, and entrepreneurs."
+      question: 'How fast can Capital Bridge Solutions review and close a deal?',
+      answer:
+        'We deliver initial scenario reviews within 24–48 hours and can arrange closings in as fast as 7–10 business days on time-sensitive bridge, hard money, and 2nd-lien equity rescue transactions, or 2–3 weeks on standard 30-year DSCR loans.',
     },
     {
-      question: "What if I don't want to show my tax returns?",
-      answer: "No problem! Our DSCR loans are specifically designed for investors who prefer not to share tax returns. We qualify you based on the property's rental income and your credit score. This is ideal for investors with complex tax situations, multiple income sources, or those who simply value their privacy."
+      question: 'Can I keep my low-rate 1st mortgage when curing a default or pulling equity?',
+      answer:
+        'Yes. If you hold a 2.5%–4.5% first mortgage, we do not force you to refinance out of it. We can arrange a standalone 2nd-position loan—with an optional 12-month equity-funded payment reserve—to cure arrears, pay off a maturing 2nd lien, or unlock equity while leaving your 1st mortgage completely untouched.',
     },
     {
-      question: "How much do you charge in points, and are there hidden fees?",
-      answer: "We believe in transparent, competitive pricing. For loans over $450,000, we charge only 0.75% in points - significantly lower than many competitors. There are no hidden fees or surprises. All costs are clearly disclosed upfront, including appraisal, processing, and closing costs."
+      question: 'How much do you charge in origination points, and are there hidden fees?',
+      answer:
+        'We believe in transparent, institutional pricing. On qualifying DSCR loans over $450,000, our origination starts at just 0.75%—often saving thousands compared to typical 2–3 point structures. All third-party title, escrow, and appraisal costs are disclosed clearly upfront.',
     },
     {
-      question: "What's the lowest interest rate I can get?",
-      answer: "We work hard to get you the lowest rate possible based on your circumstances. Rates start as low as 5.5% for well-qualified borrowers. Your rate depends on factors like credit score, down payment, property type, and loan amount. We'll shop multiple lenders to find you the best rate available."
+      question: 'Why work with Capital Bridge Solutions instead of a large institutional call center?',
+      answer:
+        'Instead of sitting in a ticket queue with a script-reading call center rep, you work 1-on-1 with an experienced real estate financing specialist who reviews deals with you directly—including full Saturday availability when competitive offers have to go out.',
     },
     {
-      question: "How fast can I get approved and close on a property?",
-      answer: "Speed is crucial in real estate investing. We offer 24-48 hour pre-approvals and can close most loans in 2-3 weeks. For time-sensitive deals, we have expedited programs that can close even faster. Our streamlined process means less paperwork and faster decisions."
+      question: 'Do you finance Airbnb / short-term rentals and multi-property portfolios?',
+      answer:
+        'Yes. We regularly structure loans using projected short-term rental (Airbnb / VRBO) revenue, finance 1–4 unit properties, mixed-use, and small commercial assets, and support LLC vesting with no cap on total financed properties.',
     },
     {
-      question: "Can I use a DSCR loan for Airbnb or short-term rental properties?",
-      answer: "Yes! We're one of the few lenders that embrace short-term rental properties. We can use projected Airbnb income for qualification, and we understand the unique potential of vacation rentals. Whether it's a beach house, mountain cabin, or urban apartment, we have programs designed for STR investors."
+      question: 'What down payment is required for an investment property purchase?',
+      answer:
+        'Down payments start as low as 15% for strong DSCR profiles, with 20%–25% standard across most California and nationwide markets. Cash-out refinances typically go up to 75%–80% LTV depending on property type and DSCR.',
     },
-    {
-      question: "What if the property needs repairs or renovation?",
-      answer: "We offer several solutions for properties needing work. Our fix-and-flip loans provide funding for both purchase and renovation. We also have bridge loans for quick purchases, and our DSCR loans can work for properties needing minor repairs. We'll help you choose the right program for your project."
-    },
-    {
-      question: "Do you lend on multiple properties or portfolios?",
-      answer: "Absolutely! We specialize in helping investors build and expand their portfolios. We offer blanket loans for multiple properties, portfolio refinancing, and can close multiple deals simultaneously. There's no limit to how many investment properties you can finance with us."
-    },
-    {
-      question: "What down payment do I need for an investment property?",
-      answer: "Down payment requirements can start as low as 15% for highly qualified borrowers, though 20% is typical for most DSCR loans. Some programs may require 25-30% depending on your credit score and the property type. We also have creative financing solutions that may help reduce your upfront cash requirements. Let's discuss your specific situation to find the best option."
-    },
-    {
-      question: "Can I get cash out from my existing investment properties?",
-      answer: "Yes! Our cash-out refinance programs let you tap into your property's equity for new investments, renovations, or other business needs. You can typically access up to 75% of your property's value. This is a great way to leverage your existing portfolio for growth."
-    },
-    {
-      question: "What types of properties do you finance?",
-      answer: "We finance a wide range of investment properties including single-family homes, multi-family (2-4 units), condos, townhomes, mixed-use properties, and even small commercial properties. Whether it's a traditional rental, Airbnb, or fix-and-flip, we have a loan program that fits."
-    }
   ];
 
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
-
-    // Track FAQ interaction for intent scoring
     if (openIndex !== index) {
       trackFAQClick(faqs[index].question);
     }
@@ -79,14 +66,14 @@ export function FAQ() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    'mainEntity': faqs.map((faq) => ({
+    mainEntity: faqs.map((faq) => ({
       '@type': 'Question',
-      'name': faq.question,
-      'acceptedAnswer': {
+      name: faq.question,
+      acceptedAnswer: {
         '@type': 'Answer',
-        'text': faq.answer
-      }
-    }))
+        text: faq.answer,
+      },
+    })),
   };
 
   return (
@@ -97,72 +84,90 @@ export function FAQ() {
       />
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+          <span className="inline-block text-xs font-mono font-semibold uppercase tracking-widest text-blue-600 mb-3">
+            Clarity &amp; Transparency
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
             Frequently Asked Questions
           </h2>
-          <p className="text-xl text-gray-300">
-            Real answers to real estate investors' most common concerns
+          <p className="text-base sm:text-lg text-slate-600">
+            Straight answers on rates, timelines, no-tax-return qualification, and equity structures.
           </p>
         </div>
 
-        <div className="space-y-4">
-          {faqs.map((faq, index) => (
-            <div
-              key={index}
-              className="bg-dark-900/50 rounded-xl border border-dark-800 overflow-hidden transition-all duration-300 hover:border-primary-500/30"
-            >
-              <button
-                onClick={() => toggleFAQ(index)}
-                className="w-full px-6 py-5 text-left flex items-center justify-between gap-4 transition-colors duration-300 hover:bg-dark-900/70"
-                aria-expanded={openIndex === index}
-              >
-                <h3 className="text-lg font-semibold text-white pr-4">
-                  {faq.question}
-                </h3>
-                <span className="flex-shrink-0 text-primary-400">
-                  {openIndex === index ? (
-                    <ChevronUp className="w-5 h-5" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5" />
-                  )}
-                </span>
-              </button>
-
+        <div className="space-y-3">
+          {faqs.map((faq, index) => {
+            const isOpen = openIndex === index;
+            return (
               <div
-                className={`transition-all duration-300 ease-in-out ${openIndex === index ? 'max-h-96' : 'max-h-0'
-                  } overflow-hidden`}
+                key={index}
+                className={`rounded-2xl border transition-all duration-200 ${
+                  isOpen
+                    ? 'bg-white border-blue-200 shadow-[0_12px_30px_-12px_rgba(37,99,235,0.14)]'
+                    : 'bg-white border-slate-200/90 hover:border-slate-300'
+                }`}
               >
-                <div className="px-6 pb-5">
-                  <p className="text-gray-300 leading-relaxed">
-                    {faq.answer}
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleFAQ(index)}
+                  className="w-full px-6 py-5 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  aria-expanded={isOpen}
+                >
+                  <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 pr-2">
+                    {faq.question}
+                  </h3>
+                  <span
+                    className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                      isOpen
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  </span>
+                </button>
+
+                {isOpen && (
+                  <div className="px-6 pb-6 pt-0">
+                    <p className="text-slate-600 text-sm sm:text-[15px] leading-relaxed">
+                      {faq.answer}
+                    </p>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        <div className="mt-12 text-center">
-          <div className="bg-primary-500/10 border border-primary-500/30 rounded-xl p-8 max-w-2xl mx-auto mb-8">
-            <h3 className="text-2xl font-bold text-white mb-3">We're Here to Help!</h3>
-            <p className="text-gray-300 text-lg">
-              We'll just speak with you about your real estate goals and make that happen for you! Give us a call today.
+        {/* Bottom Advisory Strip */}
+        <div className="mt-12 rounded-3xl bg-[#060B16] border border-slate-800 p-8 sm:p-10 text-center text-white relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/15 via-transparent to-emerald-500/15 pointer-events-none" />
+          <div className="relative space-y-5">
+            <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Have a Specific Deal You Want Reviewed Today?
+            </h3>
+            <p className="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
+              Speak directly with our California &amp; nationwide investor desk—no call centers, no obligation.
             </p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="tel:+19493393555"
-              className="btn-primary"
-              onClick={() => window.gtag && window.gtag('event', 'conversion', { 'send_to': 'AW-1002915679/nvg3CMaA2J4bEN-Ond4D' })}
-            >
-              Call (949) 339-3555
-            </a>
-            <a
-              href="/get-started"
-              className="btn-secondary"
-            >
-              Get Pre-Approved
-            </a>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-1">
+              <a
+                href="tel:+19493393555"
+                className="btn-primary text-sm px-6 py-3"
+                onClick={() =>
+                  window.gtag &&
+                  window.gtag('event', 'conversion', {
+                    send_to: 'AW-1002915679/nvg3CMaA2J4bEN-Ond4D',
+                  })
+                }
+              >
+                <Phone className="w-4 h-4" />
+                <span>Call (949) 339-3555</span>
+              </a>
+              <Link href="/get-started" className="btn-emerald text-sm px-6 py-3">
+                <span>Start 60-Second Review</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

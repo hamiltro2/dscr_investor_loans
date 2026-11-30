@@ -12,11 +12,10 @@ function HeadlineContent() {
 
   useEffect(() => {
     if (rawKeyword) {
-      // Clean and title case the keyword
       const cleaned = rawKeyword
         .replace(/\+/g, ' ')
         .split(' ')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
         .join(' ');
       setKeyword(cleaned);
     }
@@ -25,18 +24,12 @@ function HeadlineContent() {
     }
   }, [rawKeyword, rawOffer]);
 
-  // Special Offer Design
   if (offer === '500credit') {
     return (
-      <h1 className="title-glow font-display text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none mb-4 animate-[fadeIn_0.5s_ease-in-out]">
-        <span className="block text-white font-light text-xl sm:text-2xl uppercase tracking-[0.2em] mb-4 opacity-80">
-          New Loan Program
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-gray-300 pb-2">
-          500+ Credit Score
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-blue-200 -mt-2 pb-4">
-          65% LTV Single Family
+      <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-[-0.03em] leading-[1.06] text-white animate-fadeIn">
+        500+ Credit Score{' '}
+        <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-blue-400 to-emerald-300">
+          Investor Financing
         </span>
       </h1>
     );
@@ -44,15 +37,13 @@ function HeadlineContent() {
 
   if (offer === 'rate599') {
     return (
-      <h1 className="title-glow font-display text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none mb-4 animate-[fadeIn_0.5s_ease-in-out]">
-        <span className="block text-white font-light text-xl sm:text-2xl uppercase tracking-[0.2em] mb-4 opacity-80">
-          Special Rate Offer
+      <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-[-0.03em] leading-[1.06] text-white animate-fadeIn">
+        DSCR Loans From{' '}
+        <span className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-cyan-300 to-blue-400">
+          5.99% Fixed
         </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-gray-300 pb-2">
-          DSCR Loans from 5.99%
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-blue-200 -mt-2 pb-4">
-          No W-2 or Tax Returns Required
+        <span className="block text-2xl sm:text-3xl font-semibold text-slate-300 mt-3 tracking-tight">
+          Zero W-2s or Personal Tax Returns Required
         </span>
       </h1>
     );
@@ -60,15 +51,10 @@ function HeadlineContent() {
 
   if (offer === 'taxwriteoffs') {
     return (
-      <h1 className="title-glow font-display text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none mb-4 animate-[fadeIn_0.5s_ease-in-out]">
-        <span className="block text-white font-light text-xl sm:text-2xl uppercase tracking-[0.2em] mb-4 opacity-80">
-          Self-Employed Solution
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-gray-300 pb-2">
-          Denied Due to Tax Write-Offs?
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-blue-200 -mt-2 pb-4">
-          DSCR Loans with No W-2 or Tax Returns
+      <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-[-0.03em] leading-[1.06] text-white animate-fadeIn">
+        Denied Over Tax Write-Offs?{' '}
+        <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-blue-400 to-emerald-300">
+          Qualify on Property Cash Flow.
         </span>
       </h1>
     );
@@ -76,69 +62,48 @@ function HeadlineContent() {
 
   if (offer === 'secondmortgage') {
     return (
-      <h1 className="title-glow font-display text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none mb-4 animate-[fadeIn_0.5s_ease-in-out]">
-        <span className="block text-white font-light text-xl sm:text-2xl uppercase tracking-[0.2em] mb-4 opacity-80">
-          Home Equity 2nd Mortgages
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-gray-300 pb-2">
-          Up To $1,000,000 Limit
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-blue-200 -mt-2 pb-4">
-          30-Yr Fixed / 10-Yr Interest Only
+      <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-[-0.03em] leading-[1.06] text-white animate-fadeIn">
+        Keep Your Low 1st Mortgage.{' '}
+        <span className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-cyan-300 to-blue-400">
+          Tap Up to $1M via 2nd Lien.
         </span>
       </h1>
     );
   }
 
-  // Dynamic Keyword Injection Design
   if (keyword) {
     return (
-      <h1 className="title-glow font-display text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none mb-4 animate-[fadeIn_0.5s_ease-in-out]">
-        <span className="block text-white font-light text-xl sm:text-2xl uppercase tracking-[0.2em] mb-4 opacity-80">
-          Looking For
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-gray-300 pb-2">
-          The Best Rates On
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-blue-200 -mt-2 pb-4">
+      <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-[-0.03em] leading-[1.06] text-white animate-fadeIn">
+        Institutional Terms on{' '}
+        <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-blue-400 to-emerald-300">
           {keyword}
         </span>
       </h1>
     );
   }
 
-  // Fallback / Organic Design
   return (
-    <h1 className="title-glow font-display text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none mb-4">
-      <span className="block text-white font-light text-xl sm:text-2xl uppercase tracking-[0.2em] mb-4 opacity-80">
-        Our Promise
-      </span>
-      <span className="block bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-gray-300 pb-2">
-        No Investor
-      </span>
-      <span className="block bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-gray-300 -mt-2 pb-4">
-        Left Behind
+    <h1 className="font-display text-4xl sm:text-5xl lg:text-[60px] font-extrabold tracking-[-0.032em] leading-[1.05] text-white">
+      Private Capital Built for{' '}
+      <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-blue-400 to-emerald-300">
+        Speed &amp; Scale.
       </span>
     </h1>
   );
 }
 
-// Wrapping in Suspense is mandatory when using useSearchParams to prevent de-opting the entire page from static generation
 export function DynamicHeroHeadline() {
   return (
-    <Suspense fallback={
-      <h1 className="title-glow font-display text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none mb-4">
-        <span className="block text-white font-light text-xl sm:text-2xl uppercase tracking-[0.2em] mb-4 opacity-80">
-          Our Promise
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-gray-300 pb-2">
-          No Investor
-        </span>
-        <span className="block bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-gray-300 -mt-2 pb-4">
-          Left Behind
-        </span>
-      </h1>
-    }>
+    <Suspense
+      fallback={
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-[60px] font-extrabold tracking-[-0.032em] leading-[1.05] text-white">
+          Private Capital Built for{' '}
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-blue-400 to-emerald-300">
+            Speed &amp; Scale.
+          </span>
+        </h1>
+      }
+    >
       <HeadlineContent />
     </Suspense>
   );

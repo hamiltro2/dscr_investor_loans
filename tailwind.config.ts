@@ -10,12 +10,21 @@ const config: Config = {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: {
+        DEFAULT: "1.25rem",
+        sm: "1.5rem",
+        lg: "2rem",
+      },
       screens: {
-        "2xl": "1400px",
+        "2xl": "1360px",
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
+        display: ["var(--font-jakarta)", "var(--font-inter)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -25,17 +34,17 @@ const config: Config = {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
-          50: "#f0f9ff",
-          100: "#e0f2fe",
-          200: "#bae6fd",
+          50: "#eff6ff",
+          100: "#dbeafe",
+          200: "#bfdbfe",
           300: "#7dd3fc",
           400: "#38bdf8",
-          500: "#0ea5e9",
-          600: "#0284c7",
-          700: "#0369a1",
-          800: "#075985",
-          900: "#0c4a6e",
-          950: "#082f49",
+          500: "#2563eb",
+          600: "#1d4ed8",
+          700: "#1e40af",
+          800: "#1e3a8a",
+          900: "#172554",
+          950: "#0b1536",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -62,17 +71,22 @@ const config: Config = {
           foreground: "hsl(var(--card-foreground))",
         },
         dark: {
-          50: "#f6f6f7",
-          100: "#e1e3e6",
-          200: "#c2c5cb",
-          300: "#9ba0aa",
-          400: "#757b88",
-          500: "#5c626f",
-          600: "#484d58",
-          700: "#3a3e47",
-          800: "#2f3238",
-          900: "#1f2024",
-          950: "#18191c",
+          50: "#f8fafc",
+          100: "#f1f5f9",
+          200: "#cbd5e1",
+          300: "#94a3b8",
+          400: "#64748b",
+          500: "#475569",
+          600: "#334155",
+          700: "#1e293b",
+          800: "#131c31",
+          900: "#0b1222",
+          950: "#060b16",
+        },
+        champagne: {
+          300: "#fcd34d",
+          400: "#fbbf24",
+          500: "#f59e0b",
         },
       },
       borderRadius: {
@@ -93,11 +107,21 @@ const config: Config = {
           "0%": { transform: "translateX(-100%)" },
           "100%": { transform: "translateX(0%)" },
         },
+        "fadeIn": {
+          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        "float": {
+          "0%, 100%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "slideIn": "slideIn 2s ease-out 0.5s forwards",
+        "fadeIn": "fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "float": "float 6s ease-in-out infinite",
       },
       backgroundImage: {
         "gradient-dark":

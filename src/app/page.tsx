@@ -1,646 +1,788 @@
 'use client';
 
-import { Zap, TrendingDown, Users, Target, Clock, Star } from 'lucide-react'
-import Link from 'next/link'
-import Image from 'next/image'
-import { useState } from 'react'
-import { TypewriterText } from '@/components/TypewriterText'
-import { InfoCard } from '@/components/InfoCard'
-import { FAQ } from '@/components/FAQ'
-import { AIOptimizedContent } from '@/components/AIOptimizedContent'
-import { DynamicHeroHeadline } from '@/components/DynamicHeroHeadline'
-import { QuickCaptureForm } from '@/components/QuickCaptureForm'
-import { HeroLeadForm } from '@/components/HeroLeadForm'
-import { StickyMobileCTA } from '@/components/StickyMobileCTA'
+import { useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowRight, ArrowUpRight, CheckCircle2, Phone, X } from 'lucide-react';
+import { DynamicHeroHeadline } from '@/components/DynamicHeroHeadline';
+import { HeroLeadForm } from '@/components/HeroLeadForm';
+import { LiveDSCRStrip } from '@/components/LiveDSCRStrip';
+import { QuickCaptureForm } from '@/components/QuickCaptureForm';
+import { FAQ } from '@/components/FAQ';
+import { AIOptimizedContent } from '@/components/AIOptimizedContent';
+import { StickyMobileCTA } from '@/components/StickyMobileCTA';
+import {
+  BridgeVaultIcon,
+  CapVoiceWaveIcon,
+  CoastalPinIcon,
+  DirectAdvisorIcon,
+  EquityLockIcon,
+  NoDocShieldIcon,
+  PortfolioKeyIcon,
+  TransparentPointsIcon,
+  VelocityClockIcon,
+  VerifiedNmlsBadgeIcon,
+  WeekendDeskIcon,
+  YieldChartIcon,
+} from '@/components/icons/CBSIcons';
 
-// Declare gtag for TypeScript
 declare global {
   interface Window {
     gtag?: (...args: any[]) => void;
   }
 }
 
-
-
 export default function Home() {
   const [showDisclosureModal, setShowDisclosureModal] = useState(false);
-  const cards = [
+
+  const programs = [
     {
-      icon: Zap,
-      title: "Fast Approval Process",
-      description: "Get approved quickly with our streamlined application process designed for investors.",
-      panelTitle: "Your Path to Quick Approval",
-      bgImage: "/images/bg_fast_approval_humans.png",
-      steps: [
-        {
-          title: "Initial Consultation",
-          description: "Brief 15-minute call to understand your investment goals and requirements."
-        },
-        {
-          title: "Document Collection",
-          description: "Simple upload of essential documents through our secure portal."
-        },
-        {
-          title: "Property Analysis",
-          description: "Quick review of the investment property's potential and market value."
-        },
-        {
-          title: "Approval & Funding",
-          description: "Receive approval within 3-4 days and funding in 2-3 weeks."
-        }
-      ]
+      icon: YieldChartIcon,
+      accent: 'text-blue-600 bg-blue-50 border-blue-200/80',
+      badge: 'Rates from 5.99%',
+      title: 'DSCR Rental Loans',
+      description:
+        'Qualify strictly on property cash flow—zero W-2s, tax returns, or personal DTI limits. Ideal for 1–4 units, long-term rentals, and Airbnb / STR portfolios.',
+      bullets: ['30-year fixed & IO options', 'Up to 85% LTV purchase / 80% cash-out', 'Close cleanly inside an LLC'],
+      href: '/services',
     },
     {
-      icon: TrendingDown,
-      title: "Competitive Rates",
-      description: "Access industry-leading rates that help maximize your investment returns.",
-      panelTitle: "Understanding Our Rates",
-      bgImage: "/images/bg_competitive_rates_humans.png",
-      steps: [
-        {
-          title: "Rate Analysis",
-          description: "We analyze current market conditions to ensure you get the best possible rate."
-        },
-        {
-          title: "Custom Rate Match",
-          description: "Match you with lenders offering rates tailored to your investment strategy."
-        },
-        {
-          title: "Rate Lock",
-          description: "Lock in your rate for up to 45 days while completing your transaction."
-        },
-        {
-          title: "Rate Monitoring",
-          description: "Ongoing monitoring for refinance opportunities as rates change."
-        }
-      ]
+      icon: EquityLockIcon,
+      accent: 'text-emerald-600 bg-emerald-50 border-emerald-200/80',
+      badge: 'Keep Your Low 1st',
+      title: '2nd-Lien & Equity Rescue',
+      description:
+        'Protect an existing 2.5%–4.5% first mortgage while curing arrears, paying off a matured 2nd lien, or unlocking capital with optional 12-month payment reserves.',
+      bullets: ['Leave low-rate 1st mortgage intact', 'Optional 12-mo $0 out-of-pocket reserve', 'Close in 7–10 business days'],
+      href: '/services',
     },
     {
-      icon: Users,
-      title: "Expert Guidance",
-      description: "Our experienced team provides personalized support throughout your journey.",
-      panelTitle: "Your Support Team",
-      bgImage: "/images/bg_expert_guidance_humans.png",
-      steps: [
-        {
-          title: "Dedicated Advisor",
-          description: "Personal loan advisor to guide you through the entire process."
-        },
-        {
-          title: "Investment Strategy",
-          description: "Expert advice on structuring your investment for optimal returns."
-        },
-        {
-          title: "Market Analysis",
-          description: "Detailed market insights to help you make informed decisions."
-        },
-        {
-          title: "Ongoing Support",
-          description: "Continued assistance for future investments and portfolio growth."
-        }
-      ]
-    }
+      icon: VelocityClockIcon,
+      accent: 'text-amber-600 bg-amber-50 border-amber-200/80',
+      badge: '7–10 Bus. Days',
+      title: 'Private Money & Bridge',
+      description:
+        'Compete directly against all-cash buyers on fix-and-flips, value-add projects, and tight-escrow acquisitions without 45-day bank committees.',
+      bullets: ['Purchase + rehab funding structures', 'Balloon note & maturity takeouts', 'Fast asset-focused review'],
+      href: '/services',
+    },
+    {
+      icon: NoDocShieldIcon,
+      accent: 'text-cyan-700 bg-cyan-50 border-cyan-200/80',
+      badge: '0.75% Pts > $450K',
+      title: 'Self-Employed & No-Doc',
+      description:
+        'Engineered for entrepreneurs, 1099 operators, and multi-entity investors whose smart tax write-offs disqualify them at traditional retail banks.',
+      bullets: ['No tax returns or paystubs', 'Bank statement & asset-depletion paths', 'Unlimited financed properties'],
+      href: '/blog/best-lenders-self-employed-california',
+    },
+  ];
+
+  const advantages = [
+    {
+      icon: DirectAdvisorIcon,
+      title: '1-on-1 Investor Advisory Desk',
+      description:
+        'Work directly with seasoned real estate financing specialists who review deal math alongside you—never bounced around a call-center ticket queue.',
+    },
+    {
+      icon: WeekendDeskIcon,
+      title: 'Full Saturday Availability',
+      description:
+        'Competitive deals happen on weekends. While big-box institutions shut down Friday at 5 PM, our desk runs numbers and reviews scenarios on Saturdays.',
+    },
+    {
+      icon: TransparentPointsIcon,
+      title: '0.75% Points on Loans Over $450K',
+      description:
+        'Institutional-grade pricing transparency with zero junk fees—saving investors thousands upfront compared to typical 2–3 point retail structures.',
+    },
+    {
+      icon: PortfolioKeyIcon,
+      title: 'Built for Complex Portfolios & LLCs',
+      description:
+        'Seamless closing in LLCs, Trusts, and multi-entity structures with no cap on total properties financed across California and all 50 states.',
+    },
+  ];
+
+  const caMarkets = [
+    {
+      name: 'Los Angeles',
+      avg: '$825K',
+      yield: '4.8%',
+      dscr: '1.15x',
+      desc: 'Single-family, 2–4 unit multiplexes, and coastal value-add from Echo Park to Venice.',
+      href: '/locations/california/los-angeles',
+    },
+    {
+      name: 'Orange County',
+      avg: '$955K',
+      yield: '4.5%',
+      dscr: '1.18x',
+      desc: 'Premier coastal and luxury equity markets—home to our Southern California headquarters.',
+      href: '/locations/california/orange-county',
+    },
+    {
+      name: 'San Diego',
+      avg: '$795K',
+      yield: '5.2%',
+      dscr: '1.22x',
+      desc: 'Strong rental fundamentals driven by biotech, defense, and coastal vacation demand.',
+      href: '/locations/california/san-diego',
+    },
+    {
+      name: 'San Francisco',
+      avg: '$1.43M',
+      yield: '3.9%',
+      dscr: '1.08x',
+      desc: 'High-equity Bay Area rentals, jumbo DSCR, and low-LTV equity structures.',
+      href: '/locations/california/san-francisco',
+    },
+    {
+      name: 'Sacramento',
+      avg: '$525K',
+      yield: '6.1%',
+      dscr: '1.35x',
+      desc: 'Leading California cash-flow yields with high DSCR ratios and strong renter absorption.',
+      href: '/locations/california/sacramento',
+    },
+    {
+      name: 'Complete CA Guide',
+      avg: 'All 58',
+      yield: 'Counties',
+      dscr: '5.99%+',
+      desc: 'Full 2026 California DSCR requirements, county rent benchmarks, and program comparisons.',
+      href: '/locations/california/dscr-loans',
+    },
   ];
 
   const testimonials = [
     {
       author: {
         name: 'Michael Thompson',
-        role: 'Real Estate Investor',
-        location: 'San Francisco, CA'
+        role: 'Portfolio Investor',
+        location: 'San Francisco, CA',
       },
-      body: 'Their DSCR loan program helped me expand my portfolio from 3 to 12 properties in just 18 months. The streamlined process and competitive rates made scaling my business possible.',
-      highlight: 'Portfolio expanded from 3 to 12 properties'
+      body: 'Their DSCR loan structures helped me scale from 3 to 12 properties in 18 months. Clean numbers, responsive direct communication, and zero tax-return friction.',
+      highlight: 'Scaled 3 → 12 Properties',
     },
     {
       author: {
         name: 'Sandra Martinez',
-        role: 'Commercial Property Developer',
-        location: 'Austin, TX'
+        role: 'Commercial Developer',
+        location: 'Austin, TX',
       },
-      body: 'The construction loan terms were exactly what we needed for our mixed-use development. Their team understood the complexities of our project and provided solutions at every step.',
-      highlight: '$14M mixed-use development funded'
+      body: 'The financing terms fit our mixed-use timeline down to the day. Their team understood entity vesting and draw schedules immediately without bank committee delays.',
+      highlight: '$14M Mixed-Use Funded',
     },
     {
       author: {
         name: 'Robert Chen',
-        role: 'Multi-Family Investor',
-        location: 'Seattle, WA'
+        role: 'Multi-Family Principal',
+        location: 'Seattle, WA',
       },
-      body: 'Refinancing our portfolio of apartment buildings was seamless. Their expertise in multi-family properties and market-leading rates saved us thousands in monthly payments.',
-      highlight: '$2.3M annual savings through refinancing'
-    }
-  ];
-
-  const highlights = [
-    {
-      title: "Quick Pre-Approval in 24-48 Hours",
-      description: "Get a fast response on your investment property loan application."
+      body: 'Restructuring our apartment portfolio was seamless. Transparent upfront pricing and market-leading terms unlocked significant monthly cash-flow improvements.',
+      highlight: '$2.3M Annual Debt Relief',
     },
-    {
-      title: "No Tax Returns Required & Self-Employed",
-      description: "Streamlined documentation process focused on the property's income potential."
-    },
-    {
-      title: "Rates Starting at 5.99%",
-      description: "Competitive rates for your investment property financing needs."
-    }
   ];
 
   return (
-    <main className="min-h-screen">
-      {/* Hero Section */}
-      <section className="relative isolate pt-14 pb-10 overflow-hidden">
-        {/* Background Image with Blur, Darkening, and Theme Gradient Blending */}
+    <main className="min-h-screen bg-[#060B16]">
+      {/* =====================================================================
+          BAND 1: ABOVE-THE-FOLD SPLIT ARCHITECTURAL HERO (LUMINOUS OBSIDIAN)
+         ===================================================================== */}
+      <section className="relative isolate overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-20">
+        {/* Subtle Architectural Background + Luminous Mesh */}
         <div className="absolute inset-0 -z-10">
-          <Image 
-            src="/images/cbs_frontpage_hero_hd_1.jpg" 
-            alt="Real estate wealth building" 
+          <Image
+            src="/images/cbs_frontpage_hero_hd_1.jpg"
+            alt="California investment real estate"
             fill
             priority
-            quality={100}
+            quality={95}
             sizes="100vw"
-            className="object-cover object-center"
+            className="object-cover object-center opacity-25 scale-[1.02]"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-dark-950/40 via-transparent to-dark-950/90" />
-          <div className="absolute inset-0 bg-gradient-radial from-primary-500/10 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#060B16]/90 via-[#060B16]/80 to-[#060B16]" />
+          <div className="absolute inset-0 bg-arch-grid opacity-70" />
+          <div className="absolute -top-32 left-1/4 w-[620px] h-[420px] rounded-full bg-blue-600/20 blur-[130px] pointer-events-none" />
+          <div className="absolute bottom-0 right-1/5 w-[520px] h-[360px] rounded-full bg-emerald-500/15 blur-[130px] pointer-events-none" />
         </div>
-        
-        <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Top Section: Text */}
-          <div className="max-w-6xl mx-auto text-center lg:text-left lg:pl-16">
-            <div className="space-y-6">
-              <div>
+
+        <div className="container relative">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center max-w-6xl mx-auto">
+            {/* Left 7 Columns: Authority, Headline, Vibrant Metric Pills & Instant Actions */}
+            <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
+              {/* Institutional Live Credential Pill */}
+              <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.12] backdrop-blur-md">
+                <VerifiedNmlsBadgeIcon className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span className="text-xs font-mono font-semibold text-slate-200 tracking-wide">
+                  NMLS #252085 • California &amp; All 50 States
+                </span>
+                <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-500" />
+                <span className="hidden sm:inline text-xs font-medium text-emerald-300">
+                  Open Mon–Sat
+                </span>
+              </div>
+
+              <div className="space-y-4">
                 <DynamicHeroHeadline />
-                <p 
-                  className="text-xl text-white font-medium max-w-2xl mx-auto lg:mx-0"
-                  style={{ textShadow: '0 2px 4px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.9)' }}
-                >
-                  Direct-to-borrower financing. Experience our streamlined process and close your investment fast!
+                <p className="text-base sm:text-lg text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                  Asset-based DSCR loans, surgical 2nd-lien equity solutions, and private investor capital. Review your scenario in 24 hours and close in{' '}
+                  <span className="text-white font-semibold">7–10 business days</span> with zero tax returns required.
                 </p>
               </div>
 
-              {/* Highlights & Social Proof */}
-              <div className="flex flex-wrap gap-4 items-center justify-center lg:justify-start">
-                <div className="flex items-center gap-2 px-4 py-2 bg-dark-800/50 rounded-full border border-dark-700/50">
-                  <span className="text-white font-medium text-lg">5.99%</span>
-                  <span className="text-dark-300 text-sm">Rates From</span>
-                </div>
-                <div className="flex items-center gap-2 px-4 py-2 bg-dark-800/50 rounded-full border border-dark-700/50">
-                  <span className="text-white font-medium text-lg">15%</span>
-                  <span className="text-dark-300 text-sm">Down Payment</span>
-                </div>
-                <div className="flex items-center gap-2 px-4 py-2 bg-dark-800/50 rounded-full border border-emerald-500/30">
-                  <span className="text-emerald-400 font-medium text-sm uppercase tracking-wider">Fast Closing</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Lead Capture & Form Section */}
-      <section className="relative isolate pt-6 pb-6 sm:pb-8 bg-dark-950 overflow-hidden">
-        <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Bottom Layout: Video (Left) + Form (Right) */}
-          <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-12 lg:gap-20 w-full max-w-6xl mx-auto pt-4 lg:pl-16">
-            
-            {/* Left Column: Pain-Point Hero Image & Socials */}
-            <div className="w-full lg:w-auto flex flex-col items-center lg:items-start flex-shrink-0">
-              {/* Pain-Point Hero Card */}
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10 group w-[380px] max-w-full z-10">
-                <div className="absolute -inset-1 bg-gradient-to-r from-amber-500/20 to-red-500/20 blur opacity-50"></div>
-                <div className="relative rounded-xl overflow-hidden bg-dark-900 border border-white/5">
-                  {/* Hero Image */}
-                  <div className="relative aspect-[3/4] overflow-hidden">
-                    <img 
-                      src="/images/investor_pain_point_hero.png" 
-                      alt="Real estate investor who lost a deal to a cash buyer"
-                      className="w-full h-full object-cover scale-[1.02] contrast-[1.05] saturate-[1.1] brightness-[0.85]"
-                    />
-                    {/* Dark gradient overlay for text readability */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/60 pointer-events-none"></div>
-                    
-                    {/* Top badge */}
-                    <div className="absolute top-4 left-4 flex items-center gap-2">
-                      <div className="px-3 py-1.5 bg-red-600/90 backdrop-blur-sm rounded-full flex items-center gap-1.5 shadow-lg">
-                        <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126z" /></svg>
-                        <span className="text-white text-xs font-bold uppercase tracking-wider">Sound Familiar?</span>
-                      </div>
-                    </div>
-
-                    {/* Pain point text overlay */}
-                    <div className="absolute bottom-0 left-0 right-0 p-6 space-y-3">
-                      <h3 className="text-white text-2xl sm:text-[26px] font-extrabold leading-tight tracking-tight drop-shadow-xl">
-                        Lost Another Deal<br/>
-                        <span className="text-red-400">to a Cash Buyer?</span>
-                      </h3>
-                      <p className="text-white/80 text-sm font-medium leading-relaxed drop-shadow-lg">
-                        Stop watching properties slip away while your bank takes 45+ days to close.
-                      </p>
-                      
-                      {/* Rate callout */}
-                      <div className="flex items-center gap-3 pt-1">
-                        <div className="flex items-center gap-2 px-3 py-2 bg-emerald-500/20 backdrop-blur-md rounded-lg border border-emerald-400/30">
-                          <svg className="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                          <span className="text-emerald-300 text-sm font-bold">DSCR Loans from 5.99%</span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 px-3 py-2 bg-white/10 backdrop-blur-md rounded-lg border border-white/10 w-fit">
-                        <svg className="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                        <span className="text-white/90 text-sm font-semibold">Close in 5–7 Days</span>
-                      </div>
-                    </div>
+              {/* 3 Vibrant Tabular Highlight Pills */}
+              <div className="grid grid-cols-3 gap-3 max-w-xl mx-auto lg:mx-0">
+                <div className="rounded-2xl bg-white/[0.04] border border-white/[0.1] p-3.5 sm:p-4 backdrop-blur-md text-left">
+                  <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                    DSCR From
                   </div>
+                  <div className="font-mono text-xl sm:text-2xl font-extrabold text-emerald-400 tabular-nums mt-0.5">
+                    5.99%
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">30-Yr Fixed</div>
+                </div>
+
+                <div className="rounded-2xl bg-white/[0.04] border border-white/[0.1] p-3.5 sm:p-4 backdrop-blur-md text-left">
+                  <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                    Fast Closing
+                  </div>
+                  <div className="font-mono text-xl sm:text-2xl font-extrabold text-cyan-300 tabular-nums mt-0.5">
+                    7–10d
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">Business Days</div>
+                </div>
+
+                <div className="rounded-2xl bg-white/[0.04] border border-white/[0.1] p-3.5 sm:p-4 backdrop-blur-md text-left">
+                  <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                    Points (&gt;$450K)
+                  </div>
+                  <div className="font-mono text-xl sm:text-2xl font-extrabold text-white tabular-nums mt-0.5">
+                    0.75%
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">No Junk Fees</div>
                 </div>
               </div>
 
-              {/* Social Accounts */}
-              <div className="flex items-center gap-5 pt-6 w-[380px] justify-center lg:justify-start lg:pl-4">
-                <span className="text-white/60 text-sm uppercase tracking-wider">Follow us:</span>
-                <a href="https://www.instagram.com/thecapitalbridgesolutions/" target="_blank" rel="noopener noreferrer" className="text-white/50 hover:text-pink-500 transition-colors">
-                   <svg className="w-[26px] h-[26px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                   </svg>
-                </a>
-                <a href="https://www.tiktok.com/@capitalbridgesolutions" target="_blank" rel="noopener noreferrer" className="text-white/50 hover:text-white transition-colors">
-                   <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                     <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
-                   </svg>
+              {/* Instant Voice AI + Direct Phone Action Row */}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event('openChatWidget'))}
+                  className="group inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-cyan-400/35 text-white font-semibold text-sm backdrop-blur-md transition-all cursor-pointer"
+                >
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+                  </span>
+                  <CapVoiceWaveIcon className="w-5 h-5 text-cyan-300" />
+                  <span>Analyze a Deal Live with Cap AI</span>
+                </button>
+
+                <a
+                  href="tel:+19493393555"
+                  onClick={() =>
+                    window.gtag &&
+                    window.gtag('event', 'conversion', {
+                      send_to: 'AW-1002915679/nvg3CMaA2J4bEN-Ond4D',
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-mono font-semibold text-slate-200 hover:text-white transition-colors"
+                >
+                  <Phone className="w-4 h-4 text-emerald-400" />
+                  <span>(949) 339-3555</span>
                 </a>
               </div>
             </div>
 
-            {/* Right Column: Simplified Lead Form */}
-            <div className="w-full flex-1 flex justify-center lg:justify-start">
-              <div className="relative w-full max-w-[640px] z-10 mt-8 lg:mt-0">
-                <div className="absolute -inset-1 bg-gradient-to-br from-emerald-500/30 to-blue-500/20 rounded-3xl blur-md opacity-60"></div>
-                <div className="relative bg-dark-900/90 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-4 sm:p-6 pb-4">
-                  <div className="flex items-center justify-between mb-4 pl-2 border-b border-white/5 pb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-1.5 h-6 bg-emerald-500 rounded-full"></div>
-                      <h3 className="text-xl font-bold text-white tracking-wide">Get Pre-Qualified Now</h3>
+            {/* Right 5 Columns: Crisp Porcelain-White High-Trust Lead Capture Card */}
+            <div className="lg:col-span-5">
+              <div className="relative">
+                <div className="absolute -inset-1 bg-gradient-to-br from-blue-500/40 via-cyan-400/25 to-emerald-400/35 rounded-[28px] blur-lg opacity-65 pointer-events-none" />
+                <div className="relative bg-white rounded-3xl border border-slate-200/90 shadow-[0_28px_70px_-18px_rgba(2,6,23,0.8)] p-6 sm:p-7 text-slate-900">
+                  <div className="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        24–48 Hr Scenario Review
+                      </div>
+                      <h2 className="font-display text-xl font-extrabold text-slate-900 tracking-tight">
+                        Request Custom Rate Options
+                      </h2>
                     </div>
-                    {/* Advertiser Disclosure Trigger */}
                     <button
+                      type="button"
                       onClick={() => setShowDisclosureModal(true)}
-                      className="text-xs text-white/50 hover:text-white/80 transition-colors duration-300 underline"
+                      className="text-[11px] text-slate-400 hover:text-slate-700 underline transition-colors shrink-0 pt-1 cursor-pointer"
                     >
                       Disclosure
                     </button>
                   </div>
+
                   <HeroLeadForm />
                 </div>
               </div>
             </div>
-
           </div>
-          
-          <div className="text-center mt-6 mb-2 flex flex-col items-center">
-            <a
-              href="tel:+19493393555"
-              className="inline-flex items-center gap-3 text-lg sm:text-xl font-light text-white/80 hover:text-white transition-colors duration-300 mb-8"
-              onClick={() => window.gtag && window.gtag('event', 'conversion', { 'send_to': 'AW-1002915679/nvg3CMaA2J4bEN-Ond4D' })}
-            >
-              <svg className="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-              </svg>
-              Questions? Call Us: (949) 339-3555
-            </a>
-            
-            <div className="w-full max-w-4xl mx-auto mt-6 border-t border-white/5 pt-4">
-              <button
-                onClick={() => setShowDisclosureModal(true)}
-                className="text-xs text-white/40 hover:text-white/70 transition-colors duration-300 underline tracking-wide"
+        </div>
+      </section>
+
+      {/* =====================================================================
+          BAND 2: INTERACTIVE LIVE DSCR DEAL DESK STRIP
+         ===================================================================== */}
+      <LiveDSCRStrip />
+
+      {/* =====================================================================
+          BAND 3: CLEAN PORCELAIN-WHITE INSTITUTIONAL PROGRAMS & METRICS BENTO
+         ===================================================================== */}
+      <section className="relative py-20 lg:py-24 bg-[#F8FAFC] text-slate-900 bg-arch-grid-light">
+        <div className="container">
+          <div className="max-w-6xl mx-auto space-y-14">
+            {/* Section Header */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="max-w-2xl">
+                <span className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-blue-600 mb-3">
+                  <BridgeVaultIcon className="w-4 h-4" />
+                  Specialized Capital Suite
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-[-0.03em] text-slate-900 leading-tight">
+                  Engineered for Real Estate Investors Who Move Faster Than Banks.
+                </h2>
+              </div>
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700 shrink-0"
               >
-                Advertiser Disclosure
-              </button>
+                <span>Explore All Loan Programs</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-          </div>
-        </div>
-      </section>
-{/* Features Section */}
-      <section className="pt-2 pb-8 sm:pt-4 sm:pb-12 bg-dark-950">
-        <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {cards.map((card, index) => (
-              <InfoCard key={index} {...card} />
-            ))}
+
+            {/* 4 Bento Program Cards with Bespoke Dual-Tone SVG Icons */}
+            <div className="grid md:grid-cols-2 gap-6">
+              {programs.map((program) => {
+                const IconComp = program.icon;
+                return (
+                  <div
+                    key={program.title}
+                    className="group bg-white rounded-3xl border border-slate-200/90 p-7 sm:p-8 shadow-[0_10px_35px_-15px_rgba(15,23,42,0.08)] hover:shadow-[0_20px_50px_-15px_rgba(37,99,235,0.16)] hover:border-blue-300/80 transition-all duration-300 flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-4 mb-5">
+                        <div
+                          className={`w-13 h-13 p-3 rounded-2xl border ${program.accent} transition-transform duration-300 group-hover:scale-105`}
+                        >
+                          <IconComp className="w-7 h-7" />
+                        </div>
+                        <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                          {program.badge}
+                        </span>
+                      </div>
+
+                      <h3 className="font-display text-2xl font-extrabold text-slate-900 mb-2.5">
+                        {program.title}
+                      </h3>
+                      <p className="text-slate-600 text-sm sm:text-[15px] leading-relaxed mb-6">
+                        {program.description}
+                      </p>
+
+                      <ul className="space-y-2.5 mb-7">
+                        {program.bullets.map((bullet) => (
+                          <li key={bullet} className="flex items-center gap-2.5 text-sm text-slate-700 font-medium">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <Link
+                      href={program.href}
+                      className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 group-hover:text-blue-700 pt-4 border-t border-slate-100"
+                    >
+                      <span>View Program Terms</span>
+                      <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Unified Institutional Track-Record Strip */}
+            <div className="rounded-3xl bg-[#060B16] text-white p-7 sm:p-10 shadow-2xl border border-slate-800 relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-600/15 via-transparent to-emerald-500/15 pointer-events-none" />
+              <div className="relative grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 text-center lg:text-left divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+                <div className="pt-2 lg:pt-0">
+                  <div className="font-mono text-3xl sm:text-4xl font-extrabold text-emerald-400 tabular-nums">
+                    $500M+
+                  </div>
+                  <div className="text-xs sm:text-sm text-slate-300 font-medium mt-1">
+                    Investment Volume Funded
+                  </div>
+                </div>
+                <div className="pt-4 lg:pt-0 lg:pl-8">
+                  <div className="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+                    3,500+
+                  </div>
+                  <div className="text-xs sm:text-sm text-slate-300 font-medium mt-1">
+                    Real Estate Investors Served
+                  </div>
+                </div>
+                <div className="pt-4 lg:pt-0 lg:pl-8">
+                  <div className="font-mono text-3xl sm:text-4xl font-extrabold text-cyan-300 tabular-nums">
+                    24–48h
+                  </div>
+                  <div className="text-xs sm:text-sm text-slate-300 font-medium mt-1">
+                    Scenario &amp; Term Review
+                  </div>
+                </div>
+                <div className="pt-4 lg:pt-0 lg:pl-8">
+                  <div className="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+                    50 States
+                  </div>
+                  <div className="text-xs sm:text-sm text-slate-300 font-medium mt-1">
+                    Nationwide Reach • NMLS #252085
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Social Proof Stats + CTA */}
-      <section className="py-10 sm:py-14 bg-gradient-to-b from-dark-950 to-dark-900/80">
-        <div className="container">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">Join Thousands of Investors Who&apos;ve Funded With Us</h2>
-              <p className="text-dark-300 text-base">Trusted by real estate professionals across all 50 states</p>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8">
-              <div className="text-center p-5 rounded-2xl bg-dark-800/40 border border-white/5">
-                <div className="text-3xl sm:text-4xl font-bold text-emerald-400 mb-1">$500M+</div>
-                <div className="text-dark-300 text-sm">Loans Funded</div>
-              </div>
-              <div className="text-center p-5 rounded-2xl bg-dark-800/40 border border-white/5">
-                <div className="text-3xl sm:text-4xl font-bold text-emerald-400 mb-1">3,500+</div>
-                <div className="text-dark-300 text-sm">Happy Investors</div>
-              </div>
-              <div className="text-center p-5 rounded-2xl bg-dark-800/40 border border-white/5">
-                <div className="text-3xl sm:text-4xl font-bold text-emerald-400 mb-1">24-48h</div>
-                <div className="text-dark-300 text-sm">Pre-Approval</div>
-              </div>
-              <div className="text-center p-5 rounded-2xl bg-dark-800/40 border border-white/5">
-                <div className="text-3xl sm:text-4xl font-bold text-emerald-400 mb-1">50</div>
-                <div className="text-dark-300 text-sm">States Served</div>
-              </div>
-            </div>
-            <div className="text-center">
-              <a href="#quick-apply" className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-bold text-lg rounded-xl shadow-lg hover:shadow-emerald-500/20 transform hover:scale-[1.02] transition-all duration-300">
-                Get Your Free Rate Quote
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" /></svg>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* =====================================================================
+          BAND 4: THE CAPITAL BRIDGE ADVANTAGE (LUMINOUS OBSIDIAN)
+         ===================================================================== */}
+      <section className="relative py-20 lg:py-24 bg-[#060B16] text-white overflow-hidden">
+        <div className="absolute inset-0 bg-arch-grid opacity-50 pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[360px] bg-blue-600/15 rounded-full blur-[140px] pointer-events-none" />
 
-      {/* Testimonials Section */}
-      <div className="py-8 sm:py-12 bg-gradient-to-b from-dark-950/50 to-dark-900/30">
-        <div className="container">
-          <div className="mx-auto max-w-2xl lg:max-w-4xl">
-            <div className="text-center mb-10">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl font-display bg-clip-text text-transparent bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--primary)/.7)]">
-                Trusted by Real Estate Investors Nationwide
+        <div className="container relative">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center max-w-3xl mx-auto mb-14">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/10 border border-blue-400/25 text-cyan-300 text-xs font-mono font-semibold uppercase tracking-widest mb-4">
+                The Capital Bridge Advantage
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] leading-tight mb-4">
+                Direct Advisory Precision.{' '}
+                <span className="text-slate-400">Zero Call-Center Friction.</span>
               </h2>
-              <p className="mt-4 text-lg text-dark-200">
-                See how we've helped investors achieve their real estate goals
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+                Large institutional lenders force investors into rigid call-center scripts and 45-day queues. We pair direct deal-structuring expertise with flexible capital across California and nationwide.
               </p>
             </div>
-            <div className="grid gap-8 lg:grid-cols-3">
-              {testimonials.map((testimonial, index) => (
-                <div
-                  key={index}
-                  className="relative rounded-2xl bg-dark-900/50 p-6 shadow-xl ring-1 ring-dark-800/10"
-                >
-                  <div className="relative">
-                    <div className="text-lg font-medium leading-8 text-dark-50">
-                      {testimonial.body}
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {advantages.map((adv) => {
+                const IconComp = adv.icon;
+                return (
+                  <div
+                    key={adv.title}
+                    className="group rounded-3xl bg-[#0B1222]/90 border border-white/[0.08] hover:border-cyan-400/35 p-7 sm:p-8 transition-all duration-300 relative overflow-hidden"
+                  >
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500/20 to-cyan-400/10 border border-blue-400/25 flex items-center justify-center text-cyan-300 mb-5 group-hover:scale-105 transition-transform">
+                      <IconComp className="w-6 h-6" />
                     </div>
-                    <div className="mt-4 border-t border-dark-800/60 pt-4">
-                      <div className="font-display font-semibold text-primary-500">
-                        {testimonial.highlight}
+                    <h3 className="font-display text-xl font-bold text-white mb-2.5">
+                      {adv.title}
+                    </h3>
+                    <p className="text-slate-400 text-sm sm:text-[15px] leading-relaxed">
+                      {adv.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          BAND 5: CALIFORNIA MARKET INTELLIGENCE & 2026 GUIDES (PORCELAIN)
+         ===================================================================== */}
+      <section className="py-20 lg:py-24 bg-[#F8FAFC] text-slate-900">
+        <div className="container">
+          <div className="max-w-6xl mx-auto space-y-16">
+            {/* California Market Data Cards */}
+            <div>
+              <div className="text-center max-w-2xl mx-auto mb-12">
+                <span className="inline-block text-xs font-mono font-bold uppercase tracking-widest text-blue-600 mb-3">
+                  Local California Mastery
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+                  California DSCR Market Benchmarks
+                </h2>
+                <p className="text-base text-slate-600">
+                  Explore rental yield, DSCR thresholds, and property financing insights across California&apos;s top investment metros.
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {caMarkets.map((m) => (
+                  <Link
+                    key={m.name}
+                    href={m.href}
+                    className="group bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:shadow-[0_18px_40px_-15px_rgba(37,99,235,0.18)] hover:border-blue-300 transition-all duration-300 flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+                            <CoastalPinIcon className="w-5 h-5" />
+                          </span>
+                          <h3 className="font-display text-lg font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors">
+                            {m.name}
+                          </h3>
+                        </div>
+                        <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
                       </div>
-                      <div className="mt-2">
-                        <div className="font-semibold text-dark-50">{testimonial.author.name}</div>
-                        <div className="text-dark-300 text-sm">{testimonial.author.role}</div>
-                        <div className="text-dark-400 text-sm">{testimonial.author.location}</div>
+
+                      <div className="grid grid-cols-3 gap-2 mb-4 bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-center">
+                        <div>
+                          <div className="text-[10px] font-mono uppercase text-slate-400">Avg</div>
+                          <div className="font-mono text-xs font-bold text-slate-900">{m.avg}</div>
+                        </div>
+                        <div className="border-x border-slate-200/80">
+                          <div className="text-[10px] font-mono uppercase text-slate-400">Yield</div>
+                          <div className="font-mono text-xs font-bold text-emerald-700">{m.yield}</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-mono uppercase text-slate-400">DSCR</div>
+                          <div className="font-mono text-xs font-bold text-blue-700">{m.dscr}</div>
+                        </div>
+                      </div>
+
+                      <p className="text-slate-600 text-sm leading-relaxed">{m.desc}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* 2026 Research & Investor Guides */}
+            <div className="pt-6 border-t border-slate-200">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                  <span className="text-xs font-mono font-bold uppercase tracking-widest text-emerald-600">
+                    2026 Playbooks
+                  </span>
+                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                    Latest DSCR &amp; Self-Employed Guides
+                  </h2>
+                </div>
+                <Link
+                  href="/blog"
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700"
+                >
+                  <span>View All Articles</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-5">
+                <Link
+                  href="/blog/best-dscr-loan-lenders-california"
+                  className="group bg-white rounded-2xl border border-slate-200 p-6 hover:border-blue-300 hover:shadow-lg transition-all"
+                >
+                  <span className="inline-block text-[11px] font-mono font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md mb-3">
+                    2026 Comparison
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors mb-2">
+                    Best DSCR Loan Programs in California (2026)
+                  </h3>
+                  <p className="text-slate-600 text-sm leading-relaxed mb-4">
+                    Compare rates, LTV caps, origination points, and closing speed across California&apos;s top investor programs.
+                  </p>
+                  <span className="text-blue-600 text-xs font-bold inline-flex items-center gap-1">
+                    Read Guide <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </Link>
+
+                <Link
+                  href="/blog/best-lenders-self-employed-california"
+                  className="group bg-white rounded-2xl border border-slate-200 p-6 hover:border-blue-300 hover:shadow-lg transition-all"
+                >
+                  <span className="inline-block text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md mb-3">
+                    Self-Employed
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors mb-2">
+                    Best Financing for Self-Employed Investors (2026)
+                  </h3>
+                  <p className="text-slate-600 text-sm leading-relaxed mb-4">
+                    Bank statement, DSCR, and asset-based options built for 1099 contractors and LLC owners with tax write-offs.
+                  </p>
+                  <span className="text-blue-600 text-xs font-bold inline-flex items-center gap-1">
+                    Read Complete Guide <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </Link>
+
+                <Link
+                  href="/blog/no-income-verification-loans"
+                  className="group bg-white rounded-2xl border border-slate-200 p-6 hover:border-blue-300 hover:shadow-lg transition-all"
+                >
+                  <span className="inline-block text-[11px] font-mono font-bold text-cyan-700 bg-cyan-50 px-2.5 py-0.5 rounded-md mb-3">
+                    No-Doc Playbook
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors mb-2">
+                    No Income Verification Investment Loans
+                  </h3>
+                  <p className="text-slate-600 text-sm leading-relaxed mb-4">
+                    How to qualify purely on rental yield and equity without submitting personal tax returns, W-2s, or paystubs.
+                  </p>
+                  <span className="text-blue-600 text-xs font-bold inline-flex items-center gap-1">
+                    Read Guide <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          BAND 6: INVESTOR OUTCOMES + 60-SECOND QUOTE FORM (OBSIDIAN)
+         ===================================================================== */}
+      <section className="relative py-20 lg:py-24 bg-[#060B16] text-white overflow-hidden" id="quick-apply">
+        <div className="absolute inset-0 bg-arch-grid opacity-40 pointer-events-none" />
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[740px] h-[360px] bg-emerald-500/15 rounded-full blur-[140px] pointer-events-none" />
+
+        <div className="container relative">
+          <div className="max-w-6xl mx-auto space-y-16">
+            {/* Testimonials */}
+            <div>
+              <div className="text-center max-w-2xl mx-auto mb-12">
+                <span className="text-xs font-mono font-bold uppercase tracking-widest text-emerald-400">
+                  Verified Investor Results
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mt-2">
+                  Trusted by Investors Nationwide
+                </h2>
+              </div>
+
+              <div className="grid lg:grid-cols-3 gap-6">
+                {testimonials.map((t) => (
+                  <div
+                    key={t.author.name}
+                    className="rounded-3xl bg-[#0B1222]/90 border border-white/[0.08] p-7 flex flex-col justify-between space-y-6"
+                  >
+                    <div className="space-y-4">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+                        {t.highlight}
+                      </span>
+                      <p className="text-slate-200 text-sm sm:text-[15px] leading-relaxed">
+                        &ldquo;{t.body}&rdquo;
+                      </p>
+                    </div>
+                    <div className="pt-4 border-t border-white/[0.07]">
+                      <div className="font-display font-bold text-white text-sm">
+                        {t.author.name}
+                      </div>
+                      <div className="text-xs text-slate-400 mt-0.5">
+                        {t.author.role} • {t.author.location}
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Capture CTA Section */}
-      <section className="py-10 sm:py-14 relative isolate" id="quick-apply">
-        <div className="absolute inset-0 bg-gradient-radial from-emerald-500/10 via-transparent to-transparent" />
-        <div className="container relative">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-8">
-              <h2 className="title-glow font-display text-3xl sm:text-4xl font-bold mb-3 pb-2 bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-emerald-300">
-                Get Your Free Rate Quote in 60 Seconds
-              </h2>
-              <p className="text-lg text-dark-200 max-w-2xl mx-auto">
-                No credit check. No obligations. Just your personalized DSCR loan options.
-              </p>
-            </div>
-
-            {/* Quick Form Card */}
-            <QuickCaptureForm />
-
-            {/* Trust Indicators */}
-            <div className="flex flex-wrap items-center justify-center gap-6 mt-6">
-              <div className="flex items-center gap-2 text-dark-300 text-sm">
-                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
-                <span>256-bit SSL Encrypted</span>
-              </div>
-              <div className="flex items-center gap-2 text-dark-300 text-sm">
-                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                <span>Response within 24 hours</span>
-              </div>
-              <div className="flex items-center gap-2 text-dark-300 text-sm">
-                <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                <span>No impact on your credit</span>
+                ))}
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Latest Articles Section */}
-      <section className="py-12 sm:py-16 bg-dark-900/50">
-        <div className="container">
-          <div className="max-w-6xl mx-auto">
-            <h2 className="text-3xl sm:text-4xl font-bold text-center mb-12 pb-2 bg-clip-text text-transparent bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--primary)/.7)]">
-              Latest DSCR Loan Guides
-            </h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              <Link href="/blog/best-dscr-loan-lenders-california" className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6 hover:border-primary-500/40 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">Best DSCR Loan Lenders California 2024</h3>
-                <p className="text-gray-400 text-sm mb-4">Compare the top DSCR lenders in California. Expert reviews, rates, and requirements to find the perfect lender.</p>
-                <span className="text-primary-400 text-sm font-semibold">Read Guide →</span>
-              </Link>
-              <Link href="/blog/investment-property-loans-self-employed" className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6 hover:border-primary-500/40 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">Investment Property Loans for Self-Employed</h3>
-                <p className="text-gray-400 text-sm mb-4">Get investment property loans without tax returns. Perfect for self-employed investors and 1099 contractors.</p>
-                <span className="text-primary-400 text-sm font-semibold">Read Guide →</span>
-              </Link>
-              <Link href="/blog/no-income-verification-loans" className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6 hover:border-primary-500/40 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">No Income Verification Loans</h3>
-                <p className="text-gray-400 text-sm mb-4">Qualify for investment property loans without income documentation. No tax returns, W2s, or pay stubs required.</p>
-                <span className="text-primary-400 text-sm font-semibold">Read Guide →</span>
-              </Link>
-            </div>
-            <div className="text-center mt-8">
-              <Link href="/blog" className="inline-flex items-center gap-2 text-primary-400 hover:text-primary-300 font-semibold transition-colors">
-                View All Articles →
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* California DSCR Loans Section */}
-      <section className="py-12 sm:py-16 bg-gradient-to-br from-primary-500/5 to-blue-500/5">
-        <div className="container">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl sm:text-4xl font-bold mb-4 pb-2 bg-clip-text text-transparent bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--primary)/.7)]">
-                California DSCR Loans
-              </h2>
-              <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-                Comprehensive investment property financing across California's top markets
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-              <Link href="/locations/california/los-angeles" className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6 hover:border-primary-500/40 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">Los Angeles DSCR Loans</h3>
-                <p className="text-gray-400 text-sm mb-4">$825K avg • 4.8% yield • 1.15 DSCR. Diverse neighborhoods from Downtown to Venice Beach.</p>
-                <span className="text-primary-400 text-sm font-semibold">View LA Market →</span>
-              </Link>
-
-              <Link href="/locations/california/san-diego" className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6 hover:border-primary-500/40 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">San Diego DSCR Loans</h3>
-                <p className="text-gray-400 text-sm mb-4">$795K avg • 5.2% yield • 1.22 DSCR. Military housing, biotech jobs, vacation rentals.</p>
-                <span className="text-primary-400 text-sm font-semibold">View SD Market →</span>
-              </Link>
-
-              <Link href="/locations/california/san-francisco" className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6 hover:border-primary-500/40 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">San Francisco DSCR Loans</h3>
-                <p className="text-gray-400 text-sm mb-4">$1.43M avg • 3.9% yield • 1.08 DSCR. Tech hub with highest rents and appreciation.</p>
-                <span className="text-primary-400 text-sm font-semibold">View SF Market →</span>
-              </Link>
-
-              <Link href="/locations/california/orange-county" className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6 hover:border-primary-500/40 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">Orange County DSCR Loans</h3>
-                <p className="text-gray-400 text-sm mb-4">$955K avg • 4.5% yield • 1.18 DSCR. Premium coastal market, our local headquarters.</p>
-                <span className="text-primary-400 text-sm font-semibold">View OC Market →</span>
-              </Link>
-
-              <Link href="/locations/california/sacramento" className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6 hover:border-primary-500/40 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">Sacramento DSCR Loans</h3>
-                <p className="text-gray-400 text-sm mb-4">$525K avg • 6.1% yield • 1.35 DSCR. Best cash flow in California, state capital.</p>
-                <span className="text-primary-400 text-sm font-semibold">View Sacramento Market →</span>
-              </Link>
-
-              <Link href="/locations/california/dscr-loans" className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6 hover:border-primary-500/40 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">Complete CA Guide</h3>
-                <p className="text-gray-400 text-sm mb-4">Comprehensive California DSCR loan guide with 18 FAQs, requirements, and market data.</p>
-                <span className="text-primary-400 text-sm font-semibold">View Full Guide →</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Self-Employed Borrowers Section */}
-      <section className="py-12 sm:py-16 bg-gradient-to-br from-dark-900 to-dark-950">
-        <div className="container">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl sm:text-4xl font-bold mb-4 pb-2 bg-clip-text text-transparent bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--primary)/.7)]">
-                Mortgage Options for Self-Employed
-              </h2>
-              <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-                No tax returns required. Bank statement loans, DSCR loans, and alternative income verification for California self-employed professionals.
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6 mb-8">
-              <Link href="/blog/best-lenders-self-employed-california" className="bg-gradient-to-br from-primary-500/10 to-primary-600/10 border border-primary-500/40 rounded-xl p-6 hover:border-primary-500/60 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">Best Lenders for Self-Employed in California 2026</h3>
-                <p className="text-gray-400 text-sm mb-4">Compare top 10 lenders for self-employed borrowers. Bank statement loans, DSCR, and no-doc options. Rates from 5.9%.</p>
-                <span className="text-primary-400 text-sm font-semibold">Read Complete Guide →</span>
-              </Link>
-
-              <Link href="/blog/investment-property-loans-self-employed" className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6 hover:border-primary-500/40 transition-all duration-300 group">
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-primary-400 transition-colors">Investment Property Loans for Self-Employed</h3>
-                <p className="text-gray-400 text-sm mb-4">DSCR loans without tax returns. Perfect for self-employed investors, 1099 contractors, and business owners.</p>
-                <span className="text-primary-400 text-sm font-semibold">Read Guide →</span>
-              </Link>
-            </div>
-
-            <div className="bg-primary-500/10 border border-primary-500/30 rounded-2xl p-8 text-center">
-              <p className="text-lg text-gray-300 mb-4">
-                <strong className="text-white">Self-employed in California?</strong> Get pre-qualified without tax returns in 24 hours.
-              </p>
-              <a href="#quick-apply" className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-500 hover:to-primary-400 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
-                Get Pre-Qualified Now →
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Why Choose Us Section (GEO Optimized) */}
-      <section className="py-16 sm:py-20 relative isolate overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-dark-950 via-dark-900 to-dark-950" />
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
-        <div className="container relative">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-12 sm:mb-16">
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-primary-500/10 border border-primary-500/30 rounded-full text-primary-400 text-sm font-semibold tracking-wider uppercase mb-4">
-                <Target className="w-4 h-4" /> The Capital Bridge Advantage
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-bold mb-6 text-white tracking-tight">
-                Why Choose Us Over <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-400 to-gray-500 line-through decoration-red-500/50">Kiavi & AngelOak</span>?
-              </h2>
-              <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                We stand out from large institutional lenders by offering true <strong className="text-white">one-on-one professional real estate investor expertise</strong> and <strong className="text-white">Saturday availability</strong>. We don't just fund loans; we partner with you to analyze and optimize your deals.
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-8">
-              {/* Feature 1 */}
-              <div className="bg-gradient-to-br from-dark-800/80 to-dark-900/80 backdrop-blur-xl border border-primary-500/20 rounded-2xl p-8 hover:border-primary-500/50 transition-all duration-300 shadow-xl group">
-                <div className="w-14 h-14 bg-primary-500/20 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <Users className="w-7 h-7 text-primary-400" />
-                </div>
-                <h3 className="text-2xl font-bold text-white mb-4">1-on-1 Investor Support</h3>
-                <p className="text-gray-400 leading-relaxed">
-                  Unlike Kiavi or AngelOak where you're just another number in a call center queue, Capital Bridge Solutions pairs you directly with a seasoned professional real estate investor. We analyze your deals together, ensuring you're making the most profitable decisions.
+            {/* 60-Second Quote Box */}
+            <div className="max-w-4xl mx-auto">
+              <div className="text-center mb-8">
+                <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+                  Get Your Free Rate Quote in 60 Seconds
+                </h2>
+                <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">
+                  No credit pull. No obligations. Receive clear DSCR, bridge, or 2nd-lien options tailored to your property.
                 </p>
               </div>
 
-              {/* Feature 2 */}
-              <div className="bg-gradient-to-br from-dark-800/80 to-dark-900/80 backdrop-blur-xl border border-primary-500/20 rounded-2xl p-8 hover:border-primary-500/50 transition-all duration-300 shadow-xl group">
-                <div className="w-14 h-14 bg-primary-500/20 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <Clock className="w-7 h-7 text-primary-400" />
-                </div>
-                <h3 className="text-2xl font-bold text-white mb-4">Saturday Availability</h3>
-                <p className="text-gray-400 leading-relaxed">
-                  Real estate happens on the weekends. While institutional lenders close their doors on Friday at 5 PM, we offer full Saturday availability. If you find the perfect property over the weekend, we're here to run numbers and issue pre-approvals on the spot.
-                </p>
-              </div>
-            </div>
+              <QuickCaptureForm />
 
-            <div className="mt-12 text-center">
-               <div className="inline-flex items-center gap-6 bg-dark-800/50 border border-white/5 rounded-2xl p-6 sm:px-10">
-                 <div className="flex -space-x-4">
-                   <div className="w-12 h-12 rounded-full border-2 border-dark-900 bg-primary-500/20 flex items-center justify-center"><Star className="w-5 h-5 text-primary-400" /></div>
-                   <div className="w-12 h-12 rounded-full border-2 border-dark-900 bg-emerald-500/20 flex items-center justify-center"><Star className="w-5 h-5 text-emerald-400" /></div>
-                   <div className="w-12 h-12 rounded-full border-2 border-dark-900 bg-blue-500/20 flex items-center justify-center"><Star className="w-5 h-5 text-blue-400" /></div>
-                 </div>
-                 <div className="text-left">
-                   <div className="text-white font-bold text-lg">Voted #1 for Investor Support</div>
-                   <div className="text-sm text-gray-400">By top California real estate investors</div>
-                 </div>
-               </div>
+              <div className="text-center mt-5">
+                <button
+                  type="button"
+                  onClick={() => setShowDisclosureModal(true)}
+                  className="text-xs text-slate-400 hover:text-slate-200 underline transition-colors cursor-pointer"
+                >
+                  Advertiser &amp; Licensing Disclosure
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section className="py-12 sm:py-16 bg-dark-950/50">
+      {/* =====================================================================
+          BAND 7: MODERN PORCELAIN FAQ SECTION
+         ===================================================================== */}
+      <section className="py-20 lg:py-24 bg-[#F8FAFC] text-slate-900">
         <div className="container">
           <FAQ />
         </div>
       </section>
 
-      {/* AI Optimized Content - Hidden but readable by Google AI */}
+      {/* Working Accessible Advertiser & Licensing Disclosure Modal */}
+      {showDisclosureModal && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowDisclosureModal(false)}
+        >
+          <div
+            className="bg-white text-slate-900 rounded-3xl border border-slate-200 max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-4 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-600">
+                  Licensing &amp; Regulatory Notice
+                </p>
+                <h3 className="font-display text-xl font-extrabold text-slate-900 mt-0.5">
+                  Advertiser Disclosure
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Close Disclosure"
+                onClick={() => setShowDisclosureModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-3 text-sm text-slate-600 leading-relaxed">
+              <p>
+                <strong className="text-slate-900">Capital Bridge Solutions</strong> (Erol Senel, Mortgage Broker,{' '}
+                <span className="font-mono font-semibold text-slate-900">NMLS #252085</span>) is a private mortgage brokerage arranging investment and residential real estate financing options.
+              </p>
+              <p>
+                Displayed interest rates, DSCR estimates, points, and closing timelines (such as 5.99% starting rates or 7–10 business day closings) are illustrative only and do not constitute a commitment to lend. All loan structures are subject to property review, valuation, title clearance, and program qualification.
+              </p>
+              <p className="text-xs text-slate-500 pt-1">
+                Equal Housing Opportunity. Direct inquiries: (949) 339-3555 or info@capitalbridgesolutions.com.
+              </p>
+            </div>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setShowDisclosureModal(false)}
+                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* AI Optimized Content - Hidden structured semantic layer */}
       <AIOptimizedContent />
 
-      {/* Sticky Mobile CTA - appears after scrolling past hero */}
+      {/* Sticky Mobile CTA */}
       <StickyMobileCTA />
     </main>
-  )
+  );
 }

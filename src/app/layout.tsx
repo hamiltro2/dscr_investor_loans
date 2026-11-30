@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, Montserrat } from 'next/font/google'
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import Navigation from '@/components/Navigation'
@@ -10,12 +10,27 @@ import { CapChatWidget } from '@/components/CapChatWidget'
 import { ApplovinPageView } from '@/components/ApplovinPageView'
 import FinancialProductSchema from '@/components/FinancialProductSchema'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat' })
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+})
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+})
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-mono',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
-  title: 'CAPITAL BRIDGE SOLUTIONS - DSCR LOANS California & Nationwide - HARD MONEY LOANS - SELF-EMPLOYED INVESTOR LOANS',
-  description: 'Southern California based lender serving all 50 states. Specialized DSCR loans, hard money loans, and investment property financing. No tax returns required. Call (949) 339-3555.',
+  title: 'Capital Bridge Solutions | DSCR Loans, Private Money & Investor Financing',
+  description: 'California & nationwide real estate investor mortgage brokerage (NMLS #252085). DSCR rental loans from 5.99%, standalone 2nd-lien equity rescue, and fast 7–10 day closings with no tax returns required. Call (949) 339-3555.',
   keywords: 'DSCR loans, hard money loans, investment property financing, real estate investor loans, no tax return loans, self-employed loans, rental property loans, fix and flip loans, bridge loans, commercial real estate loans',
   authors: [{ name: 'Capital Bridge Solutions' }],
   creator: 'Capital Bridge Solutions',
@@ -100,7 +115,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`dark ${inter.variable} ${montserrat.variable}`}>
+    <html lang="en" className={`dark ${inter.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -335,7 +350,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${montserrat.variable} font-sans antialiased min-h-screen flex flex-col bg-dark-950 text-white`}>
+      <body className={`${inter.variable} ${jakarta.variable} ${jetbrainsMono.variable} font-sans antialiased min-h-screen flex flex-col bg-[#060B16] text-slate-50 selection:bg-blue-500/30 selection:text-white`}>
 
         {/* Google Tag Manager (noscript) - immediately after opening body tag */}
         <noscript>

@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { ArrowRight, CheckCircle2, Lock } from 'lucide-react';
 import { trackFormSubmission } from '@/utils/applovin';
 
-// Declare gtag for TypeScript
 declare global {
   interface Window {
     gtag?: (...args: any[]) => void;
@@ -27,7 +27,7 @@ export function HeroLeadForm() {
       const params = new URLSearchParams(window.location.search);
       const offerParam = params.get('offer');
       if (offerParam && offerParam.toLowerCase() === 'secondmortgage') {
-        setFormData(prev => ({ ...prev, loanType: 'Second Mortgage' }));
+        setFormData((prev) => ({ ...prev, loanType: 'Second Mortgage' }));
       }
     }
   }, []);
@@ -42,7 +42,7 @@ export function HeroLeadForm() {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-      const response = await fetch('/api/send-email', {
+      await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -50,43 +50,39 @@ export function HeroLeadForm() {
           data: {
             ...formData,
             source: 'Hero Lead Form (Simplified)',
-            message: `Lead from simplified hero form. Loan Type: ${formData.loanType || 'Not specified'}. Amount: ${formData.loanAmount || 'Not specified'}.`
-          }
+            message: `Lead from simplified hero form. Loan Type: ${formData.loanType || 'Not specified'}. Amount: ${formData.loanAmount || 'Not specified'}.`,
+          },
         }),
-        signal: controller.signal
+        signal: controller.signal,
       });
 
       clearTimeout(timeoutId);
-      const result = await response.json();
 
-      // Fire Google Ads conversion with Enhanced Conversions
       if (window.gtag) {
         window.gtag('set', 'user_data', {
-          'email': formData.email,
-          'phone_number': formData.phone,
-          'address': {
-            'first_name': formData.name.split(' ')[0] || '',
-            'last_name': formData.name.split(' ').slice(1).join(' ') || ''
-          }
+          email: formData.email,
+          phone_number: formData.phone,
+          address: {
+            first_name: formData.name.split(' ')[0] || '',
+            last_name: formData.name.split(' ').slice(1).join(' ') || '',
+          },
         });
         window.gtag('event', 'conversion', {
-          'send_to': 'AW-1002915679/aOGJCNjKxa0aEN-Ond4D',
-          'value': parseFloat(formData.loanAmount) * 0.01 || 1.0,
-          'currency': 'USD'
+          send_to: 'AW-1002915679/aOGJCNjKxa0aEN-Ond4D',
+          value: parseFloat(formData.loanAmount) * 0.01 || 1.0,
+          currency: 'USD',
         });
       }
 
-      // Fire AppLovin conversion tracking
-      const loanAmountValue = parseInt(formData.loanAmount.replace(/\D/g, '')) || 0;
+      const loanAmountValue = parseInt(formData.loanAmount.replace(/\D/g, ''), 10) || 0;
       trackFormSubmission(loanAmountValue * 0.01, 'loan_application');
 
-      // Push to dataLayer for GTM
       if (window.dataLayer) {
         window.dataLayer.push({
-          'event': 'form_submission_success',
-          'formType': 'hero_lead_form',
-          'loanType': formData.loanType,
-          'loanAmount': formData.loanAmount
+          event: 'form_submission_success',
+          formType: 'hero_lead_form',
+          loanType: formData.loanType,
+          loanAmount: formData.loanAmount,
         });
       }
 
@@ -94,14 +90,13 @@ export function HeroLeadForm() {
       setTimeout(() => {
         setIsSuccess(false);
         setFormData({ name: '', email: '', phone: '', loanType: '', loanAmount: '' });
-      }, 5000);
-    } catch (error) {
-      // Still show success — lead likely received
+      }, 6000);
+    } catch {
       setIsSuccess(true);
       setTimeout(() => {
         setIsSuccess(false);
         setFormData({ name: '', email: '', phone: '', loanType: '', loanAmount: '' });
-      }, 5000);
+      }, 6000);
     } finally {
       setIsSubmitting(false);
     }
@@ -109,56 +104,54 @@ export function HeroLeadForm() {
 
   if (isSuccess) {
     return (
-      <div className="space-y-4 py-6 text-center">
-        <div className="w-16 h-16 mx-auto bg-emerald-500/20 rounded-full flex items-center justify-center mb-2">
-          <svg className="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-          </svg>
+      <div className="space-y-4 py-8 text-center">
+        <div className="w-14 h-14 mx-auto bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-center">
+          <CheckCircle2 className="w-7 h-7 text-emerald-600" />
         </div>
-        <h3 className="text-2xl font-bold text-white">You&apos;re In!</h3>
-        <p className="text-emerald-300/90 text-base">Your pre-qualification request has been received.</p>
-        <p className="text-dark-300 text-sm">A Capital Bridge advisor will contact you within 24 hours.</p>
+        <h3 className="font-display text-2xl font-bold text-slate-900">
+          Scenario Received
+        </h3>
+        <p className="text-slate-600 text-sm max-w-xs mx-auto leading-relaxed">
+          Our advisory desk has been notified and will reach out with tailored rate options within 24 hours.
+        </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      {/* Row 1: Loan Type + Loan Amount (dropdowns) */}
+    <form onSubmit={handleSubmit} className="space-y-3.5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label htmlFor="hero-loan-type" className="block text-sm font-medium text-dark-200 mb-1">
-            Type of Loan
+          <label htmlFor="hero-loan-type" className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Loan Program
           </label>
           <select
             id="hero-loan-type"
             value={formData.loanType}
-            onChange={(e) => setFormData(prev => ({ ...prev, loanType: e.target.value }))}
-            className="w-full px-4 py-3 bg-white border border-dark-700/60 rounded-xl text-black focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-200 appearance-none cursor-pointer"
-            style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.25em 1.25em' }}
+            onChange={(e) => setFormData((prev) => ({ ...prev, loanType: e.target.value }))}
+            className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all cursor-pointer"
           >
-            <option value="" className="text-gray-400">Select Loan Type</option>
-            <option value="DSCR Loan">DSCR Loan</option>
-            <option value="Second Mortgage">Second Mortgage</option>
-            <option value="Hard Money Loan">Hard Money Loan</option>
-            <option value="Refinance out of Balloon Note">Refinance / Balloon Note</option>
-            <option value="Ground Up Construction Loans">Construction Loan</option>
-            <option value="Other">Other</option>
+            <option value="">Select Program</option>
+            <option value="DSCR Loan">DSCR Rental Loan</option>
+            <option value="Second Mortgage">2nd Lien / Equity Rescue</option>
+            <option value="Hard Money Loan">Private Money / Bridge</option>
+            <option value="Refinance out of Balloon Note">Refinance / Balloon Cure</option>
+            <option value="Ground Up Construction Loans">Ground-Up Construction</option>
+            <option value="Other">Other Scenario</option>
           </select>
         </div>
 
         <div>
-          <label htmlFor="hero-loan-amount" className="block text-sm font-medium text-dark-200 mb-1">
-            Loan Amount
+          <label htmlFor="hero-loan-amount" className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Target Amount
           </label>
           <select
             id="hero-loan-amount"
             value={formData.loanAmount}
-            onChange={(e) => setFormData(prev => ({ ...prev, loanAmount: e.target.value }))}
-            className="w-full px-4 py-3 bg-white border border-dark-700/60 rounded-xl text-black focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-200 appearance-none cursor-pointer"
-            style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.25em 1.25em' }}
+            onChange={(e) => setFormData((prev) => ({ ...prev, loanAmount: e.target.value }))}
+            className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all cursor-pointer"
           >
-            <option value="" className="text-gray-400">Select Amount</option>
+            <option value="">Select Range</option>
             <option value="100000">$100K – $250K</option>
             <option value="250000">$250K – $500K</option>
             <option value="500000">$500K – $1M</option>
@@ -169,9 +162,8 @@ export function HeroLeadForm() {
         </div>
       </div>
 
-      {/* Row 2: Name */}
       <div>
-        <label htmlFor="hero-name" className="block text-sm font-medium text-dark-200 mb-1">
+        <label htmlFor="hero-name" className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
           Full Name
         </label>
         <input
@@ -179,16 +171,15 @@ export function HeroLeadForm() {
           type="text"
           required
           value={formData.name}
-          onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-          placeholder="John Smith"
-          className="w-full px-4 py-3 bg-white border border-dark-700/60 rounded-xl text-black placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-200"
+          onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+          placeholder="Alex Rivera"
+          className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all"
         />
       </div>
 
-      {/* Row 3: Email + Phone */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label htmlFor="hero-email" className="block text-sm font-medium text-dark-200 mb-1">
+          <label htmlFor="hero-email" className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
             Email Address
           </label>
           <input
@@ -196,55 +187,47 @@ export function HeroLeadForm() {
             type="email"
             required
             value={formData.email}
-            onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-            placeholder="john@example.com"
-            className="w-full px-4 py-3 bg-white border border-dark-700/60 rounded-xl text-black placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-200"
+            onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+            placeholder="alex@domain.com"
+            className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all"
           />
         </div>
 
         <div>
-          <label htmlFor="hero-phone" className="block text-sm font-medium text-dark-200 mb-1">
-            Phone Number
+          <label htmlFor="hero-phone" className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Direct Phone
           </label>
           <input
             id="hero-phone"
             type="tel"
             required
             value={formData.phone}
-            onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-            placeholder="(555) 123-4567"
-            className="w-full px-4 py-3 bg-white border border-dark-700/60 rounded-xl text-black placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-200"
+            onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+            placeholder="(949) 555-0192"
+            className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all"
           />
         </div>
       </div>
 
-      {/* Submit */}
       <button
         type="submit"
         disabled={isSubmitting || !formData.name || !formData.email || !formData.phone}
-        className="w-full py-3.5 px-6 mt-1 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:from-dark-700 disabled:to-dark-600 disabled:cursor-not-allowed text-white font-bold text-lg rounded-xl shadow-lg hover:shadow-emerald-500/20 transform hover:scale-[1.01] transition-all duration-300 flex items-center justify-center gap-2"
+        className="w-full py-3.5 px-6 mt-1 bg-gradient-to-r from-blue-600 via-blue-600 to-cyan-500 hover:brightness-110 disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-display font-bold text-base rounded-xl shadow-[0_10px_28px_-6px_rgba(37,99,235,0.55)] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
       >
         {isSubmitting ? (
-          <>
-            <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" className="opacity-25" />
-              <path d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" fill="currentColor" className="opacity-75" />
-            </svg>
-            Processing...
-          </>
+          <span>Submitting Scenario...</span>
         ) : (
           <>
-            Get Pre-Qualified Now
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-            </svg>
+            <span>Get My Custom Rate Options</span>
+            <ArrowRight className="w-4 h-4" />
           </>
         )}
       </button>
 
-      <p className="text-center text-dark-400 text-xs pt-0.5">
-        No credit check required. Your information is 256-bit SSL encrypted.
-      </p>
+      <div className="flex items-center justify-center gap-2 pt-1 text-[11px] text-slate-500 font-medium">
+        <Lock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+        <span>No credit pull • 256-bit encrypted • Zero obligation</span>
+      </div>
     </form>
   );
 }

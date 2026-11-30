@@ -1,173 +1,172 @@
 'use client';
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { Menu, MessageCircle, Sparkles } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Menu, X, Phone, ArrowRight } from 'lucide-react';
+import { CapVoiceWaveIcon } from '@/components/icons/CBSIcons';
 
 const navigation = [
-  { name: 'Home', href: '/' },
   { name: 'Services', href: '/services' },
   { name: 'Calculators', href: '/calculators' },
   { name: 'Credit Solutions', href: '/credit-solutions' },
-  { name: 'Blog', href: '/blog' },
-  { name: 'AI Real Estate Investor Query', href: '/investor-analysis' },
-]
+  { name: 'Insights', href: '/blog' },
+  { name: 'AI Deal Desk', href: '/investor-analysis' },
+];
 
 export default function Navigation() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const pathname = usePathname()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
-  // Suppress the global dark navigation on dedicated A/B test landing pages 
-  // so they can safely render their own specialized white "LightLandingPage" headers.
-  if (pathname && ['/investor', '/dscr', '/apply', '/rates'].includes(pathname)) {
+  // Keep dedicated light landing pages and Private Deal pages free of the global dark navbar
+  if (
+    pathname &&
+    (['/investor', '/dscr', '/apply', '/rates'].includes(pathname) ||
+      pathname.startsWith('/rescue'))
+  ) {
     return null;
   }
 
-  // Preload pages on hover
-  const handleLinkHover = (href: string) => {
-    const preloadLink = document.createElement('link')
-    preloadLink.rel = 'preload'
-    preloadLink.as = 'document'
-    preloadLink.href = href
-    document.head.appendChild(preloadLink)
-  }
-
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-dark-800 bg-dark-950/80 backdrop-blur supports-[backdrop-filter]:bg-dark-950/80 print:hidden">
-      <nav className="container flex h-24 items-center justify-between">
-        {/* Logo */}
-        <Link 
-          href="/" 
-          className="flex items-center"
-          onMouseEnter={() => handleLinkHover('/')}
-        >
-          <div className="relative overflow-hidden rounded-lg">
-            <img 
-              src="/logo_transparent.png" 
-              alt="Capital Bridge Solutions" 
-              className="h-20 w-auto object-contain"
-            />
-          </div>
+    <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#060B16]/85 backdrop-blur-xl supports-[backdrop-filter]:bg-[#060B16]/75 print:hidden">
+      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-blue-500/30 to-transparent pointer-events-none" />
+      <nav className="container flex h-[76px] items-center justify-between gap-4">
+        {/* Brand Logo */}
+        <Link href="/" className="flex items-center gap-3 group shrink-0">
+          <img
+            src="/logo_transparent.png"
+            alt="Capital Bridge Solutions"
+            className="h-14 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+          />
         </Link>
 
-        {/* Desktop Navigation - Centered */}
-        <div className="hidden lg:flex lg:flex-1 lg:justify-center lg:gap-x-6 lg:items-center">
-          {navigation.slice(0, 2).map((item) => (
-            <Link
-              key={item.name}
-              href={item.href}
-              className="text-sm font-semibold leading-6 text-dark-200 hover:text-dark-50 transition-colors"
-              onMouseEnter={() => handleLinkHover(item.href)}
-            >
-              {item.name}
-            </Link>
-          ))}
-          
-          {/* Chat with Cap Button */}
-          <button
-            onClick={() => {
-              // Dispatch custom event to open ChatWidget
-              window.dispatchEvent(new Event('openChatWidget'));
-            }}
-            className="group relative inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-lg font-semibold text-sm hover:from-primary-600 hover:to-primary-700 transition-all shadow-lg hover:shadow-xl hover:scale-105 cursor-pointer"
-          >
-            <MessageCircle className="w-4 h-4 group-hover:animate-pulse" />
-            <span>Chat with Cap</span>
-            <span className="absolute -top-1 -right-1 flex h-5 w-5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-5 w-5 bg-yellow-400 items-center justify-center">
-                <Sparkles className="w-3 h-3 text-white" />
-              </span>
-            </span>
-          </button>
-          
-          {navigation.slice(2).map((item) => (
-            <Link
-              key={item.name}
-              href={item.href}
-              className="text-sm font-semibold leading-6 text-dark-200 hover:text-dark-50 transition-colors"
-              onMouseEnter={() => handleLinkHover(item.href)}
-            >
-              {item.name}
-            </Link>
-          ))}
+        {/* Desktop Nav Links */}
+        <div className="hidden xl:flex items-center gap-1">
+          {navigation.map((item) => {
+            const isActive =
+              pathname === item.href ||
+              (item.href !== '/' && pathname?.startsWith(item.href));
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                  isActive
+                    ? 'text-white bg-white/[0.07]'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                {item.name}
+                {isActive && (
+                  <span className="absolute inset-x-3 -bottom-[19px] h-[2px] bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full" />
+                )}
+              </Link>
+            );
+          })}
         </div>
 
-        {/* Get Started Button */}
-        <div className="hidden lg:block">
+        {/* Desktop Action Cluster */}
+        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+          {/* Cap AI Trigger */}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('openChatWidget'))}
+            className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] hover:border-cyan-400/40 text-slate-100 text-sm font-semibold transition-all duration-200 cursor-pointer"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            </span>
+            <CapVoiceWaveIcon className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
+            <span>Ask Cap AI</span>
+          </button>
+
+          {/* Direct Line */}
+          <a
+            href="tel:+19493393555"
+            className="hidden 2xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-mono font-medium text-slate-300 hover:text-white transition-colors"
+            onClick={() =>
+              typeof window !== 'undefined' &&
+              (window as any).gtag &&
+              (window as any).gtag('event', 'conversion', {
+                send_to: 'AW-1002915679/nvg3CMaA2J4bEN-Ond4D',
+              })
+            }
+          >
+            <Phone className="w-3.5 h-3.5 text-emerald-400" />
+            <span>(949) 339-3555</span>
+          </a>
+
+          {/* Primary CTA */}
           <Link
             href="/get-started"
-            className="btn-primary text-sm"
-            onMouseEnter={() => handleLinkHover('/get-started')}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 text-white text-sm font-semibold shadow-[0_8px_22px_-6px_rgba(37,99,235,0.6)] hover:brightness-110 active:scale-[0.98] transition-all"
           >
-            Get Started Today
+            <span>Get Pre-Qualified</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* Mobile Navigation */}
-        <div className="relative lg:hidden">
+        {/* Mobile Menu Trigger */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <a
+            href="tel:+19493393555"
+            aria-label="Call Capital Bridge Solutions"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.1] text-emerald-400"
+          >
+            <Phone className="w-4 h-4" />
+          </a>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md p-2 text-dark-200 hover:text-dark-50"
+            aria-label="Toggle Menu"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.1] text-slate-200 hover:text-white"
           >
-            <Menu className="h-6 w-6 icon-glow" />
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-
-          {mobileMenuOpen && (
-            <div 
-              className="absolute right-0 mt-2 w-64 rounded-lg bg-white py-3 shadow-xl ring-2 ring-primary-500 z-50 border-2 border-primary-400 overflow-visible"
-            >
-              <div className="absolute inset-0 bg-gradient-to-b from-blue-50 to-white opacity-50 pointer-events-none z-0"></div>
-              
-              {/* Chat with Cap - Featured at Top of Mobile Menu */}
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  window.dispatchEvent(new Event('openChatWidget'));
-                }}
-                className="relative z-20 flex items-center justify-center gap-2 mx-3 mb-4 px-4 py-4 rounded-lg font-bold text-base transition-all shadow-lg hover:shadow-xl w-[calc(100%-1.5rem)] cursor-pointer"
-                style={{
-                  background: 'linear-gradient(to right, #3B82F6, #2563EB)',
-                  color: '#FFFFFF',
-                  border: '2px solid #60A5FA'
-                }}
-              >
-                <MessageCircle className="w-5 h-5 animate-pulse" style={{ color: '#FFFFFF' }} />
-                <span className="relative z-10" style={{ color: '#FFFFFF', fontWeight: 'bold' }}>Chat with Cap</span>
-                <span className="absolute -top-2 -right-2 flex h-6 w-6 z-10">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-6 w-6 bg-yellow-400 items-center justify-center border-2 border-white">
-                    <Sparkles className="w-3 h-3 text-white" />
-                  </span>
-                </span>
-              </button>
-              
-              {navigation.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className="relative block px-6 py-3 text-lg font-semibold text-gray-800 hover:bg-gray-100 hover:text-primary-600 border-b border-gray-200 last:border-0"
-                  onMouseEnter={() => handleLinkHover(item.href)}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {item.name}
-                </Link>
-              ))}
-              <Link
-                href="/get-started"
-                className="relative block px-6 py-3 text-lg font-bold text-gray-800 hover:bg-gray-100 hover:text-primary-600 mt-2"
-                onMouseEnter={() => handleLinkHover('/get-started')}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Get Started Today
-              </Link>
-            </div>
-          )}
         </div>
       </nav>
+
+      {/* Mobile Dropdown Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-white/[0.08] bg-[#080E1E]/98 backdrop-blur-2xl px-5 pt-4 pb-6 space-y-3 shadow-2xl">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              window.dispatchEvent(new Event('openChatWidget'));
+            }}
+            className="w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600/25 to-cyan-500/20 border border-cyan-400/35 text-white font-semibold text-sm"
+          >
+            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            <CapVoiceWaveIcon className="w-5 h-5 text-cyan-300" />
+            <span>Talk or Chat with Cap AI</span>
+          </button>
+
+          <div className="divide-y divide-white/[0.06]">
+            {navigation.map((item) => (
+              <Link
+                key={item.name}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between py-3 text-base font-medium text-slate-200 hover:text-white"
+              >
+                <span>{item.name}</span>
+                <ArrowRight className="w-4 h-4 text-slate-500" />
+              </Link>
+            ))}
+          </div>
+
+          <Link
+            href="/get-started"
+            onClick={() => setMobileMenuOpen(false)}
+            className="btn-emerald w-full text-sm mt-2"
+          >
+            <span>Get Pre-Qualified Today</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      )}
     </header>
-  )
+  );
 }
