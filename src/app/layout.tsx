@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import Navigation from '@/components/Navigation'
@@ -9,24 +8,6 @@ import { IntentTracking } from '@/components/IntentTracking'
 import { CapChatWidget } from '@/components/CapChatWidget'
 import { ApplovinPageView } from '@/components/ApplovinPageView'
 import FinancialProductSchema from '@/components/FinancialProductSchema'
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-})
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-jakarta',
-  display: 'swap',
-})
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-mono',
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   title: 'Capital Bridge Solutions | DSCR Loans, Private Money & Investor Financing',
@@ -115,8 +96,14 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`dark ${inter.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className="dark">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -350,7 +337,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${jakarta.variable} ${jetbrainsMono.variable} font-sans antialiased min-h-screen flex flex-col bg-[#060B16] text-slate-50 selection:bg-blue-500/30 selection:text-white`}>
+      <body className="font-sans antialiased min-h-screen flex flex-col bg-[#060B16] text-slate-50 selection:bg-blue-500/30 selection:text-white">
 
         {/* Google Tag Manager (noscript) - immediately after opening body tag */}
         <noscript>
