@@ -3,7 +3,11 @@
 import { Calculator } from '@/components/Calculator';
 import { MultiStepForm } from '@/components/MultiStepForm';
 import Link from 'next/link';
-import { Calculator as CalculatorIcon, Hammer, TrendingUp, ArrowRight } from '@/components/icons';
+import {
+  ArrowRight,
+  DSCRAnalyticsDialEmblem,
+  BridgeValuationCubeEmblem,
+} from '@/components/icons';
 
 export default function Calculators() {
   const calculateDSCR = (values: Record<string, number | string>) => {
@@ -75,32 +79,42 @@ export default function Calculators() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col bg-gray-900">
-      <div className="container mx-auto px-4 py-8">
-        <div className="space-y-8">
-          <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold text-white mb-4">Investment Property Calculators</h1>
-            <p className="text-xl text-white">
-              Use our calculators to analyze potential investment properties and determine the best financing options for your needs.
+    <main className="flex min-h-screen flex-col bg-[#060B16] pb-24 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.18),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(16,185,129,0.1),_transparent_55%)] pointer-events-none" />
+      <div className="container relative mx-auto px-4 py-12 max-w-6xl">
+        <div className="space-y-10">
+          <div className="text-center max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-xs font-mono font-semibold text-cyan-300 uppercase tracking-wider mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              Interactive Underwriting Tools
+            </div>
+            <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+              Investment Property Calculators
+            </h1>
+            <p className="text-lg sm:text-xl text-slate-300 leading-relaxed">
+              Model property cash flow, DSCR coverage ratios, and bridge acquisition leverage in seconds.
             </p>
           </div>
 
-          {/* Calculator Cards */}
-          <div className="grid md:grid-cols-2 gap-8 mb-12">
-            <Link href="/calculators/dscr" className="group">
-              <div className="card p-8 bg-dark-900/50 border border-dark-800 hover:border-primary-500/50 transition-all duration-300">
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="p-3 bg-primary-500/20 rounded-xl group-hover:bg-primary-500/30 transition-colors">
-                    <TrendingUp className="w-8 h-8 text-primary-400" />
-                  </div>
+          {/* Calculator Cards with MIT Multi-Layer CBS Emblems */}
+          <div className="grid md:grid-cols-2 gap-6 lg:gap-8 mb-12">
+            <Link href="/calculators/dscr" className="group block">
+              <div className="relative h-full overflow-hidden rounded-3xl p-7 sm:p-8 bg-gradient-to-br from-[#0D172E] to-[#080F20] border border-white/[0.1] hover:border-cyan-400/45 shadow-2xl transition-all duration-300">
+                <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-cyan-500/10 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                <div className="relative flex flex-col sm:flex-row items-start gap-5">
+                  <DSCRAnalyticsDialEmblem className="w-16 h-16 drop-shadow-[0_14px_28px_rgba(56,189,248,0.28)] transition-transform duration-300 group-hover:scale-105" />
                   <div className="flex-1">
-                    <h2 className="text-2xl font-bold text-white mb-2">DSCR Loan Calculator</h2>
-                    <p className="text-dark-200 mb-4">
-                      Calculate your Debt Service Coverage Ratio to see if your property qualifies for DSCR financing. 
-                      No personal income verification required.
+                    <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-300 mb-1.5">
+                      Cash-Flow Ratio Engine
+                    </div>
+                    <h2 className="font-display text-2xl font-extrabold text-white mb-2.5 tracking-tight">
+                      DSCR Loan Calculator
+                    </h2>
+                    <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+                      Calculate your Debt Service Coverage Ratio to see if your property qualifies for DSCR financing. No personal income verification required.
                     </p>
-                    <div className="flex items-center gap-2 text-primary-400 group-hover:text-primary-300">
-                      <span className="font-medium">Use Calculator</span>
+                    <div className="inline-flex items-center gap-2 text-cyan-300 group-hover:text-emerald-300 font-semibold text-sm transition-colors">
+                      <span>Launch DSCR Calculator</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
@@ -108,20 +122,23 @@ export default function Calculators() {
               </div>
             </Link>
 
-            <Link href="/calculators/hard-money" className="group">
-              <div className="card p-8 bg-dark-900/50 border border-dark-800 hover:border-primary-500/50 transition-all duration-300">
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="p-3 bg-primary-500/20 rounded-xl group-hover:bg-primary-500/30 transition-colors">
-                    <Hammer className="w-8 h-8 text-primary-400" />
-                  </div>
+            <Link href="/calculators/hard-money" className="group block">
+              <div className="relative h-full overflow-hidden rounded-3xl p-7 sm:p-8 bg-gradient-to-br from-[#0D172E] to-[#080F20] border border-white/[0.1] hover:border-amber-400/45 shadow-2xl transition-all duration-300">
+                <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                <div className="relative flex flex-col sm:flex-row items-start gap-5">
+                  <BridgeValuationCubeEmblem className="w-16 h-16 drop-shadow-[0_14px_28px_rgba(245,158,11,0.28)] transition-transform duration-300 group-hover:scale-105" />
                   <div className="flex-1">
-                    <h2 className="text-2xl font-bold text-white mb-2">Hard Money Loan Calculator</h2>
-                    <p className="text-dark-200 mb-4">
-                      Estimate loan amounts and costs for fix & flip projects. 
-                      Get funded in days with asset-based lending.
+                    <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+                      ARV &amp; LTV Leverage Model
+                    </div>
+                    <h2 className="font-display text-2xl font-extrabold text-white mb-2.5 tracking-tight">
+                      Hard Money Loan Calculator
+                    </h2>
+                    <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+                      Estimate loan amounts, down payment, and carrying costs for fix &amp; flip or bridge acquisitions. Fast asset-based funding.
                     </p>
-                    <div className="flex items-center gap-2 text-primary-400 group-hover:text-primary-300">
-                      <span className="font-medium">Use Calculator</span>
+                    <div className="inline-flex items-center gap-2 text-amber-300 group-hover:text-cyan-300 font-semibold text-sm transition-colors">
+                      <span>Launch Hard Money Calculator</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
@@ -131,8 +148,8 @@ export default function Calculators() {
           </div>
 
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-white mb-4">Quick Calculators</h2>
-            <p className="text-dark-200">Or use our quick calculators below for instant estimates</p>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-2 tracking-tight">Quick Calculators</h2>
+            <p className="text-slate-300">Or run instant side-by-side scenario estimates right below</p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">

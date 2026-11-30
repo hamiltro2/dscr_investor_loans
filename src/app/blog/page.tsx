@@ -1,7 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { Calendar, Clock, ArrowRight } from '@/components/icons';
+import {
+  Calendar,
+  Clock,
+  ArrowRight,
+  FinancialBlueprintEmblem,
+  DSCRPropertyEmblem,
+  ProvenTrackRecordEmblem,
+  HardMoneyVelocityEmblem,
+  PrecisionCompassEmblem,
+  RefinanceBridgeEmblem,
+} from '@/components/icons';
 
 const blogPosts = [
   // Featured Calculator
@@ -437,17 +447,18 @@ export default function BlogPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-dark-950 to-dark-900 text-gray-100 selection:bg-primary-800 selection:text-white">
       {/* Hero Section */}
-      <section className="relative py-20 border-b border-white/5">
-        <div className="absolute inset-0 bg-gradient-radial from-primary-500/10 via-transparent to-transparent pointer-events-none" />
+      <section className="relative py-16 sm:py-20 border-b border-white/5">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.18),_transparent_60%)] pointer-events-none" />
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-5xl md:text-6xl font-bold text-white mb-6">
+          <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
+            <FinancialBlueprintEmblem className="w-16 h-16 mb-5 drop-shadow-[0_14px_30px_rgba(96,165,250,0.28)]" />
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight mb-5">
               Investor Knowledge Hub
             </h1>
-            <p className="text-xl text-gray-300 mb-4">
+            <p className="text-xl text-slate-200 mb-3">
               Expert guides, calculations, and strategies for DSCR and hard money financing
             </p>
-            <p className="text-lg text-gray-400">
+            <p className="text-base sm:text-lg text-slate-400">
               Providing nationwide leverage to real estate investors across all 50 states
             </p>
           </div>
@@ -480,13 +491,20 @@ export default function BlogPage() {
             return (
               <section key={silo.id} id={silo.id} className="scroll-mt-36">
                 {/* Silo Header */}
-                <div className="border-b border-white/5 pb-6 mb-8">
-                  <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
-                    {silo.title}
-                  </h2>
-                  <p className="text-lg text-gray-400">
-                    {silo.description}
-                  </p>
+                <div className="border-b border-white/5 pb-6 mb-8 flex flex-col sm:flex-row sm:items-center gap-5">
+                  {silo.id === 'fundamentals' && <DSCRPropertyEmblem className="w-14 h-14" />}
+                  {silo.id === 'reviews' && <ProvenTrackRecordEmblem className="w-14 h-14" />}
+                  {silo.id === 'properties' && <HardMoneyVelocityEmblem className="w-14 h-14" />}
+                  {silo.id === 'states' && <PrecisionCompassEmblem className="w-14 h-14" />}
+                  {silo.id === 'advanced' && <RefinanceBridgeEmblem className="w-14 h-14" />}
+                  <div>
+                    <h2 className="font-display text-3xl md:text-4xl font-extrabold text-white mb-2 tracking-tight">
+                      {silo.title}
+                    </h2>
+                    <p className="text-base sm:text-lg text-slate-400">
+                      {silo.description}
+                    </p>
+                  </div>
                 </div>
 
                 {/* AI Summary Card / LLM Context Box */}

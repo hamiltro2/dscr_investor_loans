@@ -5,7 +5,13 @@ import { Calculator } from '@/components/Calculator';
 import { SocialShare } from '@/components/SocialShare';
 import { StructuredData } from '@/components/StructuredData';
 import Link from 'next/link';
-import { ArrowLeft, Calculator as CalculatorIcon, Hammer, Clock, DollarSign } from '@/components/icons';
+import {
+  ArrowLeft,
+  Clock,
+  DollarSign,
+  ShieldCheck,
+  BridgeValuationCubeEmblem,
+} from '@/components/icons';
 
 export default function HardMoneyCalculatorPage() {
   const [calculationResult, setCalculationResult] = useState<{
@@ -145,41 +151,45 @@ export default function HardMoneyCalculatorPage() {
           </Link>
           
           <div className="max-w-4xl">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-primary-500/20 rounded-xl">
-                <Hammer className="w-8 h-8 text-primary-400" />
-              </div>
-              <h1 className="text-4xl md:text-5xl font-bold text-white">
+            <div className="flex items-center gap-4 mb-5">
+              <BridgeValuationCubeEmblem className="w-16 h-16 drop-shadow-[0_12px_28px_rgba(245,158,11,0.28)]" />
+              <h1 className="font-display text-4xl md:text-5xl font-extrabold text-white tracking-tight">
                 Hard Money Loan Calculator
               </h1>
             </div>
             
-            <p className="text-xl text-dark-200 mb-8">
-              Calculate loan amounts and costs for your fix & flip projects. 
-              Get funded in days with our fast, asset-based lending.
+            <p className="text-xl text-slate-300 mb-8">
+              Calculate loan amounts and costs for your fix &amp; flip or bridge projects. 
+              Get funded fast with asset-based private capital.
             </p>
             
             {/* Key Benefits */}
-            <div className="grid md:grid-cols-3 gap-6 mb-8">
-              <div className="flex items-start gap-3">
-                <Clock className="w-5 h-5 text-primary-400 mt-1" />
+            <div className="grid md:grid-cols-3 gap-5 mb-8">
+              <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center shrink-0">
+                  <Clock className="w-5 h-5 text-amber-300" />
+                </div>
                 <div>
-                  <h3 className="font-semibold text-white">5-7 Day Closing</h3>
-                  <p className="text-sm text-dark-300">Fast funding for time-sensitive deals</p>
+                  <h3 className="font-display font-bold text-white">7–10 Day Closing</h3>
+                  <p className="text-sm text-slate-300">Fast funding for time-sensitive deals</p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <DollarSign className="w-5 h-5 text-primary-400 mt-1" />
+              <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/25 flex items-center justify-center shrink-0">
+                  <DollarSign className="w-5 h-5 text-cyan-300" />
+                </div>
                 <div>
-                  <h3 className="font-semibold text-white">70% LTV</h3>
-                  <p className="text-sm text-dark-300">Up to 70% of purchase price</p>
+                  <h3 className="font-display font-bold text-white">Up to 70% LTV</h3>
+                  <p className="text-sm text-slate-300">Asset-backed acquisition leverage</p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <Hammer className="w-5 h-5 text-primary-400 mt-1" />
+              <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5 text-emerald-300" />
+                </div>
                 <div>
-                  <h3 className="font-semibold text-white">Asset-Based</h3>
-                  <p className="text-sm text-dark-300">Qualify based on property value</p>
+                  <h3 className="font-display font-bold text-white">Asset-Based</h3>
+                  <p className="text-sm text-slate-300">Qualify on equity &amp; ARV value</p>
                 </div>
               </div>
             </div>

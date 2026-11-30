@@ -7,7 +7,7 @@ import { getAIResponse } from '@/lib/ai';
 import { PropertyDetail } from '@/types/attom';
 import { InvestmentMetrics } from '@/types/investment';
 import LoadingPulse from '@/components/LoadingPulse';
-import { XMarkIcon } from '@/components/icons';
+import { XMarkIcon, AIDealDeskEmblem } from '@/components/icons';
 
 // Import PropertyAnalysis but don't render it for now
 // import PropertyAnalysis from '@/components/PropertyAnalysis';
@@ -117,9 +117,16 @@ export default function InvestorAnalysisPage() {
   return (
     <main className="container mx-auto px-4 py-8">
       <div className="max-w-6xl mx-auto space-y-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-white mb-4">Real Estate Investor AI Query</h1>
-          <p className="text-gray-400 max-w-2xl mx-auto">
+        <div className="text-center flex flex-col items-center">
+          <AIDealDeskEmblem className="w-16 h-16 mb-5 drop-shadow-[0_14px_30px_rgba(99,102,241,0.3)]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-xs font-mono font-semibold text-cyan-300 uppercase tracking-wider mb-3">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            AI Deal Desk • Instant Underwriting Q&amp;A
+          </div>
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+            Real Estate Investor AI Query
+          </h1>
+          <p className="text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
             Ask any real estate investment question. Get answers about property analysis, DSCR loans, rental strategies, and investment metrics.
           </p>
         </div>

@@ -5,7 +5,13 @@ import { Calculator } from '@/components/Calculator';
 import { SocialShare } from '@/components/SocialShare';
 import { StructuredData } from '@/components/StructuredData';
 import Link from 'next/link';
-import { ArrowLeft, Calculator as CalculatorIcon, TrendingUp, Building, DollarSign } from '@/components/icons';
+import {
+  ArrowLeft,
+  TrendingUp,
+  Building,
+  DollarSign,
+  DSCRAnalyticsDialEmblem,
+} from '@/components/icons';
 
 export default function DSCRCalculatorPage() {
   const [calculationResult, setCalculationResult] = useState<{
@@ -138,41 +144,45 @@ export default function DSCRCalculatorPage() {
           </Link>
           
           <div className="max-w-4xl">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-primary-500/20 rounded-xl">
-                <CalculatorIcon className="w-8 h-8 text-primary-400" />
-              </div>
-              <h1 className="text-4xl md:text-5xl font-bold text-white">
+            <div className="flex items-center gap-4 mb-5">
+              <DSCRAnalyticsDialEmblem className="w-16 h-16 drop-shadow-[0_12px_28px_rgba(56,189,248,0.28)]" />
+              <h1 className="font-display text-4xl md:text-5xl font-extrabold text-white tracking-tight">
                 DSCR Loan Calculator
               </h1>
             </div>
             
-            <p className="text-xl text-dark-200 mb-8">
-              Calculate your property's Debt Service Coverage Ratio instantly. 
+            <p className="text-xl text-slate-300 mb-8">
+              Calculate your property&apos;s Debt Service Coverage Ratio instantly. 
               See if you qualify for investment property financing without income verification.
             </p>
             
             {/* Key Benefits */}
-            <div className="grid md:grid-cols-3 gap-6 mb-8">
-              <div className="flex items-start gap-3">
-                <TrendingUp className="w-5 h-5 text-primary-400 mt-1" />
+            <div className="grid md:grid-cols-3 gap-5 mb-8">
+              <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/25 flex items-center justify-center shrink-0">
+                  <TrendingUp className="w-5 h-5 text-cyan-300" />
+                </div>
                 <div>
-                  <h3 className="font-semibold text-white">No Income Docs</h3>
-                  <p className="text-sm text-dark-300">Qualify based on property cash flow</p>
+                  <h3 className="font-display font-bold text-white">No Income Docs</h3>
+                  <p className="text-sm text-slate-300">Qualify based on property cash flow</p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <Building className="w-5 h-5 text-primary-400 mt-1" />
+              <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center shrink-0">
+                  <Building className="w-5 h-5 text-emerald-300" />
+                </div>
                 <div>
-                  <h3 className="font-semibold text-white">1.0+ DSCR</h3>
-                  <p className="text-sm text-dark-300">We work with lower ratios</p>
+                  <h3 className="font-display font-bold text-white">1.0+ DSCR</h3>
+                  <p className="text-sm text-slate-300">Flexible coverage ratios accepted</p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <DollarSign className="w-5 h-5 text-primary-400 mt-1" />
+              <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center shrink-0">
+                  <DollarSign className="w-5 h-5 text-blue-300" />
+                </div>
                 <div>
-                  <h3 className="font-semibold text-white">Interest Only</h3>
-                  <p className="text-sm text-dark-300">Lower monthly payments</p>
+                  <h3 className="font-display font-bold text-white">Interest Only</h3>
+                  <p className="text-sm text-slate-300">Optimize monthly cash flow</p>
                 </div>
               </div>
             </div>
