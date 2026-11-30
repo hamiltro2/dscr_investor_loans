@@ -53,6 +53,8 @@ interface RescueOption {
 
 export interface RescueLead {
   id: string;
+  ownerOccupied?: boolean;
+  hasSecondLien?: boolean;
   heroImage: string;
   heroCaption: string;
   county: string;
@@ -106,6 +108,7 @@ interface Props {
 
 export default function RescueClientPage({ lead, allLeads }: Props) {
   const [viewMode, setViewMode] = useState<'deal-room' | 'letter'>('deal-room');
+  const [isPartnerPreview, setIsPartnerPreview] = useState<boolean>(false);
   const [selectedOptionId, setSelectedOptionId] = useState<string>(lead.options[0]?.id || 'option-a');
   const [useInterestReserve, setUseInterestReserve] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -114,28 +117,62 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
     name: lead.ownerPerson,
     phone: '',
     email: lead.uncoveredEmail.includes('@') ? lead.uncoveredEmail : '',
-    notes: `Requesting confidential payoff & term sheet for ${lead.propertyAddress} (APN: ${lead.apn}).`,
+    notes: `Requesting confidential scenario review for ${lead.propertyAddress} (APN: ${lead.apn}).`,
   });
 
   const activeOption = lead.options.find((o) => o.id === selectedOptionId) || lead.options[0];
+  const hasRealSecondLien = lead.secondLien.rate > 0;
+  const hasLowFirstRate = lead.firstLien.rate > 0 && lead.firstLien.rate < 5.25;
 
   const dealRoomUrl = `https://www.capitalbridgesolutions.com/rescue/${lead.id}?scan=1`;
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=8&color=1d1d1f&bgcolor=ffffff&data=${encodeURIComponent(
     dealRoomUrl
   )}`;
 
-  // Fire silent QR scan telemetry when accessed with ?scan=1
+  const trackInteraction = (actionDetail: string, nextOptTitle?: string, nextReserve?: boolean) => {
+    if (typeof window === 'undefined' || window.location.search.includes('partner=1')) return;
+    fetch('/api/rescue/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: lead.id,
+        eventType: 'interaction',
+        actionDetail,
+        selectedOption: nextOptTitle ?? activeOption.title,
+        reserveActive: nextReserve ?? useInterestReserve,
+      }),
+    }).catch(() => {});
+  };
+
+  // Fire silent QR scan or direct visit telemetry (skipping ?partner=1 previews)
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.location.search.includes('scan=1')) {
-      fetch('/api/rescue/scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: lead.id,
-          eventType: 'qr_scan',
-        }),
-      }).catch(() => {});
+    if (typeof window === 'undefined') return;
+    const search = window.location.search;
+    if (search.includes('partner=1')) {
+      setIsPartnerPreview(true);
+      return;
     }
+
+    let visitCount = 1;
+    try {
+      const key = `cbs_pd_visits_${lead.id}`;
+      visitCount = (parseInt(localStorage.getItem(key) || '0', 10) || 0) + 1;
+      localStorage.setItem(key, String(visitCount));
+    } catch {}
+
+    const eventType = search.includes('scan=1') ? 'qr_scan' : 'direct_visit';
+    const screenSize = `${window.screen?.width || 0}x${window.screen?.height || 0}`;
+
+    fetch('/api/rescue/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: lead.id,
+        eventType,
+        visitCount,
+        screenSize,
+      }),
+    }).catch(() => {});
   }, [lead.id]);
 
   // Calculate Capital Stack Bar Percentages
@@ -249,61 +286,72 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
             </div>
           </div>
 
-          {/* Partner Sample Switcher + Mode Toggle */}
+          {/* Homeowner Direct Call CTA vs Partner Preview Switcher */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Switch between Sample #1 and Sample #2 */}
-            <div className="hidden md:flex items-center bg-[#F5F5F7] p-1 rounded-xl border border-[#D2D2D7]">
-              {allLeads.map((item, idx) => {
-                const active = item.id === lead.id;
-                return (
-                  <Link
-                    key={item.id}
-                    href={`/rescue/${item.id}`}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                      active
-                        ? 'bg-white text-[#1D1D1F] shadow-sm border border-[#D2D2D7]/60'
+            {isPartnerPreview ? (
+              <>
+                <div className="hidden md:flex items-center bg-[#F5F5F7] p-1 rounded-xl border border-[#D2D2D7]">
+                  {allLeads.map((item, idx) => {
+                    const active = item.id === lead.id;
+                    return (
+                      <Link
+                        key={item.id}
+                        href={`/rescue/${item.id}?partner=1`}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                          active
+                            ? 'bg-white text-[#1D1D1F] shadow-sm border border-[#D2D2D7]/60'
+                            : 'text-[#515154] hover:text-[#1D1D1F]'
+                        }`}
+                      >
+                        Sample #{idx + 1}: {item.propertyShort.split(',')[0]}
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center bg-[#F5F5F7] p-1 rounded-xl border border-[#D2D2D7]">
+                  <button
+                    onClick={() => setViewMode('deal-room')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      viewMode === 'deal-room'
+                        ? 'bg-[#0066CC] text-white shadow-sm'
                         : 'text-[#515154] hover:text-[#1D1D1F]'
                     }`}
                   >
-                    Sample #{idx + 1}: {item.propertyShort.split(',')[0]}
-                  </Link>
-                );
-              })}
-            </div>
+                    <Smartphone className="w-3.5 h-3.5" />
+                    <span>Private Deal</span>
+                  </button>
+                  <button
+                    onClick={() => setViewMode('letter')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      viewMode === 'letter'
+                        ? 'bg-[#0066CC] text-white shadow-sm'
+                        : 'text-[#515154] hover:text-[#1D1D1F]'
+                    }`}
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Pull-Tab Letter + QR</span>
+                  </button>
+                </div>
 
-            {/* Toggle: Mobile Deal Room vs Printable Letter with QR */}
-            <div className="flex items-center bg-[#F5F5F7] p-1 rounded-xl border border-[#D2D2D7]">
-              <button
-                onClick={() => setViewMode('deal-room')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  viewMode === 'deal-room'
-                    ? 'bg-[#0066CC] text-white shadow-sm'
-                    : 'text-[#515154] hover:text-[#1D1D1F]'
-                }`}
+                <button
+                  onClick={handlePrintLetter}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#333336] text-white text-xs font-semibold transition-all shadow-sm"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Print Letter PDF</span>
+                </button>
+              </>
+            ) : (
+              <a
+                href="tel:9493393555"
+                onClick={() => trackInteraction('Tapped Top Call (949) 339-3555')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0066CC] hover:bg-[#0055B3] text-white text-xs font-bold transition-all shadow-sm"
               >
-                <Smartphone className="w-3.5 h-3.5" />
-                <span>Private Deal</span>
-              </button>
-              <button
-                onClick={() => setViewMode('letter')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  viewMode === 'letter'
-                    ? 'bg-[#0066CC] text-white shadow-sm'
-                    : 'text-[#515154] hover:text-[#1D1D1F]'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>Pull-Tab Letter + QR</span>
-              </button>
-            </div>
-
-            <button
-              onClick={handlePrintLetter}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#333336] text-white text-xs font-semibold transition-all shadow-sm"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Print Letter PDF</span>
-            </button>
+                <Phone className="w-3.5 h-3.5" />
+                <span>Call Erol Directly: (949) 339-3555</span>
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -313,25 +361,27 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
          ===================================================================== */}
       {viewMode === 'deal-room' && (
         <div className="no-print max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
-          {/* Mobile Sample Switcher */}
-          <div className="flex md:hidden items-center justify-between bg-white p-2 rounded-2xl border border-[#D2D2D7] shadow-sm">
-            <span className="text-xs font-semibold text-[#515154] px-2">Switch Sample Lead:</span>
-            <div className="flex gap-1">
-              {allLeads.map((item, idx) => (
-                <Link
-                  key={item.id}
-                  href={`/rescue/${item.id}`}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-                    item.id === lead.id
-                      ? 'bg-[#0066CC] text-white'
-                      : 'bg-[#F5F5F7] text-[#515154]'
-                  }`}
-                >
-                  #{idx + 1} {item.propertyShort.split(' ')[1]}
-                </Link>
-              ))}
+          {/* Mobile Sample Switcher (Partner Preview Only) */}
+          {isPartnerPreview && (
+            <div className="flex md:hidden items-center justify-between bg-white p-2 rounded-2xl border border-[#D2D2D7] shadow-sm">
+              <span className="text-xs font-semibold text-[#515154] px-2">Switch Sample Lead:</span>
+              <div className="flex gap-1">
+                {allLeads.map((item, idx) => (
+                  <Link
+                    key={item.id}
+                    href={`/rescue/${item.id}?partner=1`}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+                      item.id === lead.id
+                        ? 'bg-[#0066CC] text-white'
+                        : 'bg-[#F5F5F7] text-[#515154]'
+                    }`}
+                  >
+                    #{idx + 1} {item.propertyShort.split(' ')[1]}
+                  </Link>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Hero Executive Dossier Card with Architectural Property Showcase */}
           <div className="bg-white rounded-3xl border border-[#D2D2D7]/90 shadow-[0_12px_40px_rgb(0,0,0,0.05)] overflow-hidden">
@@ -360,28 +410,45 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                   </p>
                 </div>
 
-                {/* Scannable QR Callout Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-[#F5F5F7] p-4 rounded-2xl border border-[#D2D2D7]">
-                  <img
-                    src={qrImageUrl}
-                    alt="Property Private Deal QR Code"
-                    className="w-20 h-20 rounded-xl border border-[#D2D2D7] bg-white p-1 shrink-0"
-                  />
-                  <div className="space-y-1">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0066CC]">
-                      <QrCode className="w-3.5 h-3.5" /> Personalized QR Private Deal Active
+                {/* Homeowner Confidentiality Guarantee Bar (or Partner QR Callout in ?partner=1) */}
+                {isPartnerPreview ? (
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-[#F5F5F7] p-4 rounded-2xl border border-[#D2D2D7]">
+                    <img
+                      src={qrImageUrl}
+                      alt="Property Private Deal QR Code"
+                      className="w-20 h-20 rounded-xl border border-[#D2D2D7] bg-white p-1 shrink-0"
+                    />
+                    <div className="space-y-1">
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0066CC]">
+                        <QrCode className="w-3.5 h-3.5" /> Partner Preview Mode Active
+                      </div>
+                      <p className="text-xs font-medium text-[#333336] leading-relaxed">
+                        Partner-only controls are visible because <code>?partner=1</code> is in the URL. Homeowners see a clean, 100% private simulator.
+                      </p>
+                      <button
+                        onClick={() => setViewMode('letter')}
+                        className="text-xs font-bold text-[#0066CC] hover:underline inline-flex items-center gap-1 pt-0.5"
+                      >
+                        Inspect Pull-Tab Letter with QR <ArrowRight className="w-3 h-3" />
+                      </button>
                     </div>
-                    <p className="text-xs font-medium text-[#333336] leading-relaxed">
-                      Scanning the QR code on the physical letter brings <strong>{lead.ownerPerson}</strong> directly to this custom payoff simulator and triggers an instant Telegram alert to your phone.
-                    </p>
-                    <button
-                      onClick={() => setViewMode('letter')}
-                      className="text-xs font-bold text-[#0066CC] hover:underline inline-flex items-center gap-1 pt-0.5"
-                    >
-                      Inspect Pull-Tab Letter with QR <ArrowRight className="w-3 h-3" />
-                    </button>
                   </div>
-                </div>
+                ) : (
+                  <div className="bg-[#F5F5F7] p-4 sm:p-5 rounded-2xl border border-[#D2D2D7] space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#059669]">
+                      <Lock className="w-3.5 h-3.5" /> 100% Private Scenario Review • No Credit Pull
+                    </div>
+                    <p className="text-xs sm:text-sm font-medium text-[#333336] leading-relaxed">
+                      Compare side-by-side ways to cure the recorded Notice of Default and protect your{' '}
+                      <strong>{lead.equityPercent}% equity</strong> in <strong>7–10 business days</strong>—or call{' '}
+                      <strong>Erol Senel (NMLS #252085)</strong> directly at{' '}
+                      <a href="tel:9493393555" className="text-[#0066CC] font-bold hover:underline">
+                        (949) 339-3555
+                      </a>
+                      .
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Right 5 Columns: High-Converting Outcome Photography + Clean Footer Bar (No Text Clutter Over Subjects) */}
@@ -403,7 +470,11 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                 <div className="p-5 bg-white border-t border-[#E5E5EA] space-y-2">
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[11px] font-extrabold uppercase tracking-wider">
                     <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                    <span>Foreclosure Stopped • Keep Your {lead.firstLien.rate.toFixed(2)}% 1st Mortgage</span>
+                    <span>
+                      {hasLowFirstRate
+                        ? `Foreclosure Stopped • Keep Your ${lead.firstLien.rate.toFixed(2)}% 1st Mortgage`
+                        : `Foreclosure Stopped • 7–10 Business Day Closing`}
+                    </span>
                   </div>
                   <p className="text-xs sm:text-sm font-bold text-[#1D1D1F] leading-snug">
                     {lead.heroCaption}
@@ -443,26 +514,31 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
 
                 <div className="bg-[#F0F7FF] rounded-2xl p-4 sm:p-5 border border-[#BFDBFE] min-w-0 overflow-hidden">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#0066CC] mb-1">
-                    1st Mortgage (Keep Intact)
+                    {hasLowFirstRate ? '1st Mortgage (Keep Intact)' : 'Recorded 1st Mortgage'}
                   </p>
                   <p className="text-2xl xl:text-[26px] font-extrabold text-[#1D1D1F] tabular-nums tracking-tight">
                     {lead.firstLien.rate.toFixed(2)}%{' '}
-                    <span className="text-base font-bold text-[#0066CC]">Fixed</span>
+                    <span className="text-base font-bold text-[#0066CC]">Rate</span>
                   </p>
                   <p className="text-xs text-[#515154] mt-1 font-semibold">
-                    ${lead.firstLien.amount.toLocaleString()} Balance • Do Not Refi
+                    ${lead.firstLien.amount.toLocaleString()} Balance
+                    {hasLowFirstRate ? ' • Keep Untouched' : ''}
                   </p>
                 </div>
 
                 <div className="bg-[#FFFBEB] rounded-2xl p-4 sm:p-5 border border-[#FDE68A] min-w-0 overflow-hidden">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309] mb-1">
-                    Isolated NOD Trigger (2nd Lien)
+                    {hasRealSecondLien ? '2nd Lien Target' : 'Combined LTV & Cure Target'}
                   </p>
                   <p className="text-2xl xl:text-[26px] font-extrabold text-[#92400E] tabular-nums tracking-tight truncate">
-                    ${lead.secondLien.amount.toLocaleString()}
+                    {hasRealSecondLien
+                      ? `$${lead.secondLien.amount.toLocaleString()}`
+                      : `${lead.ltvPercent}% LTV`}
                   </p>
                   <p className="text-xs text-[#B45309] mt-1 font-bold">
-                    {lead.secondLien.rate}% • {lead.secondLien.maturityDate}
+                    {hasRealSecondLien
+                      ? `${lead.secondLien.rate}% • ${lead.secondLien.maturityDate}`
+                      : `Est. ~$${lead.secondLien.amount.toLocaleString()} Standalone Cure`}
                   </p>
                 </div>
               </div>
@@ -512,9 +588,13 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                   <div className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-sm bg-[#D97706] inline-block" />
                     <span className="font-semibold text-[#1D1D1F]">
-                      2nd Lien (${lead.secondLien.amount.toLocaleString()} @ {lead.secondLien.rate}%):
+                      {hasRealSecondLien
+                        ? `2nd Lien ($${lead.secondLien.amount.toLocaleString()} @ ${lead.secondLien.rate}%):`
+                        : `Standalone Cure (~$${lead.secondLien.amount.toLocaleString()}):`}
                     </span>
-                    <span className="text-[#B45309] font-bold">REPLACE / RE-AMORTIZE</span>
+                    <span className="text-[#B45309] font-bold">
+                      {hasRealSecondLien ? 'REPLACE / TAKEOUT' : 'CURE ARREARS'}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-sm bg-[#10B981] inline-block" />
@@ -631,7 +711,7 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                     </td>
                     <td className="py-4 px-4">
                       <span className="font-extrabold text-[#B45309] tabular-nums">
-                        {lead.secondLien.rate.toFixed(2)}%
+                        {hasRealSecondLien ? `${lead.secondLien.rate.toFixed(2)}%` : 'Standalone'}
                       </span>
                       <div className="text-xs text-[#515154]">{lead.secondLien.rateType}</div>
                     </td>
@@ -639,7 +719,7 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                       {lead.secondLien.maturityDate}
                     </td>
                     <td className="py-4 px-4 font-bold tabular-nums text-[#1D1D1F]">
-                      ${lead.secondLien.monthlyPI.toLocaleString()}/mo
+                      {hasRealSecondLien ? `$${lead.secondLien.monthlyPI.toLocaleString()}/mo` : 'Optional $0 Res.'}
                     </td>
                     <td className="py-4 pl-4 text-right">
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]">
@@ -675,7 +755,10 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                   return (
                     <button
                       key={opt.id}
-                      onClick={() => setSelectedOptionId(opt.id)}
+                      onClick={() => {
+                        setSelectedOptionId(opt.id);
+                        trackInteraction(`Switched to ${opt.title}`, opt.title, useInterestReserve);
+                      }}
                       className={`text-left p-4 rounded-2xl border-2 transition-all ${
                         isSelected
                           ? 'border-[#0066CC] bg-[#F0F7FF]/60 shadow-sm'
@@ -719,7 +802,15 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
 
                 <button
                   type="button"
-                  onClick={() => setUseInterestReserve(!useInterestReserve)}
+                  onClick={() => {
+                    const nextVal = !useInterestReserve;
+                    setUseInterestReserve(nextVal);
+                    trackInteraction(
+                      nextVal ? 'Enabled 12-Mo Reserve' : 'Disabled 12-Mo Reserve',
+                      activeOption.title,
+                      nextVal
+                    );
+                  }}
                   className={`px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all shrink-0 ${
                     useInterestReserve
                       ? 'bg-[#059669] text-white shadow-sm'
@@ -828,6 +919,7 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                 <div className="grid grid-cols-2 gap-3">
                   <a
                     href="tel:9493393555"
+                    onClick={() => trackInteraction('Tapped Call (949) 339-3555')}
                     className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#0066CC] hover:bg-[#0055B3] text-white font-bold text-xs sm:text-sm shadow-sm transition-all"
                   >
                     <Phone className="w-4 h-4" />
@@ -835,6 +927,7 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                   </a>
                   <a
                     href={`sms:9493393555?&body=${smsBody}`}
+                    onClick={() => trackInteraction('Tapped 1-Tap Confidential Text')}
                     className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] font-bold text-xs sm:text-sm transition-all"
                   >
                     <MessageSquare className="w-4 h-4 text-[#0066CC]" />
@@ -904,8 +997,8 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                     >
                       <span>
                         {isSubmitting
-                          ? 'Generating Term Sheet...'
-                          : `Send My ${activeOption.title.split(' ')[0]} Term Sheet`}
+                          ? 'Submitting Request...'
+                          : 'Request My Confidential Review'}
                       </span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
@@ -927,35 +1020,39 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                   </div>
                 )}
 
-                {/* Partner Intelligence Box (Shows uncovered owner contact info) */}
-                <div className="pt-4 border-t border-[#E5E5EA] text-xs space-y-1.5 bg-[#F5F5F7]/70 p-4 rounded-2xl">
-                  <div className="font-bold uppercase tracking-wider text-[10px] text-[#0066CC]">
-                    Verified Public Filing Contact Record
+                {/* Partner Intelligence Box (Partner Preview Only) */}
+                {isPartnerPreview && (
+                  <div className="pt-4 border-t border-[#E5E5EA] text-xs space-y-1.5 bg-[#F5F5F7]/70 p-4 rounded-2xl">
+                    <div className="font-bold uppercase tracking-wider text-[10px] text-[#0066CC]">
+                      Verified Public Filing Contact Record (Partner View)
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#515154]">Decision-Maker:</span>
+                      <span className="font-bold text-[#1D1D1F]">{lead.ownerPerson}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#515154]">Mailing Address:</span>
+                      <span className="font-semibold text-[#1D1D1F] text-right">
+                        {lead.mailingAddress}, {lead.mailingCityStateZip}
+                      </span>
+                    </div>
+                    {lead.uncoveredEmail && (
+                      <div className="flex justify-between">
+                        <span className="text-[#515154]">Filing Email:</span>
+                        <a
+                          href={`mailto:${lead.uncoveredEmail}`}
+                          className="font-bold text-[#0066CC] hover:underline"
+                        >
+                          {lead.uncoveredEmail}
+                        </a>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span className="text-[#515154]">Filing Phone:</span>
+                      <span className="font-semibold text-[#1D1D1F]">{lead.uncoveredPhone}</span>
+                    </div>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#515154]">Decision-Maker:</span>
-                    <span className="font-bold text-[#1D1D1F]">{lead.ownerPerson}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#515154]">Mailing Address:</span>
-                    <span className="font-semibold text-[#1D1D1F] text-right">
-                      {lead.mailingAddress}, {lead.mailingCityStateZip}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#515154]">Filing Email:</span>
-                    <a
-                      href={`mailto:${lead.uncoveredEmail}`}
-                      className="font-bold text-[#0066CC] hover:underline"
-                    >
-                      {lead.uncoveredEmail}
-                    </a>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#515154]">Filing Phone:</span>
-                    <span className="font-semibold text-[#1D1D1F]">{lead.uncoveredPhone}</span>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
