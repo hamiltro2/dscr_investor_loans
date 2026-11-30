@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Phone, Calculator, TrendingUp, Building2, CheckCircle, ArrowRight, DollarSign, Zap, Users } from 'lucide-react';
+import { MapPin, Phone, Calculator, TrendingUp, Building2, CheckCircle, ArrowRight, DollarSign, Zap, Users } from '@/components/icons';
 
 export default function SanFranciscoDSCRPage() {
   return (

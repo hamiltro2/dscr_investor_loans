@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Check, ArrowRight } from 'lucide-react';
+import { Check, ArrowRight } from '@/components/icons';
 import { SubmitLoader } from './SubmitLoader';
 import { SuccessMessage } from './SuccessMessage';
 import { motion, AnimatePresence } from 'framer-motion';

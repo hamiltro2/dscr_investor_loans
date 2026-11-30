@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, TrendingUp } from 'lucide-react';
+import { ArrowLeft, TrendingUp } from '@/components/icons';
 import PhoneButton from '@/components/PhoneButton';
 
 export const metadata: Metadata = {

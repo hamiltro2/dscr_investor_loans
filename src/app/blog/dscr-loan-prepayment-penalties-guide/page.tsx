@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Calendar, Clock, Phone, ArrowRight, Shield, HelpCircle, FileText, AlertTriangle, Lightbulb } from 'lucide-react';
+import { Calendar, Clock, Phone, ArrowRight, Shield, HelpCircle, FileText, AlertTriangle, Lightbulb } from '@/components/icons';
 import { ArticleSchema } from '@/components/ArticleSchema';
 
 export default function PrepaymentPenaltiesGuidePage() {

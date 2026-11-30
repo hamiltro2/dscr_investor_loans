@@ -1,6 +1,6 @@
 'use client';
 
-import { Facebook, Linkedin, Link2, Mail } from 'lucide-react';
+import { Facebook, Linkedin, Link2, Mail } from '@/components/icons';
 import { useState } from 'react';
 
 interface SocialShareProps {

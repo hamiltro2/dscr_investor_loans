@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Check, RotateCcw, ShieldCheck, X, Phone } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw, ShieldCheck, X, Phone } from '@/components/icons';
 import {
   CapVoiceWaveIcon,
   EquityLockIcon,

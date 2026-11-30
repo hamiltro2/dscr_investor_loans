@@ -3,7 +3,7 @@
 import { Calculator } from '@/components/Calculator';
 import { MultiStepForm } from '@/components/MultiStepForm';
 import Link from 'next/link';
-import { Calculator as CalculatorIcon, Hammer, TrendingUp, ArrowRight } from 'lucide-react';
+import { Calculator as CalculatorIcon, Hammer, TrendingUp, ArrowRight } from '@/components/icons';
 
 export default function Calculators() {
   const calculateDSCR = (values: Record<string, number | string>) => {

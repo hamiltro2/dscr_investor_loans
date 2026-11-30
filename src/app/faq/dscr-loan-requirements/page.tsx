@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'DSCR Loan Requirements 2026: Complete Checklist | Capital Bridge',

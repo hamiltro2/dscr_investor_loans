@@ -14,7 +14,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Check, AlertCircle, Loader2, Phone, Mail, User, DollarSign, Home } from 'lucide-react';
+import { X, Check, AlertCircle, Loader2, Phone, Mail, User, DollarSign, Home } from '@/components/icons';
 
 interface LeadCaptureModalProps {
   isOpen: boolean;

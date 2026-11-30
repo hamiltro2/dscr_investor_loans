@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { Phone, X } from 'lucide-react';
+import { Phone, X } from '@/components/icons';
 import { DynamicHeroHeadline } from '@/components/DynamicHeroHeadline';
 import { HeroLeadForm } from '@/components/HeroLeadForm';
 import { LiveDSCRStrip } from '@/components/LiveDSCRStrip';

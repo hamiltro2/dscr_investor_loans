@@ -1,6 +1,6 @@
 'use client';
 
-import { Shield, Award, TrendingUp, Users } from 'lucide-react';
+import { Shield, Award, TrendingUp, Users } from '@/components/icons';
 
 export function TrustBadges() {
   const badges = [

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, TrendingUp, Building2, ArrowRight } from 'lucide-react';
+import { MapPin, TrendingUp, Building2, ArrowRight } from '@/components/icons';
 import { BlogImage } from '@/components/BlogImage';
 import { ArticleSchema } from '@/components/ArticleSchema';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { DollarSign, Star, Calculator, Building2, Target, Shield, CheckCircle } from 'lucide-react';
+import { DollarSign, Star, Calculator, Building2, Target, Shield, CheckCircle } from '@/components/icons';
 
 const requirements = [
   {

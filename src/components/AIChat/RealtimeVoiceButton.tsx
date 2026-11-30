@@ -12,7 +12,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Phone, PhoneOff, Mic, Volume2, Loader2 } from 'lucide-react';
+import { Phone, PhoneOff, Mic, Volume2, Loader2 } from '@/components/icons';
 import { useRealtimeVoice } from '@/hooks/useRealtimeVoice';
 import { SYSTEM_PROMPT } from '@/constants/prompts';
 

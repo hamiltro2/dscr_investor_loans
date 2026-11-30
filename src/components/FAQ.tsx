@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Plus, Minus, Phone, ArrowRight } from 'lucide-react';
+import { Plus, Minus, Phone, ArrowRight } from '@/components/icons';
 import { trackFAQClick } from './IntentTracking';
 
 interface FAQItem {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Phone, ArrowRight } from 'lucide-react';
+import { Phone, ArrowRight } from '@/components/icons';
 
 export function StickyMobileCTA() {
   const [visible, setVisible] = useState(false);

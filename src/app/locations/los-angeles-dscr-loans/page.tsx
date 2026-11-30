@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin, TrendingUp, Home, DollarSign, Calculator } from 'lucide-react';
+import { MapPin, TrendingUp, Home, DollarSign, Calculator } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Los Angeles DSCR Loans - Investment Property Financing | 5.5% Rates',

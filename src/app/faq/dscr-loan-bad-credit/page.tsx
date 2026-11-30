@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, TrendingUp } from 'lucide-react';
+import { ArrowLeft, TrendingUp } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Can I Get a DSCR Loan with Bad Credit? 620 Minimum | Capital Bridge',

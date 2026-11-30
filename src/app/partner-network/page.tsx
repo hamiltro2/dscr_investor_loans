@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import PartnerForm from '@/components/PartnerForm';
-import { Target, DollarSign, Star, Mail, Lock, Briefcase, Home, Hammer, Building2, Users } from 'lucide-react';
+import { Target, DollarSign, Star, Mail, Lock, Briefcase, Home, Hammer, Building2, Users } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Join Our Partner Network | Capital Bridge Solutions',

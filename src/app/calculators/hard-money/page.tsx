@@ -5,7 +5,7 @@ import { Calculator } from '@/components/Calculator';
 import { SocialShare } from '@/components/SocialShare';
 import { StructuredData } from '@/components/StructuredData';
 import Link from 'next/link';
-import { ArrowLeft, Calculator as CalculatorIcon, Hammer, Clock, DollarSign } from 'lucide-react';
+import { ArrowLeft, Calculator as CalculatorIcon, Hammer, Clock, DollarSign } from '@/components/icons';
 
 export default function HardMoneyCalculatorPage() {
   const [calculationResult, setCalculationResult] = useState<{

@@ -1,6 +1,6 @@
 'use client';
 
-import { MapPin, TrendingUp, DollarSign, BarChart } from 'lucide-react';
+import { MapPin, TrendingUp, DollarSign, BarChart } from '@/components/icons';
 
 const californiaMarkets = [
   { 

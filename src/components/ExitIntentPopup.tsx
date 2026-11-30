@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Clock, TrendingUp, Phone } from 'lucide-react';
+import { X, Clock, TrendingUp, Phone } from '@/components/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackFormSubmission, trackPhoneClick } from '@/utils/applovin';
 

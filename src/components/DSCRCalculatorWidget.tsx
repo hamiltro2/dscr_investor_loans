@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Calculator } from 'lucide-react';
+import { Calculator } from '@/components/icons';
 
 export default function DSCRCalculatorWidget() {
   const [rent, setRent] = useState('4000');

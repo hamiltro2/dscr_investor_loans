@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Phone, Calculator, TrendingUp, Building2, Home, CheckCircle, ArrowRight, FileText, Shield, Zap, Award, Scale, DollarSign, Download, Clock } from 'lucide-react';
+import { MapPin, Phone, Calculator, TrendingUp, Building2, Home, CheckCircle, ArrowRight, FileText, Shield, Zap, Award, Scale, DollarSign, Download, Clock } from '@/components/icons';
 
 export default function CaliforniaNoDocLoansPage() {
   const [activeTab, setActiveTab] = useState('overview');

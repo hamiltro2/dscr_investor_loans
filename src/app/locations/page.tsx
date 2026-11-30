@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin, TrendingUp, Home, DollarSign } from 'lucide-react';
+import { MapPin, TrendingUp, Home, DollarSign } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'California DSCR Loans by City - Bay Area & SoCal | Capital Bridge',

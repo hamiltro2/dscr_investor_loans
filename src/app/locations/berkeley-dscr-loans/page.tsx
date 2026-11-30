@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin, TrendingUp, Home, Calculator } from 'lucide-react';
+import { MapPin, TrendingUp, Home, Calculator } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Berkeley DSCR Loans - UC Berkeley Investment Properties | 5.5%',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ArrowRight, CheckCircle2, Lock } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lock } from '@/components/icons';
 import { trackFormSubmission } from '@/utils/applovin';
 
 declare global {

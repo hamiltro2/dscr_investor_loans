@@ -1,4 +1,4 @@
-import { DollarSign, FileText, TrendingUp, Shield } from 'lucide-react';
+import { DollarSign, FileText, TrendingUp, Shield } from '@/components/icons';
 
 export function HowToQualifySection() {
   return (

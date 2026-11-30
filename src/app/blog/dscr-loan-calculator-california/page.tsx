@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Calculator, Home, DollarSign, TrendingUp, Info, ArrowRight, CheckCircle } from 'lucide-react';
+import { Calculator, Home, DollarSign, TrendingUp, Info, ArrowRight, CheckCircle } from '@/components/icons';
 import { FAQSection, CTASection } from './calculator-content';
 import { BlogImage } from '@/components/BlogImage';
 import { ArticleSchema } from '@/components/ArticleSchema';

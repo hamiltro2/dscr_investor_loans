@@ -1,6 +1,6 @@
 'use client';
 
-import { Phone, Calculator, CheckCircle, AlertCircle, TrendingUp, FileText, DollarSign, Clock, Shield } from 'lucide-react';
+import { Phone, Calculator, CheckCircle, AlertCircle, TrendingUp, FileText, DollarSign, Clock, Shield } from '@/components/icons';
 import { ArticleSchema } from '@/components/ArticleSchema';
 import { BlogImage } from '@/components/BlogImage';
 

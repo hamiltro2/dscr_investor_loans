@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { Search, Calculator, Home, DollarSign, FileText, Users, TrendingUp, Shield } from 'lucide-react';
+import { Search, Calculator, Home, DollarSign, FileText, Users, TrendingUp, Shield } from '@/components/icons';
 import PhoneButton from '@/components/PhoneButton';
 
 export const metadata: Metadata = {

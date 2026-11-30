@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Phone, TrendingUp, ArrowRight, DollarSign, Building2 } from 'lucide-react';
+import { MapPin, Phone, TrendingUp, ArrowRight, DollarSign, Building2 } from '@/components/icons';
 
 export default function SanJoseDSCRPage() {
   const handlePhoneClick = () => {

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Globe, CheckCircle, FileText, ArrowRight } from 'lucide-react';
+import { Globe, CheckCircle, FileText, ArrowRight } from '@/components/icons';
 import { BlogImage } from '@/components/BlogImage';
 import { ArticleSchema } from '@/components/ArticleSchema';
 

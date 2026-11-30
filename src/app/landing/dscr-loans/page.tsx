@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Check, TrendingUp, Clock, Calculator, Phone, ArrowRight } from 'lucide-react';
+import { Check, TrendingUp, Clock, Calculator, Phone, ArrowRight } from '@/components/icons';
 import { MultiStepForm } from '@/components/MultiStepForm';
 
 // Declare gtag and dataLayer for TypeScript

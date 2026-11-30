@@ -1,6 +1,6 @@
 'use client';
 
-import { Shield, TrendingUp, FileCheck, Clock, BookOpen, Target } from 'lucide-react';
+import { Shield, TrendingUp, FileCheck, Clock, BookOpen, Target } from '@/components/icons';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Suspense } from 'react';

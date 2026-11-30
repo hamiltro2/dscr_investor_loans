@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Phone, ArrowRight } from 'lucide-react';
+import { Menu, X, Phone, ArrowRight } from '@/components/icons';
 import { CapVoiceWaveIcon } from '@/components/icons/CBSIcons';
 
 const navigation = [

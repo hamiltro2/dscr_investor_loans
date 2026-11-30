@@ -1,6 +1,6 @@
 'use client';
 
-import { Phone, CheckCircle, AlertCircle, Star, TrendingUp, Shield, ArrowRight, Target, DollarSign, Award } from 'lucide-react';
+import { Phone, CheckCircle, AlertCircle, Star, TrendingUp, Shield, ArrowRight, Target, DollarSign, Award } from '@/components/icons';
 import { ArticleSchema } from '@/components/ArticleSchema';
 import { BlogImage } from '@/components/BlogImage';
 import Link from 'next/link';

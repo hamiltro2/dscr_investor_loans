@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { CheckCircle, XCircle, TrendingUp, FileText, Calculator, Phone, ArrowRight, AlertCircle, DollarSign, Home } from 'lucide-react';
+import { CheckCircle, XCircle, TrendingUp, FileText, Calculator, Phone, ArrowRight, AlertCircle, DollarSign, Home } from '@/components/icons';
 import { FAQSection, CTASection } from './faq-section';
 import { BlogImage } from '@/components/BlogImage';
 import { ArticleSchema } from '@/components/ArticleSchema';

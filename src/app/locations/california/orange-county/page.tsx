@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { MapPin, Phone, Calculator, TrendingUp, Building2, CheckCircle, ArrowRight, DollarSign, Home, Palmtree } from 'lucide-react';
+import { MapPin, Phone, Calculator, TrendingUp, Building2, CheckCircle, ArrowRight, DollarSign, Home, Palmtree } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Orange County DSCR Loans | Investment Property Financing - Capital Bridge Solutions',

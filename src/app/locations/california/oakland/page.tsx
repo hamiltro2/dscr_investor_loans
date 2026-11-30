@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Phone, ArrowRight } from 'lucide-react';
+import { MapPin, Phone, ArrowRight } from '@/components/icons';
 
 export default function OaklandDSCRPage() {
   const handlePhoneClick = () => {

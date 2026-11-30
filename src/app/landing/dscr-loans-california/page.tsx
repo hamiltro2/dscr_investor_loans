@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Phone, CheckCircle, Calculator, Clock, TrendingUp, Shield } from 'lucide-react';
+import { Phone, CheckCircle, Calculator, Clock, TrendingUp, Shield } from '@/components/icons';
 
 export default function DSCRLoansCaliforniaLanding() {
   const [formData, setFormData] = useState({

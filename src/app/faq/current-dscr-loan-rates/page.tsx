@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, TrendingDown } from 'lucide-react';
+import { ArrowLeft, TrendingDown } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Current DSCR Loan Rates 2026: 5.5% Starting | Capital Bridge',

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Phone, Calculator, TrendingUp, Building2, CheckCircle, ArrowRight, DollarSign, Home, Users, Percent, Clock } from 'lucide-react';
+import { MapPin, Phone, Calculator, TrendingUp, Building2, CheckCircle, ArrowRight, DollarSign, Home, Users, Percent, Clock } from '@/components/icons';
 
 export default function InlandEmpireDSCRPage() {
   const handlePhoneClick = () => {

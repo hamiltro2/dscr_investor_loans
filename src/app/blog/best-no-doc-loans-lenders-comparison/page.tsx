@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Scale, TrendingUp, DollarSign, Clock, CheckCircle, XCircle, Phone, ArrowRight, Award, Shield, Zap, Target } from 'lucide-react';
+import { Scale, TrendingUp, DollarSign, Clock, CheckCircle, XCircle, Phone, ArrowRight, Award, Shield, Zap, Target } from '@/components/icons';
 import { ArticleSchema } from '@/components/ArticleSchema';
 
 export default function BestNoDocLoansComparisonPage() {

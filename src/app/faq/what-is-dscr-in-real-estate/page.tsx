@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, Calculator } from 'lucide-react';
+import { ArrowLeft, Calculator } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'What is DSCR in Real Estate? Complete Guide 2026',

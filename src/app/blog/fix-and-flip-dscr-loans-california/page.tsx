@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Hammer, TrendingUp, DollarSign, Clock, Calculator, Home, Shield, Target, CheckCircle, AlertCircle, ArrowRight } from 'lucide-react';
+import { Hammer, TrendingUp, DollarSign, Clock, Calculator, Home, Shield, Target, CheckCircle, AlertCircle, ArrowRight } from '@/components/icons';
 import { FAQSection, CTASection } from './faq-cta';
 import { BlogImage } from '@/components/BlogImage';
 import { ArticleSchema } from '@/components/ArticleSchema';

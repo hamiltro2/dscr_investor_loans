@@ -9,7 +9,7 @@ import {
   DollarSign,
   Building2,
   CheckCircle2
-} from 'lucide-react';
+} from '@/components/icons';
 
 interface LeadData {
   id: string;

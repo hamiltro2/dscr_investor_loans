@@ -15,7 +15,7 @@ import {
   FileText,
   Calendar,
   Zap
-} from 'lucide-react';
+} from '@/components/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface LeadData {

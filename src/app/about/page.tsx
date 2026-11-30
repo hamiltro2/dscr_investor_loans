@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Phone, Mail, MapPin, Clock, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, ArrowRight, ChevronDown, ChevronUp } from '@/components/icons';
 
 export default function AboutPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);

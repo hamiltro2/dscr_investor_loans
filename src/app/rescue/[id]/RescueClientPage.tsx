@@ -18,7 +18,7 @@ import {
   Layers,
   Award,
   MapPin,
-} from 'lucide-react';
+} from '@/components/icons';
 
 interface LienInfo {
   position: string;

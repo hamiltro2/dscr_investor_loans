@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Phone, Calculator, TrendingUp, Building2, Home, CheckCircle, ArrowRight, FileText, Users, Shield, Download, BarChart } from 'lucide-react';
+import { MapPin, Phone, Calculator, TrendingUp, Building2, Home, CheckCircle, ArrowRight, FileText, Users, Shield, Download, BarChart } from '@/components/icons';
 import CaliforniaFAQ from '@/components/california/CaliforniaFAQ';
 import CaliforniaMarkets from '@/components/california/CaliforniaMarkets';
 import CaliforniaRequirements from '@/components/california/CaliforniaRequirements';

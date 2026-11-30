@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Building2, BadgeDollarSign, RefreshCw, CheckCircle2, ArrowLeftRight } from 'lucide-react';
+import { Building2, BadgeDollarSign, RefreshCw, CheckCircle2, ArrowLeftRight } from '@/components/icons';
 import Link from 'next/link';
 import ConsultationForm from '@/components/ConsultationForm';
 

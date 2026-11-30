@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { TrendingUp, Calendar, Target, ArrowRight } from 'lucide-react';
+import { TrendingUp, Calendar, Target, ArrowRight } from '@/components/icons';
 import { BlogImage } from '@/components/BlogImage';
 import { ArticleSchema } from '@/components/ArticleSchema';
 

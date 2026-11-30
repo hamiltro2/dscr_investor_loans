@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Phone, Clock, CheckCircle } from 'lucide-react';
+import { MapPin, Phone, Clock, CheckCircle } from '@/components/icons';
 
 export default function ArizonaPage() {
   const cities = [

@@ -18,7 +18,7 @@ import {
   formatPercent,
   formatRatio,
 } from '@/lib/dealAnalyzer';
-import { Calculator, TrendingUp, DollarSign, Home, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { Calculator, TrendingUp, DollarSign, Home, AlertCircle, CheckCircle, XCircle } from '@/components/icons';
 
 /**
  * Default input values based on market averages

@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, XCircle, CheckCircle } from 'lucide-react';
+import { ArrowLeft, XCircle, CheckCircle } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Do DSCR Loans Require Tax Returns? NO! | Capital Bridge Solutions',

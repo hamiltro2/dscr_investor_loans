@@ -1,6 +1,6 @@
 'use client';
 
-import { TrendingUp, DollarSign, Home, Calculator } from 'lucide-react';
+import { TrendingUp, DollarSign, Home, Calculator } from '@/components/icons';
 
 export default function CaliforniaROIProjections() {
   return (

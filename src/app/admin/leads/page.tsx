@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { CheckCircle, Clock, XCircle, Phone, Mail, MapPin, Download } from 'lucide-react';
+import { CheckCircle, Clock, XCircle, Phone, Mail, MapPin, Download } from '@/components/icons';
 
 interface Lead {
   id: string;

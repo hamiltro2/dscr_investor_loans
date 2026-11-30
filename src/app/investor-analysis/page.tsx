@@ -7,7 +7,7 @@ import { getAIResponse } from '@/lib/ai';
 import { PropertyDetail } from '@/types/attom';
 import { InvestmentMetrics } from '@/types/investment';
 import LoadingPulse from '@/components/LoadingPulse';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon } from '@/components/icons';
 
 // Import PropertyAnalysis but don't render it for now
 // import PropertyAnalysis from '@/components/PropertyAnalysis';

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Building2, TrendingUp, DollarSign, CheckCircle, ArrowRight } from 'lucide-react';
+import { Building2, TrendingUp, DollarSign, CheckCircle, ArrowRight } from '@/components/icons';
 import { BlogImage } from '@/components/BlogImage';
 import { ArticleSchema } from '@/components/ArticleSchema';
 

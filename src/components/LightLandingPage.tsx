@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Zap, TrendingDown, Users, CheckCircle2, ShieldCheck, Clock, TrendingUp, Building2, HardHat, BarChart3, ChevronDown, ChevronUp } from 'lucide-react';
+import { Zap, TrendingDown, Users, CheckCircle2, ShieldCheck, Clock, TrendingUp, Building2, HardHat, BarChart3, ChevronDown, ChevronUp } from '@/components/icons';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { DynamicHeroHeadline } from '@/components/DynamicHeroHeadline';

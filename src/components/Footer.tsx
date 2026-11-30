@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Phone, Mail, ArrowUpRight } from 'lucide-react';
+import { Phone, Mail, ArrowUpRight } from '@/components/icons';
 import {
   BridgeVaultIcon,
   CapVoiceWaveIcon,

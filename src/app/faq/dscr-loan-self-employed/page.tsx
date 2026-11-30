@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, Briefcase } from 'lucide-react';
+import { ArrowLeft, Briefcase } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'DSCR Loans for Self-Employed: No Tax Returns | Capital Bridge',

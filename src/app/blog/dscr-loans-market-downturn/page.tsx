@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Shield, TrendingDown, Target, CheckCircle, ArrowRight } from 'lucide-react';
+import { Shield, TrendingDown, Target, CheckCircle, ArrowRight } from '@/components/icons';
 import { BlogImage } from '@/components/BlogImage';
 import { ArticleSchema } from '@/components/ArticleSchema';
 

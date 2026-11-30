@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Phone, CheckCircle, Calculator, TrendingUp, Building2, Home, Users, Shield, ArrowRight, FileText, DollarSign, Clock, MapPin, BarChart } from 'lucide-react';
+import { Phone, CheckCircle, Calculator, TrendingUp, Building2, Home, Users, Shield, ArrowRight, FileText, DollarSign, Clock, MapPin, BarChart } from '@/components/icons';
 import DSCRComparisonTable from '@/components/DSCRComparisonTable';
 import DSCRCalculatorWidget from '@/components/DSCRCalculatorWidget';
 import DSCRCaliforniaSchema from '@/components/DSCRCaliforniaSchema';

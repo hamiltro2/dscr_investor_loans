@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Phone, TrendingUp, CheckCircle, ArrowRight, DollarSign, Home, Percent, Users } from 'lucide-react';
+import { MapPin, Phone, TrendingUp, CheckCircle, ArrowRight, DollarSign, Home, Percent, Users } from '@/components/icons';
 
 export default function FresnoDSCRPage() {
   const handlePhoneClick = () => {

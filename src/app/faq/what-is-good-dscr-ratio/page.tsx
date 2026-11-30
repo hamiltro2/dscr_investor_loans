@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, TrendingUp } from 'lucide-react';
+import { ArrowLeft, TrendingUp } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'What is a Good DSCR Ratio? 1.25+ is Ideal | Capital Bridge',

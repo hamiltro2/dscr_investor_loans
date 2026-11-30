@@ -6,7 +6,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { MessageCircle, Send, Loader2, X, Mic, MicOff, Volume2, VolumeX, Play, StopCircle, ExternalLink, Sparkles, Zap, Clock, Phone } from 'lucide-react';
+import { MessageCircle, Send, Loader2, X, Mic, MicOff, Volume2, VolumeX, Play, StopCircle, ExternalLink, Sparkles, Zap, Clock, Phone } from '@/components/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';

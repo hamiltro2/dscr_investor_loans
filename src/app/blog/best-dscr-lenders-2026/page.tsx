@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Star, TrendingUp, DollarSign, Clock, CheckCircle, XCircle, Phone, ArrowRight, Award, Shield, Zap, Target, AlertCircle } from 'lucide-react';
+import { Star, TrendingUp, DollarSign, Clock, CheckCircle, XCircle, Phone, ArrowRight, Award, Shield, Zap, Target, AlertCircle } from '@/components/icons';
 import { ArticleSchema } from '@/components/ArticleSchema';
 
 export default function BestDSCRLenders2026Page() {

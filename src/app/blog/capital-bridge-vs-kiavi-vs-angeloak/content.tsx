@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { DollarSign, Phone, ArrowRight, Star, MessageSquare } from 'lucide-react';
+import { DollarSign, Phone, ArrowRight, Star, MessageSquare } from '@/components/icons';
 
 export function CostComparison({ handlePhoneClick }: { handlePhoneClick: () => void }) {
   return (

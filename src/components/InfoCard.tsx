@@ -1,6 +1,6 @@
 'use client';
 
-import { LucideIcon } from 'lucide-react';
+import { LucideIcon } from '@/components/icons';
 import { useEffect, useState } from 'react';
 
 interface InfoCardProps {

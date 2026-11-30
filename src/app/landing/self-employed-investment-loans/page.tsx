@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Phone, CheckCircle, Calculator, Clock, TrendingUp, Shield, FileX, DollarSign } from 'lucide-react';
+import { Phone, CheckCircle, Calculator, Clock, TrendingUp, Shield, FileX, DollarSign } from '@/components/icons';
 
 export default function SelfEmployedInvestmentLoansLanding() {
   const [formData, setFormData] = useState({

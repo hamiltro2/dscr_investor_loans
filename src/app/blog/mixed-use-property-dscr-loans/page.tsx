@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Calendar, Clock, Phone, ArrowRight, Shield, Building, Percent, CheckCircle, HelpCircle } from 'lucide-react';
+import { Calendar, Clock, Phone, ArrowRight, Shield, Building, Percent, CheckCircle, HelpCircle } from '@/components/icons';
 import { ArticleSchema } from '@/components/ArticleSchema';
 
 export default function MixedUsePropertyDSCRPage() {

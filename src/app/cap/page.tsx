@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, MessageCircle, Sparkles, Brain, Zap, Shield, Clock, CheckCircle } from 'lucide-react';
+import { ArrowRight, MessageCircle, Sparkles, Brain, Zap, Shield, Clock, CheckCircle } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Meet Cap - AI DSCR Loan Expert | Capital Bridge Solutions',

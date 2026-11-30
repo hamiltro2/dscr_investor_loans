@@ -5,7 +5,7 @@ import { Calculator } from '@/components/Calculator';
 import { SocialShare } from '@/components/SocialShare';
 import { StructuredData } from '@/components/StructuredData';
 import Link from 'next/link';
-import { ArrowLeft, Calculator as CalculatorIcon, TrendingUp, Building, DollarSign } from 'lucide-react';
+import { ArrowLeft, Calculator as CalculatorIcon, TrendingUp, Building, DollarSign } from '@/components/icons';
 
 export default function DSCRCalculatorPage() {
   const [calculationResult, setCalculationResult] = useState<{

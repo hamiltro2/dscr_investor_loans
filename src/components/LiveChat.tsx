@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { MessageCircle, X } from 'lucide-react';
+import { MessageCircle, X } from '@/components/icons';
 
 export function LiveChat() {
   const [isOpen, setIsOpen] = useState(false);

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Receipt, TrendingDown, CheckCircle, ArrowRight } from 'lucide-react';
+import { Receipt, TrendingDown, CheckCircle, ArrowRight } from '@/components/icons';
 import { BlogImage } from '@/components/BlogImage';
 import { ArticleSchema } from '@/components/ArticleSchema';
 

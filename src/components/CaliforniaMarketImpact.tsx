@@ -1,6 +1,6 @@
 'use client';
 
-import { TrendingUp, Home, DollarSign, Users, Building2, MapPin, BarChart, Percent } from 'lucide-react';
+import { TrendingUp, Home, DollarSign, Users, Building2, MapPin, BarChart, Percent } from '@/components/icons';
 
 export default function CaliforniaMarketImpact() {
   const marketStats = [

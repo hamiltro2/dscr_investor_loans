@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Target, Zap, Calculator, TrendingUp, Download, CheckCircle, Chrome } from 'lucide-react';
+import { Target, Zap, Calculator, TrendingUp, Download, CheckCircle, Chrome } from '@/components/icons';
 
 export default function ChromeExtensionPage() {
   return (

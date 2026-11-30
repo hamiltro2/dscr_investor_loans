@@ -1,4 +1,4 @@
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin } from '@/components/icons';
 
 export function ContactInfo() {
   return (
