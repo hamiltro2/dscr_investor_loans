@@ -83,7 +83,7 @@ function HeadlineContent() {
   }
 
   return (
-    <h1 className="font-display text-4xl sm:text-5xl lg:text-[60px] font-extrabold tracking-[-0.032em] leading-[1.05] text-white">
+    <h1 className="font-display text-4xl sm:text-5xl lg:text-[50px] xl:text-[56px] font-extrabold tracking-[-0.032em] leading-[1.06] text-white">
       Private Capital Built for{' '}
       <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-blue-400 to-emerald-300">
         Speed &amp; Scale.
@@ -96,7 +96,7 @@ export function DynamicHeroHeadline() {
   return (
     <Suspense
       fallback={
-        <h1 className="font-display text-4xl sm:text-5xl lg:text-[60px] font-extrabold tracking-[-0.032em] leading-[1.05] text-white">
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-[50px] xl:text-[56px] font-extrabold tracking-[-0.032em] leading-[1.06] text-white">
           Private Capital Built for{' '}
           <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-blue-400 to-emerald-300">
             Speed &amp; Scale.

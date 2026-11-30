@@ -11,7 +11,11 @@ declare global {
   }
 }
 
-export function HeroLeadForm() {
+interface HeroLeadFormProps {
+  layout?: 'stacked' | 'horizontal';
+}
+
+export function HeroLeadForm({ layout = 'stacked' }: HeroLeadFormProps = {}) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -115,6 +119,124 @@ export function HeroLeadForm() {
           Our advisory desk has been notified and will reach out with tailored rate options within 24 hours.
         </p>
       </div>
+    );
+  }
+
+  if (layout === 'horizontal') {
+    return (
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+          <div className="lg:col-span-2">
+            <label htmlFor="hero-loan-type" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Loan Program
+            </label>
+            <select
+              id="hero-loan-type"
+              value={formData.loanType}
+              onChange={(e) => setFormData((prev) => ({ ...prev, loanType: e.target.value }))}
+              className="w-full px-3 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all cursor-pointer"
+            >
+              <option value="">Select Program</option>
+              <option value="DSCR Loan">DSCR Rental Loan</option>
+              <option value="Second Mortgage">2nd Lien / Rescue</option>
+              <option value="Hard Money Loan">Private / Bridge</option>
+              <option value="Refinance out of Balloon Note">Balloon Cure</option>
+              <option value="Ground Up Construction Loans">Construction</option>
+              <option value="Other">Other Scenario</option>
+            </select>
+          </div>
+
+          <div className="lg:col-span-2">
+            <label htmlFor="hero-loan-amount" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Target Amount
+            </label>
+            <select
+              id="hero-loan-amount"
+              value={formData.loanAmount}
+              onChange={(e) => setFormData((prev) => ({ ...prev, loanAmount: e.target.value }))}
+              className="w-full px-3 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all cursor-pointer"
+            >
+              <option value="">Select Range</option>
+              <option value="100000">$100K – $250K</option>
+              <option value="250000">$250K – $500K</option>
+              <option value="500000">$500K – $1M</option>
+              <option value="1000000">$1M – $3M</option>
+              <option value="3000000">$3M – $5M</option>
+              <option value="5000000">$5M+</option>
+            </select>
+          </div>
+
+          <div className="lg:col-span-2">
+            <label htmlFor="hero-name" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Full Name
+            </label>
+            <input
+              id="hero-name"
+              type="text"
+              required
+              value={formData.name}
+              onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+              placeholder="Alex Rivera"
+              className="w-full px-3 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all"
+            />
+          </div>
+
+          <div className="lg:col-span-2">
+            <label htmlFor="hero-email" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Email Address
+            </label>
+            <input
+              id="hero-email"
+              type="email"
+              required
+              value={formData.email}
+              onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+              placeholder="alex@domain.com"
+              className="w-full px-3 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all"
+            />
+          </div>
+
+          <div className="lg:col-span-2">
+            <label htmlFor="hero-phone" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Direct Phone
+            </label>
+            <input
+              id="hero-phone"
+              type="tel"
+              required
+              value={formData.phone}
+              onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+              placeholder="(949) 555-0192"
+              className="w-full px-3 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all"
+            />
+          </div>
+
+          <div className="sm:col-span-2 lg:col-span-2">
+            <button
+              type="submit"
+              disabled={isSubmitting || !formData.name || !formData.email || !formData.phone}
+              className="w-full h-[42px] px-4 bg-gradient-to-r from-blue-600 via-blue-600 to-cyan-500 hover:brightness-110 disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-display font-bold text-sm rounded-xl shadow-[0_10px_28px_-6px_rgba(37,99,235,0.55)] active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+            >
+              {isSubmitting ? (
+                <span>Sending...</span>
+              ) : (
+                <>
+                  <span>Get Rate Options</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-slate-500 font-medium">
+          <div className="flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span>No credit pull • 256-bit encrypted • Zero obligation</span>
+          </div>
+          <span className="text-slate-400">Response within 24–48 hrs • Mon–Sat</span>
+        </div>
+      </form>
     );
   }
 

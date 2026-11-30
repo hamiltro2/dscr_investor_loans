@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { Phone, X } from '@/components/icons';
+import { ArrowRight, Phone, ShieldCheck, X } from '@/components/icons';
 import { DynamicHeroHeadline } from '@/components/DynamicHeroHeadline';
 import { HeroLeadForm } from '@/components/HeroLeadForm';
 import { LiveDSCRStrip } from '@/components/LiveDSCRStrip';
@@ -35,36 +35,28 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#060B16]">
       {/* =====================================================================
-          BAND 1: VIBRANT REAL-PEOPLE SPLIT HERO
+          BAND 1: VIBRANT REAL-PEOPLE EDITORIAL HERO + DOCKED RATE-QUOTE BAR
          ===================================================================== */}
-      <section className="relative isolate overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-20">
-        {/* Vibrant Real-People California Hero Backdrop */}
+      <section className="relative isolate overflow-hidden pt-8 pb-14 lg:pt-12 lg:pb-16">
+        {/* Clean Architectural Atmospheric Backdrop (Keeps Focus on Crisp Photography & Typography) */}
         <div className="absolute inset-0 -z-10">
-          <Image
-            src="/images/cbs_frontpage_hero_hd_1.jpg"
-            alt="Real estate investors outside their investment property"
-            fill
-            priority
-            quality={95}
-            sizes="100vw"
-            className="object-cover object-center opacity-45 scale-[1.01]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#060B16]/95 via-[#060B16]/75 to-[#060B16]/65" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#060B16]/50 via-transparent to-[#060B16]" />
-          <div className="absolute -top-24 left-1/4 w-[560px] h-[380px] rounded-full bg-blue-600/20 blur-[130px] pointer-events-none" />
-          <div className="absolute bottom-0 right-1/4 w-[480px] h-[320px] rounded-full bg-emerald-500/15 blur-[130px] pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(37,99,235,0.22),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(16,185,129,0.14),_transparent_55%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_20%,#000_40%,transparent_100%)]" />
+          <div className="absolute -top-24 left-1/4 w-[520px] h-[340px] rounded-full bg-blue-600/20 blur-[130px] pointer-events-none" />
+          <div className="absolute top-1/3 right-10 w-[440px] h-[320px] rounded-full bg-cyan-400/15 blur-[130px] pointer-events-none" />
         </div>
 
-        <div className="container relative">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center max-w-6xl mx-auto">
-            {/* Left 7 Columns: Tight Headline + Minimal Metric Strip + Live Voice CTA */}
+        <div className="container relative max-w-6xl mx-auto">
+          {/* Top Split Row: Editorial Copy (Left 6) + Unobstructed Full-Color Real-People Showcase (Right 6) */}
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left 6 Columns: Headline + Metrics + Direct Actions */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-7 space-y-6 text-center lg:text-left"
+              className="lg:col-span-6 space-y-5 text-center lg:text-left"
             >
-              <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.15] backdrop-blur-md">
+              <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.15] backdrop-blur-md">
                 <VerifiedNmlsBadgeIcon className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span className="text-xs font-mono font-semibold text-white tracking-wide">
                   NMLS #252085 • California &amp; All 50 States
@@ -75,7 +67,7 @@ export default function Home() {
                 </span>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 <DynamicHeroHeadline />
                 <p className="text-base sm:text-lg text-slate-200 max-w-xl mx-auto lg:mx-0 leading-relaxed">
                   DSCR rental loans, 2nd-lien equity rescue, and fast private investor capital—closing in{' '}
@@ -83,8 +75,8 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Clean Minimal 3-Figure Bar (No Heavy Card Clutter) */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-6 sm:gap-8 pt-1">
+              {/* Clean Minimal 3-Figure Bar */}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-6 sm:gap-7 pt-1">
                 <div>
                   <div className="font-mono text-2xl sm:text-3xl font-extrabold text-emerald-400 tabular-nums">
                     5.99%
@@ -107,19 +99,32 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Direct Voice AI + Phone Triggers */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+              {/* Primary CTA + Live Voice AI + Direct Phone */}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                <a
+                  href="#hero-quote"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('hero-quote')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => document.getElementById('hero-loan-type')?.focus(), 350);
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 via-blue-600 to-cyan-500 hover:brightness-110 text-white font-display font-bold text-sm shadow-[0_12px_30px_-8px_rgba(37,99,235,0.65)] transition-all"
+                >
+                  <span>Get Custom Rate Options</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event('openChatWidget'))}
-                  className="group inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-white/[0.1] hover:bg-white/[0.16] border border-cyan-400/40 text-white font-semibold text-sm backdrop-blur-md transition-all cursor-pointer"
+                  className="group inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-cyan-400/35 text-white font-semibold text-sm backdrop-blur-md transition-all cursor-pointer"
                 >
                   <span className="relative flex h-2.5 w-2.5">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
                   </span>
-                  <CapVoiceWaveIcon className="w-5 h-5 text-cyan-300" />
-                  <span>Analyze a Deal Live with Cap AI</span>
+                  <CapVoiceWaveIcon className="w-4 h-4 text-cyan-300" />
+                  <span>Ask Cap AI Live</span>
                 </button>
 
                 <a
@@ -130,7 +135,7 @@ export default function Home() {
                       send_to: 'AW-1002915679/nvg3CMaA2J4bEN-Ond4D',
                     })
                   }
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-mono font-semibold text-white hover:text-emerald-300 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-3 rounded-xl text-sm font-mono font-semibold text-slate-200 hover:text-emerald-300 transition-colors"
                 >
                   <Phone className="w-4 h-4 text-emerald-400" />
                   <span>(949) 339-3555</span>
@@ -138,40 +143,92 @@ export default function Home() {
               </div>
             </motion.div>
 
-            {/* Right 5 Columns: Crisp White Elevated Lead Capture Card */}
+            {/* Right 6 Columns: Full-Color Sunlit Real-People Editorial Portrait Showcase */}
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5"
+              initial={{ opacity: 0, scale: 0.97, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6"
             >
               <div className="relative">
-                <div className="absolute -inset-1 bg-gradient-to-br from-blue-500/40 via-cyan-400/25 to-emerald-400/35 rounded-[28px] blur-lg opacity-65 pointer-events-none" />
-                <div className="relative bg-white rounded-3xl border border-slate-200/90 shadow-[0_28px_70px_-18px_rgba(2,6,23,0.85)] p-6 sm:p-7 text-slate-900">
-                  <div className="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
-                    <div>
-                      <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        24–48 Hr Scenario Review
-                      </div>
-                      <h2 className="font-display text-xl font-extrabold text-slate-900 tracking-tight">
-                        Request Custom Rate Options
-                      </h2>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowDisclosureModal(true)}
-                      className="text-[11px] text-slate-400 hover:text-slate-700 underline transition-colors shrink-0 pt-1 cursor-pointer"
-                    >
-                      Disclosure
-                    </button>
-                  </div>
+                {/* Soft Luminous Ambient Halo */}
+                <div className="absolute -inset-2 bg-gradient-to-tr from-blue-500/30 via-cyan-400/20 to-emerald-400/25 rounded-[32px] blur-2xl opacity-75 pointer-events-none" />
 
-                  <HeroLeadForm />
+                {/* Unobstructed Vibrant Editorial Photo Frame */}
+                <div className="relative aspect-[4/3] w-full rounded-[26px] overflow-hidden border border-white/20 shadow-[0_32px_80px_-20px_rgba(2,6,23,0.9)] bg-slate-900">
+                  <Image
+                    src="/images/cbs_hero_california_investors.jpg"
+                    alt="California real estate investors smiling outside their modern architectural investment home"
+                    fill
+                    priority
+                    quality={95}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover object-top"
+                  />
+
+                  {/* Subtle Bottom-Only Vignette Strictly Behind Proof Ribbon (Zero Scrim Over Faces) */}
+                  <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#060B16]/80 via-[#060B16]/25 to-transparent pointer-events-none" />
+
+                  {/* Sleek Floating Verification Pill Tucked Cleanly at Bottom Edge */}
+                  <div className="absolute bottom-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-[#060B16]/75 backdrop-blur-md border border-white/15">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="relative flex h-2.5 w-2.5 shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+                      </span>
+                      <span className="text-xs sm:text-sm font-semibold text-white truncate">
+                        Closed in 8 Days • Orange County Rental
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                        1.38x DSCR
+                      </span>
+                      <span className="hidden sm:inline-block text-[11px] font-medium text-slate-300">
+                        Zero Tax Returns
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </motion.div>
           </div>
+
+          {/* Docked Crisp White Horizontal Rate-Quote Bar (Integrated Right Inside Hero Fold) */}
+          <motion.div
+            id="hero-quote"
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-9 lg:mt-11 scroll-mt-24"
+          >
+            <div className="relative">
+              <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500/35 via-cyan-400/25 to-emerald-400/35 rounded-[24px] blur-md opacity-60 pointer-events-none" />
+              <div className="relative bg-white rounded-[22px] border border-slate-200/90 shadow-[0_24px_60px_-18px_rgba(2,6,23,0.85)] px-5 py-5 sm:px-7 sm:py-6 text-slate-900">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      24–48 Hr Scenario Review
+                    </span>
+                    <h2 className="font-display text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+                      Request Custom Rate Options
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowDisclosureModal(true)}
+                    className="text-[11px] text-slate-400 hover:text-slate-700 underline transition-colors cursor-pointer"
+                  >
+                    Advertiser Disclosure
+                  </button>
+                </div>
+
+                <HeroLeadForm layout="horizontal" />
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
