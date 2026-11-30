@@ -197,22 +197,17 @@ export default function HardMoneyCalculatorPage() {
         </div>
       </section>
 
-      {/* Calculator Section */}
-      <section className="py-12">
+      {/* Calculator Section — Crisp Porcelain White Light Mode */}
+      <section className="py-14 sm:py-16 bg-[#F8FAFC] text-slate-900 border-b border-slate-200">
         <div className="container">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-5xl mx-auto">
             <div className="grid lg:grid-cols-3 gap-8">
               {/* Calculator */}
               <div className="lg:col-span-2">
                 <Calculator
+                  theme="light"
                   title="Calculate Your Hard Money Loan"
-                  titleClassName="text-white text-2xl"
-                  description="Enter your project details to calculate loan amount and costs."
-                  descriptionClassName="text-dark-200"
-                  inputClassName="text-black bg-white border-gray-300"
-                  labelClassName="text-white"
-                  resultClassName="text-white"
-                  tipsClassName="text-dark-200"
+                  description="Enter your project details to calculate loan amount and estimated financing costs."
                   resultTitle="Hard Money Loan Amount"
                   fields={[
                     {
@@ -253,32 +248,33 @@ export default function HardMoneyCalculatorPage() {
                   onCalculate={calculateHardMoney}
                   resultPrefix="$"
                   tips={[
-                    'Hard money loans typically lend 70% of the purchase price',
-                    'Payments are interest-only with a balloon payment at the end',
-                    'Most hard money lenders lend based on the property value, not your credit score',
-                    'Consider renovation costs in your total project budget',
-                    'Plan your exit strategy before the balloon payment is due',
+                    'Hard money loans typically lend up to 70% of the purchase price',
+                    'Payments are interest-only with a short-term balloon exit',
+                    'Approval focuses on property equity & ARV rather than personal tax returns',
+                    'Factor renovation, holding, and closing costs into your project budget',
                   ]}
                 />
-                
+
                 {/* Profit Analysis */}
                 {calculationResult && calculationResult.profitPotential > 0 && (
-                  <div className="mt-6 p-6 rounded-lg bg-green-500/10 border border-green-500/20">
-                    <h3 className="text-xl font-semibold text-green-400 mb-2">
+                  <div className="mt-6 p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                    <h3 className="font-display text-xl font-bold text-emerald-800 mb-2">
                       Profit Potential Analysis
                     </h3>
-                    <div className="space-y-2 text-dark-200">
-                      <p>Estimated Profit Potential: <span className="text-green-400 font-semibold">
-                        ${calculationResult.profitPotential.toLocaleString()}
-                      </span></p>
-                      <p className="text-sm">
-                        This assumes selling at ARV after paying off the loan and recovering your down payment. 
-                        Remember to factor in renovation costs, holding costs, and selling expenses.
+                    <div className="space-y-2 text-slate-700">
+                      <p>
+                        Estimated Profit Potential:{' '}
+                        <span className="font-mono text-emerald-700 font-extrabold">
+                          ${calculationResult.profitPotential.toLocaleString()}
+                        </span>
+                      </p>
+                      <p className="text-sm leading-relaxed">
+                        This assumes selling at ARV after paying off the loan and recovering your down payment. Remember to factor in renovation costs, holding costs, and selling expenses.
                       </p>
                     </div>
-                    <Link 
-                      href="/get-started" 
-                      className="inline-flex btn-primary mt-4"
+                    <Link
+                      href="/get-started"
+                      className="inline-flex items-center px-5 py-2.5 mt-4 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-display font-bold text-sm shadow-md hover:brightness-110 transition-all"
                     >
                       Apply for Funding
                     </Link>
@@ -289,9 +285,9 @@ export default function HardMoneyCalculatorPage() {
               {/* Sidebar */}
               <div className="space-y-6">
                 {/* Social Sharing */}
-                <div className="card p-6 bg-dark-900/50">
-                  <h3 className="text-lg font-semibold text-white mb-4">Share This Calculator</h3>
-                  <SocialShare 
+                <div className="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm">
+                  <h3 className="font-display text-lg font-bold text-slate-900 mb-4">Share This Calculator</h3>
+                  <SocialShare
                     url={shareUrl}
                     title={shareTitle}
                     description={shareDescription}
@@ -299,39 +295,42 @@ export default function HardMoneyCalculatorPage() {
                 </div>
 
                 {/* Quick Facts */}
-                <div className="card p-6 bg-dark-900/50">
-                  <h3 className="text-lg font-semibold text-white mb-4">Hard Money Facts</h3>
-                  <ul className="space-y-3 text-sm text-dark-200">
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary-400 mt-1">•</span>
-                      <span>Close in 5-7 days vs 30-45 days</span>
+                <div className="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm">
+                  <h3 className="font-display text-lg font-bold text-slate-900 mb-4">Hard Money Facts</h3>
+                  <ul className="space-y-3 text-sm text-slate-700 font-medium">
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-amber-600 font-bold">•</span>
+                      <span>Close in 7–10 business days vs. 30–45 days</span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary-400 mt-1">•</span>
-                      <span>Based on property value, not income</span>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-amber-600 font-bold">•</span>
+                      <span>Based on property equity, not W-2 income</span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary-400 mt-1">•</span>
-                      <span>Interest-only payments</span>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-amber-600 font-bold">•</span>
+                      <span>Interest-only monthly payments</span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary-400 mt-1">•</span>
-                      <span>Perfect for fix & flip projects</span>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-amber-600 font-bold">•</span>
+                      <span>Ideal for fix &amp; flip and bridge acquisitions</span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-primary-400 mt-1">•</span>
-                      <span>No prepayment penalties</span>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-amber-600 font-bold">•</span>
+                      <span>Flexible exit into long-term DSCR loans</span>
                     </li>
                   </ul>
                 </div>
 
                 {/* CTA */}
-                <div className="card p-6 bg-primary-500/10 border border-primary-500/20">
-                  <h3 className="text-lg font-semibold text-white mb-2">Need Fast Funding?</h3>
-                  <p className="text-sm text-dark-200 mb-4">
-                    Get approved in 24 hours and funded in 5-7 days.
+                <div className="rounded-3xl bg-gradient-to-br from-[#0B152C] to-[#060B16] border border-white/10 p-6 text-white shadow-xl">
+                  <h3 className="font-display text-lg font-bold text-white mb-2">Need Fast Funding?</h3>
+                  <p className="text-sm text-slate-300 mb-5 leading-relaxed">
+                    Get custom private-capital options within 24–48 hours and close in 7–10 business days.
                   </p>
-                  <Link href="/get-started" className="btn-primary w-full text-center">
+                  <Link
+                    href="/get-started"
+                    className="block w-full text-center py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-display font-bold text-sm hover:brightness-110 transition-all"
+                  >
                     Apply Now
                   </Link>
                 </div>
@@ -341,86 +340,88 @@ export default function HardMoneyCalculatorPage() {
         </div>
       </section>
 
-      {/* Educational Content */}
-      <section className="py-12 bg-dark-900/50">
+      {/* Educational Content — Crisp White High-Contrast Guide */}
+      <section className="py-16 pb-28 bg-white text-slate-900">
         <div className="container">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-bold text-white mb-8">Understanding Hard Money Loans</h2>
-            
+          <div className="max-w-5xl mx-auto">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-8">
+              Understanding Hard Money Loans
+            </h2>
+
             <div className="grid md:grid-cols-2 gap-8 mb-12">
-              <div>
-                <h3 className="text-xl font-semibold text-white mb-4">When to Use Hard Money</h3>
-                <ul className="space-y-3 text-dark-200">
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary-400">✓</span>
-                    <span>Fix & flip projects needing quick closing</span>
+              <div className="rounded-3xl bg-[#F8FAFC] border border-slate-200 p-7">
+                <h3 className="font-display text-xl font-bold text-slate-900 mb-4">When to Use Hard Money</h3>
+                <ul className="space-y-3 text-slate-700 text-sm sm:text-base">
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-emerald-600 font-bold">✓</span>
+                    <span>Fix &amp; flip projects needing fast execution</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary-400">✓</span>
-                    <span>Competitive markets requiring cash-like offers</span>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-emerald-600 font-bold">✓</span>
+                    <span>Competitive markets requiring cash-like closing timelines</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary-400">✓</span>
-                    <span>Properties needing renovation before qualifying for traditional loans</span>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-emerald-600 font-bold">✓</span>
+                    <span>Properties needing rehab before qualifying for DSCR loans</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary-400">✓</span>
-                    <span>Bridge financing while selling another property</span>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-emerald-600 font-bold">✓</span>
+                    <span>Bridge financing while selling or refinancing another asset</span>
                   </li>
                 </ul>
               </div>
-              
-              <div>
-                <h3 className="text-xl font-semibold text-white mb-4">Exit Strategies</h3>
-                <ul className="space-y-3 text-dark-200">
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary-400">1.</span>
-                    <span><strong>Sell the property</strong> - Most common for fix & flips</span>
+
+              <div className="rounded-3xl bg-[#F8FAFC] border border-slate-200 p-7">
+                <h3 className="font-display text-xl font-bold text-slate-900 mb-4">Common Exit Strategies</h3>
+                <ul className="space-y-3 text-slate-700 text-sm sm:text-base">
+                  <li className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-blue-600">1.</span>
+                    <span><strong className="text-slate-900">Sell the property</strong> — Most common for fix &amp; flips</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary-400">2.</span>
-                    <span><strong>Refinance to DSCR loan</strong> - Keep as rental property</span>
+                  <li className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-blue-600">2.</span>
+                    <span><strong className="text-slate-900">Refinance into DSCR loan</strong> — Hold as a cash-flowing rental</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary-400">3.</span>
-                    <span><strong>Refinance to conventional</strong> - If qualifying with W-2 income</span>
+                  <li className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-blue-600">3.</span>
+                    <span><strong className="text-slate-900">Conventional refinance</strong> — When qualifying with W-2 income</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary-400">4.</span>
-                    <span><strong>Seller financing</strong> - Create passive income stream</span>
+                  <li className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-blue-600">4.</span>
+                    <span><strong className="text-slate-900">Portfolio consolidation</strong> — Roll multiple assets into one note</span>
                   </li>
                 </ul>
               </div>
             </div>
 
             {/* Cost Breakdown */}
-            <div className="bg-dark-800 rounded-lg p-6">
-              <h3 className="text-xl font-semibold text-white mb-4">Typical Project Cost Breakdown</h3>
-              <div className="space-y-3">
-                <div className="flex justify-between text-dark-200">
+            <div className="rounded-3xl bg-[#F8FAFC] border border-slate-200 p-7 sm:p-8">
+              <h3 className="font-display text-xl font-bold text-slate-900 mb-5">Typical Project Cost Breakdown</h3>
+              <div className="space-y-3 text-sm sm:text-base">
+                <div className="flex justify-between text-slate-700">
                   <span>Purchase Price (Example: $200,000)</span>
-                  <span className="text-white">$200,000</span>
+                  <span className="font-mono font-bold text-slate-900">$200,000</span>
                 </div>
-                <div className="flex justify-between text-dark-200">
+                <div className="flex justify-between text-slate-700">
                   <span>Down Payment (30%)</span>
-                  <span className="text-white">$60,000</span>
+                  <span className="font-mono font-bold text-slate-900">$60,000</span>
                 </div>
-                <div className="flex justify-between text-dark-200">
+                <div className="flex justify-between text-slate-700">
                   <span>Loan Amount (70%)</span>
-                  <span className="text-white">$140,000</span>
+                  <span className="font-mono font-bold text-slate-900">$140,000</span>
                 </div>
-                <div className="flex justify-between text-dark-200">
+                <div className="flex justify-between text-slate-700">
                   <span>Interest (12% for 6 months)</span>
-                  <span className="text-white">$8,400</span>
+                  <span className="font-mono font-bold text-slate-900">$8,400</span>
                 </div>
-                <div className="flex justify-between text-dark-200">
-                  <span>Loan Points (2-3%)</span>
-                  <span className="text-white">$2,800 - $4,200</span>
+                <div className="flex justify-between text-slate-700">
+                  <span>Origination Points (2–3%)</span>
+                  <span className="font-mono font-bold text-slate-900">$2,800 – $4,200</span>
                 </div>
-                <div className="border-t border-dark-700 pt-3 mt-3">
-                  <div className="flex justify-between text-white font-semibold">
-                    <span>Total Financing Cost</span>
-                    <span>$11,200 - $12,600</span>
+                <div className="border-t border-slate-200 pt-3 mt-3">
+                  <div className="flex justify-between text-slate-900 font-bold text-base sm:text-lg">
+                    <span>Estimated Financing Cost</span>
+                    <span className="font-mono text-blue-700">$11,200 – $12,600</span>
                   </div>
                 </div>
               </div>

@@ -15,13 +15,13 @@ const CreditSolutionsForm = dynamic(
   () => import('@/components/CreditSolutionsForm'),
   {
     loading: () => (
-      <div className="rounded-3xl bg-[#0D172E] border border-white/10 p-8 animate-pulse">
-        <div className="h-8 w-3/4 bg-white/10 rounded mb-6" />
+      <div className="rounded-3xl bg-white border border-slate-200 p-8 animate-pulse shadow-sm">
+        <div className="h-8 w-3/4 bg-slate-200 rounded mb-6" />
         <div className="space-y-4">
           {[...Array(4)].map((_, i) => (
             <div key={i}>
-              <div className="h-4 w-1/4 bg-white/10 rounded mb-2" />
-              <div className="h-10 bg-white/10 rounded" />
+              <div className="h-4 w-1/4 bg-slate-200 rounded mb-2" />
+              <div className="h-10 bg-slate-100 rounded" />
             </div>
           ))}
         </div>
@@ -32,10 +32,12 @@ const CreditSolutionsForm = dynamic(
 
 export default function CreditSolutions() {
   return (
-    <main className="min-h-screen bg-[#060B16] pb-28">
-      {/* Header */}
-      <section className="relative overflow-hidden border-b border-white/[0.07] py-14 sm:py-16">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(16,185,129,0.16),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(37,99,235,0.18),_transparent_55%)] pointer-events-none" />
+    <main className="min-h-screen bg-[#060B16]">
+      {/* =====================================================================
+          BAND 1 (DARK OBSIDIAN HERO): CREDIT SOLUTIONS OVERVIEW
+         ===================================================================== */}
+      <section className="relative overflow-hidden border-b border-white/[0.08] py-14 sm:py-16 bg-[#060B16]">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(16,185,129,0.18),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(37,99,235,0.2),_transparent_55%)] pointer-events-none" />
         <div className="container relative max-w-6xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-xs font-mono font-semibold text-emerald-300 uppercase tracking-wider mb-4">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -50,70 +52,65 @@ export default function CreditSolutions() {
         </div>
       </section>
 
-      {/* Solutions Grid with MIT Multi-Layer CBS Emblems */}
-      <section className="py-14">
+      {/* =====================================================================
+          BAND 2 (CRISP PORCELAIN WHITE LIGHT MODE): 3 SOLUTIONS + ASSESSMENT FORM
+         ===================================================================== */}
+      <section className="py-16 sm:py-20 bg-[#F8FAFC] text-slate-900 border-b border-slate-200">
         <div className="container max-w-6xl mx-auto">
           <div className="grid md:grid-cols-3 gap-6 lg:gap-8 mb-16">
-            <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0D172E] to-[#080F20] border border-white/[0.1] hover:border-emerald-400/45 p-7 sm:p-8 shadow-2xl transition-all duration-300">
-              <div className="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-emerald-500/10 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-              <div className="relative">
-                <CreditShieldEmblem className="w-16 h-16 mb-5 drop-shadow-[0_12px_28px_rgba(16,185,129,0.28)] transition-transform duration-300 group-hover:scale-105" />
-                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-300 mb-1.5">
-                  Score Optimization
-                </div>
-                <h3 className="text-xl font-display font-extrabold mb-3 text-white tracking-tight">
-                  Professional Credit Repair Advice
-                </h3>
-                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                  Get expert guidance and actionable blueprints for raising your credit score through proven investor-tested strategies.
-                </p>
+            <div className="group relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 hover:border-emerald-400/70 p-7 sm:p-8 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.12)] transition-all duration-300">
+              <CreditShieldEmblem className="w-16 h-16 mb-5 drop-shadow-[0_12px_24px_rgba(15,23,42,0.22)] transition-transform duration-300 group-hover:scale-105" />
+              <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 mb-1.5">
+                Score Optimization
               </div>
+              <h2 className="text-xl font-display font-extrabold mb-3 text-slate-900 tracking-tight">
+                Professional Credit Repair Advice
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Get expert guidance and actionable blueprints for raising your credit score through proven investor-tested strategies.
+              </p>
             </div>
 
-            <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0D172E] to-[#080F20] border border-white/[0.1] hover:border-blue-400/45 p-7 sm:p-8 shadow-2xl transition-all duration-300">
-              <div className="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-blue-500/10 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-              <div className="relative">
-                <FinancialBlueprintEmblem className="w-16 h-16 mb-5 drop-shadow-[0_12px_28px_rgba(96,165,250,0.28)] transition-transform duration-300 group-hover:scale-105" />
-                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-300 mb-1.5">
-                  Underwriting Literacy
-                </div>
-                <h3 className="text-xl font-display font-extrabold mb-3 text-white tracking-tight">
-                  Financial Education
-                </h3>
-                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                  Learn best practices for maintaining institutional-grade credit profiles and structuring stronger real estate deals.
-                </p>
+            <div className="group relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 hover:border-blue-400/70 p-7 sm:p-8 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.12)] transition-all duration-300">
+              <FinancialBlueprintEmblem className="w-16 h-16 mb-5 drop-shadow-[0_12px_24px_rgba(15,23,42,0.22)] transition-transform duration-300 group-hover:scale-105" />
+              <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-700 mb-1.5">
+                Underwriting Literacy
               </div>
+              <h2 className="text-xl font-display font-extrabold mb-3 text-slate-900 tracking-tight">
+                Financial Education
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Learn best practices for maintaining institutional-grade credit profiles and structuring stronger real estate deals.
+              </p>
             </div>
 
-            <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0D172E] to-[#080F20] border border-white/[0.1] hover:border-cyan-400/45 p-7 sm:p-8 shadow-2xl transition-all duration-300">
-              <div className="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-cyan-500/10 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-              <div className="relative">
-                <PrecisionCompassEmblem className="w-16 h-16 mb-5 drop-shadow-[0_12px_28px_rgba(56,189,248,0.28)] transition-transform duration-300 group-hover:scale-105" />
-                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-300 mb-1.5">
-                  Tailored Roadmaps
-                </div>
-                <h3 className="text-xl font-display font-extrabold mb-3 text-white tracking-tight">
-                  Personalized Solutions
-                </h3>
-                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                  Receive customized credit improvement and asset-based bridge strategies built around your exact timeline and portfolio goals.
-                </p>
+            <div className="group relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 hover:border-cyan-500/70 p-7 sm:p-8 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.12)] transition-all duration-300">
+              <PrecisionCompassEmblem className="w-16 h-16 mb-5 drop-shadow-[0_12px_24px_rgba(15,23,42,0.22)] transition-transform duration-300 group-hover:scale-105" />
+              <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-700 mb-1.5">
+                Tailored Roadmaps
               </div>
+              <h2 className="text-xl font-display font-extrabold mb-3 text-slate-900 tracking-tight">
+                Personalized Solutions
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Receive customized credit improvement and asset-based bridge strategies built around your exact timeline and portfolio goals.
+              </p>
             </div>
           </div>
 
-          {/* Lead Capture Form */}
+          {/* Crisp White High-Contrast Lead Capture Form */}
           <div className="max-w-2xl mx-auto">
-            <Suspense fallback={<div className="text-center text-slate-400 py-8">Loading...</div>}>
-              <CreditSolutionsForm />
+            <Suspense fallback={<div className="text-center text-slate-500 py-8">Loading...</div>}>
+              <CreditSolutionsForm theme="light" />
             </Suspense>
           </div>
         </div>
       </section>
 
-      {/* Trust Signals */}
-      <section className="border-t border-white/[0.07] bg-[#080F20]/70 py-16">
+      {/* =====================================================================
+          BAND 3 (DARK OBSIDIAN CONTRAST BAND): TEAM SHOWCASE + TRUST PILLARS
+         ===================================================================== */}
+      <section className="bg-[#060B16] py-16 sm:py-20 pb-28">
         <div className="container max-w-6xl mx-auto text-center">
           <h2 className="text-3xl sm:text-4xl font-display font-extrabold mb-10 text-white tracking-tight">
             Why Choose Us?
@@ -149,21 +146,21 @@ export default function CreditSolutions() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
-            <div className="flex flex-col items-center p-6 rounded-3xl bg-white/[0.03] border border-white/[0.08]">
+            <div className="flex flex-col items-center p-6 rounded-3xl bg-white/[0.04] border border-white/[0.09]">
               <ExpertAdvisoryEmblem className="w-14 h-14 mb-4 drop-shadow-[0_10px_24px_rgba(56,189,248,0.22)]" />
               <h3 className="font-display text-lg font-bold mb-2 text-white">Expert Team</h3>
               <p className="text-slate-300 text-sm">
                 Years of specialized experience in investor credit strategy and asset-based lending.
               </p>
             </div>
-            <div className="flex flex-col items-center p-6 rounded-3xl bg-white/[0.03] border border-white/[0.08]">
+            <div className="flex flex-col items-center p-6 rounded-3xl bg-white/[0.04] border border-white/[0.09]">
               <VelocityChronoEmblem className="w-14 h-14 mb-4 drop-shadow-[0_10px_24px_rgba(14,165,233,0.22)]" />
               <h3 className="font-display text-lg font-bold mb-2 text-white">Fast Results</h3>
               <p className="text-slate-300 text-sm">
                 Rapid financing options and action plans to keep your acquisitions moving forward.
               </p>
             </div>
-            <div className="flex flex-col items-center p-6 rounded-3xl bg-white/[0.03] border border-white/[0.08]">
+            <div className="flex flex-col items-center p-6 rounded-3xl bg-white/[0.04] border border-white/[0.09]">
               <ProvenTrackRecordEmblem className="w-14 h-14 mb-4 drop-shadow-[0_10px_24px_rgba(16,185,129,0.22)]" />
               <h3 className="font-display text-lg font-bold mb-2 text-white">Proven Success</h3>
               <p className="text-slate-300 text-sm">

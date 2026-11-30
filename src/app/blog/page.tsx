@@ -465,15 +465,15 @@ export default function BlogPage() {
         </div>
       </section>
 
-      {/* Silo Navigation Menu */}
-      <nav className="sticky top-[84px] sm:top-[92px] z-40 bg-dark-950/85 backdrop-blur-md border-b border-white/5 py-4 shadow-md">
+      {/* Sticky Crisp White Silo Navigation Menu */}
+      <nav className="sticky top-[84px] sm:top-[92px] z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 py-3.5 shadow-sm">
         <div className="container mx-auto px-4">
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-2.5">
             {silos.map((silo) => (
               <a
                 key={silo.id}
                 href={`#${silo.id}`}
-                className="px-4 py-2 text-sm font-semibold rounded-full bg-dark-900 border border-white/10 hover:border-primary-500 hover:bg-primary-500/10 text-gray-300 hover:text-white transition-all shadow-sm"
+                className="px-4 py-2 text-xs sm:text-sm font-semibold rounded-full bg-slate-100 border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-slate-700 hover:text-blue-700 transition-all"
               >
                 {silo.title}
               </a>
@@ -482,95 +482,158 @@ export default function BlogPage() {
         </div>
       </nav>
 
-      {/* Silo Content Sections */}
-      <div className="container mx-auto px-4 py-16">
-        <div className="max-w-6xl mx-auto space-y-24">
-          {silos.map((silo) => {
-            const siloPosts = blogPosts.filter((post) => silo.categories.includes(post.category));
+      {/* Alternating Porcelain White & Obsidian Silo Content Sections */}
+      <div>
+        {silos.map((silo, siloIdx) => {
+          const siloPosts = blogPosts.filter((post) => silo.categories.includes(post.category));
+          const isLight = siloIdx % 2 === 0;
 
-            return (
-              <section key={silo.id} id={silo.id} className="scroll-mt-36">
-                {/* Silo Header */}
-                <div className="border-b border-white/5 pb-6 mb-8 flex flex-col sm:flex-row sm:items-center gap-5">
-                  {silo.id === 'fundamentals' && <DSCRPropertyEmblem className="w-14 h-14" />}
-                  {silo.id === 'reviews' && <ProvenTrackRecordEmblem className="w-14 h-14" />}
-                  {silo.id === 'properties' && <HardMoneyVelocityEmblem className="w-14 h-14" />}
-                  {silo.id === 'states' && <PrecisionCompassEmblem className="w-14 h-14" />}
-                  {silo.id === 'advanced' && <RefinanceBridgeEmblem className="w-14 h-14" />}
-                  <div>
-                    <h2 className="font-display text-3xl md:text-4xl font-extrabold text-white mb-2 tracking-tight">
-                      {silo.title}
-                    </h2>
-                    <p className="text-base sm:text-lg text-slate-400">
-                      {silo.description}
+          return (
+            <section
+              key={silo.id}
+              id={silo.id}
+              className={`scroll-mt-40 py-16 sm:py-20 ${
+                isLight
+                  ? 'bg-[#F8FAFC] text-slate-900 border-b border-slate-200'
+                  : 'bg-[#060B16] text-white border-b border-white/[0.08]'
+              } ${siloIdx === silos.length - 1 ? 'pb-28' : ''}`}
+            >
+              <div className="container mx-auto px-4">
+                <div className="max-w-6xl mx-auto">
+                  {/* Silo Header */}
+                  <div
+                    className={`border-b pb-6 mb-8 flex flex-col sm:flex-row sm:items-center gap-5 ${
+                      isLight ? 'border-slate-200' : 'border-white/10'
+                    }`}
+                  >
+                    {silo.id === 'fundamentals' && <DSCRPropertyEmblem className="w-14 h-14 drop-shadow-md" />}
+                    {silo.id === 'reviews' && <ProvenTrackRecordEmblem className="w-14 h-14 drop-shadow-md" />}
+                    {silo.id === 'properties' && <HardMoneyVelocityEmblem className="w-14 h-14 drop-shadow-md" />}
+                    {silo.id === 'states' && <PrecisionCompassEmblem className="w-14 h-14 drop-shadow-md" />}
+                    {silo.id === 'advanced' && <RefinanceBridgeEmblem className="w-14 h-14 drop-shadow-md" />}
+                    <div>
+                      <h2
+                        className={`font-display text-3xl md:text-4xl font-extrabold mb-2 tracking-tight ${
+                          isLight ? 'text-slate-900' : 'text-white'
+                        }`}
+                      >
+                        {silo.title}
+                      </h2>
+                      <p className={`text-base sm:text-lg ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
+                        {silo.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* AI Executive Summary Callout */}
+                  <div
+                    className={`border-l-4 rounded-r-2xl p-6 mb-10 ${
+                      isLight
+                        ? 'bg-blue-50/80 border-blue-600 shadow-sm'
+                        : 'bg-blue-500/10 border-cyan-400 shadow-lg'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 mb-2.5">
+                      <span
+                        className={`w-2 h-2 rounded-full animate-pulse ${
+                          isLight ? 'bg-blue-600' : 'bg-cyan-400'
+                        }`}
+                      />
+                      <span
+                        className={`text-xs font-mono font-bold tracking-wider uppercase ${
+                          isLight ? 'text-blue-700' : 'text-cyan-300'
+                        }`}
+                      >
+                        Executive Summary
+                      </span>
+                    </div>
+                    <p
+                      className={`text-base md:text-lg leading-relaxed font-medium ${
+                        isLight ? 'text-slate-800' : 'text-slate-200'
+                      }`}
+                    >
+                      {silo.aiSummary}
                     </p>
                   </div>
-                </div>
 
-                {/* AI Summary Card / LLM Context Box */}
-                <div className="bg-primary-600/10 border-l-4 border-primary-500 rounded-r-xl p-6 mb-10 shadow-lg">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="w-2 h-2 bg-primary-400 rounded-full animate-pulse" />
-                    <span className="text-sm font-bold text-primary-400 tracking-wider uppercase">
-                      AI Executive Summary
-                    </span>
-                  </div>
-                  <p className="text-gray-200 text-base md:text-lg leading-relaxed font-medium">
-                    {silo.aiSummary}
-                  </p>
-                </div>
+                  {/* Articles Grid */}
+                  <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
+                    {siloPosts.map((post) => (
+                      <article
+                        key={post.slug}
+                        className={`rounded-2xl p-7 sm:p-8 border transition-all duration-300 flex flex-col justify-between ${
+                          isLight
+                            ? 'bg-white border-slate-200 hover:border-blue-400 shadow-[0_12px_32px_-16px_rgba(15,23,42,0.12)] hover:shadow-[0_18px_40px_-16px_rgba(37,99,235,0.2)]'
+                            : 'bg-[#0C1528] border-white/10 hover:border-cyan-400/40 shadow-xl'
+                        }`}
+                      >
+                        <div>
+                          <div
+                            className={`flex flex-wrap items-center gap-3 mb-4 text-xs ${
+                              isLight ? 'text-slate-500' : 'text-slate-400'
+                            }`}
+                          >
+                            <span
+                              className={`px-3 py-1 rounded-full font-semibold ${
+                                isLight
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  : 'bg-cyan-500/10 text-cyan-300 border border-cyan-400/20'
+                              }`}
+                            >
+                              {post.category}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <Calendar className="w-3.5 h-3.5" />
+                              {new Date(post.date).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                              })}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5" />
+                              {post.readTime}
+                            </div>
+                          </div>
 
-                {/* Articles Grid */}
-                <div className="grid md:grid-cols-2 gap-8">
-                  {siloPosts.map((post) => (
-                    <article
-                      key={post.slug}
-                      className="bg-dark-900/50 backdrop-blur-sm rounded-xl p-8 border border-white/10 hover:border-primary-500/30 transition-all duration-300 flex flex-col justify-between shadow-inner"
-                    >
-                      <div>
-                        <div className="flex items-center gap-4 mb-4 text-xs text-gray-400">
-                          <span className="bg-primary-500/10 text-primary-400 px-3 py-1 rounded-full font-semibold">
-                            {post.category}
-                          </span>
-                          <div className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5" />
-                            {new Date(post.date).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric'
-                            })}
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5" />
-                            {post.readTime}
-                          </div>
+                          <h3
+                            className={`font-display text-xl font-bold mb-3 leading-snug transition-colors ${
+                              isLight
+                                ? 'text-slate-900 hover:text-blue-700'
+                                : 'text-white hover:text-cyan-300'
+                            }`}
+                          >
+                            <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                          </h3>
+
+                          <p
+                            className={`text-sm sm:text-base leading-relaxed mb-6 ${
+                              isLight ? 'text-slate-600' : 'text-slate-300'
+                            }`}
+                          >
+                            {post.excerpt}
+                          </p>
                         </div>
 
-                        <h3 className="text-xl font-bold text-white mb-3 leading-snug hover:text-primary-400 transition-colors">
-                          <Link href={`/blog/${post.slug}`}>
-                            {post.title}
-                          </Link>
-                        </h3>
-
-                        <p className="text-gray-300 text-sm leading-relaxed mb-6">
-                          {post.excerpt}
-                        </p>
-                      </div>
-
-                      <Link
-                        href={`/blog/${post.slug}`}
-                        className="inline-flex items-center gap-1.5 text-primary-400 hover:text-primary-300 font-bold text-sm transition-colors mt-auto"
-                      >
-                        Read Article
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
-                    </article>
-                  ))}
+                        <Link
+                          href={`/blog/${post.slug}`}
+                          className={`inline-flex items-center gap-1.5 font-bold text-sm transition-colors mt-auto ${
+                            isLight
+                              ? 'text-blue-700 hover:text-blue-900'
+                              : 'text-cyan-300 hover:text-emerald-300'
+                          }`}
+                        >
+                          Read Article
+                          <ArrowRight className="w-4 h-4" />
+                        </Link>
+                      </article>
+                    ))}
+                  </div>
                 </div>
-              </section>
-            );
-          })}
-        </div>
+              </div>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

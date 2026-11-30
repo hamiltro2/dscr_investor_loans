@@ -115,145 +115,137 @@ export default function InvestorAnalysisPage() {
   };
 
   return (
-    <main className="container mx-auto px-4 py-8">
-      <div className="max-w-6xl mx-auto space-y-8">
-        <div className="text-center flex flex-col items-center">
-          <AIDealDeskEmblem className="w-16 h-16 mb-5 drop-shadow-[0_14px_30px_rgba(99,102,241,0.3)]" />
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-xs font-mono font-semibold text-cyan-300 uppercase tracking-wider mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            AI Deal Desk • Instant Underwriting Q&amp;A
-          </div>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
-            Real Estate Investor AI Query
-          </h1>
-          <p className="text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
-            Ask any real estate investment question. Get answers about property analysis, DSCR loans, rental strategies, and investment metrics.
-          </p>
-        </div>
-
-        {/* Ask a Question */}
-        <div className="bg-gray-800 rounded-lg p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Ask an Investment Question</h2>
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="question" className="block text-sm font-medium text-gray-300 mb-2">
-                Your Question
-              </label>
-              <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
-                <input
-                  type="text"
-                  id="question"
-                  className="w-full rounded-md bg-gray-700 border-gray-600 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500 p-2"
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="Ask about real estate investing, DSCR loans, or property analysis..."
-                  onKeyDown={handleKeyDown}
-                  suppressHydrationWarning
-                />
-                <button
-                  type="button"
-                  onClick={handleAskQuestion}
-                  disabled={isAskingQuestion || !question.trim()}
-                  className="w-full sm:w-auto bg-blue-600 text-white py-2 px-6 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-                >
-                  {isAskingQuestion ? 'Thinking...' : 'Ask Question'}
-                </button>
-              </div>
+    <main className="min-h-screen bg-[#060B16]">
+      {/* Band 1 (Dark Obsidian Hero) */}
+      <section className="relative overflow-hidden border-b border-white/[0.08] py-14 sm:py-16 bg-[#060B16]">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.2),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(16,185,129,0.12),_transparent_55%)] pointer-events-none" />
+        <div className="container relative mx-auto px-4 max-w-5xl">
+          <div className="text-center flex flex-col items-center">
+            <AIDealDeskEmblem className="w-16 h-16 mb-5 drop-shadow-[0_14px_30px_rgba(99,102,241,0.3)]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-xs font-mono font-semibold text-cyan-300 uppercase tracking-wider mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              AI Deal Desk • Instant Underwriting Q&amp;A
             </div>
-            {isAskingQuestion && <LoadingPulse />}
-            {answer && (
-              <div className="bg-gray-800 rounded-lg p-6 mt-4 animate-fade-in shadow-lg border border-gray-700 relative">
-                <button 
-                  onClick={handleCloseAnswer}
-                  className="absolute top-2 right-2 text-gray-400 hover:text-white focus:outline-none"
-                  aria-label="Close answer"
-                >
-                  <XMarkIcon className="h-5 w-5" />
-                </button>
-                <div 
-                  className="text-gray-200 max-w-none font-sans leading-relaxed" 
-                  dangerouslySetInnerHTML={{ __html: answer.text }} 
-                />
-              </div>
-            )}
-
-            {/* Example Questions */}
-            <div className="mt-6">
-              <h3 className="text-lg font-medium text-white mb-3">Example Questions</h3>
-              <div className="space-y-2">
-                {currentQuestions.map((q, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setQuestion(q)}
-                    className="w-full text-left p-3 bg-gray-700 rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    suppressHydrationWarning
-                  >
-                    <p className="text-white">{q}</p>
-                  </button>
-                ))}
-              </div>
-              {/* Pagination */}
-              <div className="flex justify-center gap-2 mt-4">
-                {Array.from({ length: totalPages }).map((_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setCurrentPage(i + 1)}
-                    className={`px-3 py-1 rounded-md ${
-                      currentPage === i + 1
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                    }`}
-                    suppressHydrationWarning
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+              Real Estate Investor AI Query
+            </h1>
+            <p className="text-slate-300 max-w-2xl mx-auto text-base sm:text-lg leading-relaxed">
+              Ask any real estate investment question. Get instant answers about property analysis, DSCR loans, rental strategies, and financing metrics.
+            </p>
           </div>
         </div>
+      </section>
 
-        {/* Property Search - temporarily hidden until ATTOM API key is available */}
-        {/* <PropertySearch onPropertySelect={handlePropertySelect} /> */}
+      {/* Band 2 (Crisp Porcelain White Light Mode Interactive Workspace) */}
+      <section className="py-14 sm:py-16 pb-28 bg-[#F8FAFC] text-slate-900">
+        <div className="container mx-auto px-4 max-w-5xl space-y-8">
+          {/* Ask a Question Card */}
+          <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-9 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.12)]">
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-5">
+              Ask an Investment Question
+            </h2>
+            <div className="space-y-5">
+              <div>
+                <label htmlFor="question" className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+                  Your Question
+                </label>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    id="question"
+                    className="w-full rounded-xl bg-slate-50 hover:bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white px-4 py-3 text-base transition-all"
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    placeholder="Ask about real estate investing, DSCR loans, or property analysis..."
+                    onKeyDown={handleKeyDown}
+                    suppressHydrationWarning
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAskQuestion}
+                    disabled={isAskingQuestion || !question.trim()}
+                    className="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-blue-600 via-blue-600 to-cyan-500 hover:brightness-110 text-white font-display font-bold text-base shadow-[0_12px_28px_-8px_rgba(37,99,235,0.5)] disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-all cursor-pointer"
+                  >
+                    {isAskingQuestion ? 'Analyzing...' : 'Ask Question'}
+                  </button>
+                </div>
+              </div>
 
-        {/* Property Details and Analysis */}
-        {searchResult && (
-          <div className="space-y-8">
-            <PropertyDetails property={searchResult.property} investmentMetrics={searchResult.investmentMetrics} />
-            {/* Temporarily hide PropertyAnalysis component until ATTOM API key is available
-            {searchResult && searchResult.property && searchResult.investmentMetrics && (
-              <PropertyAnalysis
-                propertyData={{
-                  address: searchResult.property.address?.oneLine || '',
-                  propertyType: searchResult.property.summary?.proptype || '',
-                  city: searchResult.property.address?.locality || '',
-                  state: searchResult.property.address?.countrySubd || '',
-                  zipCode: searchResult.property.address?.postal1 || '',
-                  estimatedValue: searchResult.investmentMetrics.propertyValue,
-                  purchasePrice: searchResult.investmentMetrics.purchasePrice,
-                  monthlyRent: searchResult.investmentMetrics.estimatedMonthlyRent,
-                  bedrooms: searchResult.property.building?.rooms?.beds || 0,
-                  bathrooms: searchResult.property.building?.rooms?.bathstotal || 0,
-                  squareFeet: searchResult.property.building?.size?.livingsize || 0,
-                  yearBuilt: searchResult.property.summary?.yearbuilt || 0,
-                  lotSize: Number(searchResult.property.lot?.lotsize || 0),
-                  propertyClass: 'B', // Default to class B if not available
-                  rentalStrategies: searchResult.investmentMetrics.rentalStrategies,
-                  aiAnalysis: searchResult.investmentMetrics.aiAnalysis
-                }}
-              />
-            )} */}
+              {isAskingQuestion && <LoadingPulse />}
+
+              {answer && (
+                <div className="bg-blue-50/70 rounded-2xl p-6 sm:p-7 mt-4 animate-fade-in border border-blue-200 relative">
+                  <button
+                    onClick={handleCloseAnswer}
+                    className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 focus:outline-none cursor-pointer"
+                    aria-label="Close answer"
+                  >
+                    <XMarkIcon className="h-5 w-5" />
+                  </button>
+                  <div className="text-xs font-mono font-bold uppercase tracking-wider text-blue-700 mb-3">
+                    AI Deal Desk Response
+                  </div>
+                  <div
+                    className="text-slate-800 max-w-none font-sans leading-relaxed text-base prose prose-slate"
+                    dangerouslySetInnerHTML={{ __html: answer.text }}
+                  />
+                </div>
+              )}
+
+              {/* Example Questions */}
+              <div className="pt-4 border-t border-slate-100">
+                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 mb-3">
+                  Popular Investor Questions
+                </h3>
+                <div className="space-y-2.5">
+                  {currentQuestions.map((q, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setQuestion(q)}
+                      className="w-full text-left p-4 bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all cursor-pointer"
+                      suppressHydrationWarning
+                    >
+                      <p className="text-slate-800 font-medium text-sm sm:text-base">{q}</p>
+                    </button>
+                  ))}
+                </div>
+                {/* Pagination */}
+                <div className="flex justify-center gap-2 mt-5">
+                  {Array.from({ length: totalPages }).map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setCurrentPage(i + 1)}
+                      className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                        currentPage === i + 1
+                          ? 'bg-blue-600 text-white shadow-sm'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                      suppressHydrationWarning
+                    >
+                      {i + 1}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
-        )}
 
-        {error && (
-          <div className="bg-red-900/50 border border-red-700 rounded-md p-4">
-            <p className="text-red-400">{error}</p>
-          </div>
-        )}
-      </div>
+          {/* Property Details and Analysis */}
+          {searchResult && (
+            <div className="space-y-8">
+              <PropertyDetails property={searchResult.property} investmentMetrics={searchResult.investmentMetrics} />
+            </div>
+          )}
+
+          {error && (
+            <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 font-medium">
+              <p>{error}</p>
+            </div>
+          )}
+        </div>
+      </section>
     </main>
   );
 }

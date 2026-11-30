@@ -79,12 +79,15 @@ export default function Calculators() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#060B16] pb-24 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.18),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(16,185,129,0.1),_transparent_55%)] pointer-events-none" />
-      <div className="container relative mx-auto px-4 py-12 max-w-6xl">
-        <div className="space-y-10">
-          <div className="text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-xs font-mono font-semibold text-cyan-300 uppercase tracking-wider mb-4">
+    <main className="flex min-h-screen flex-col bg-[#060B16]">
+      {/* =====================================================================
+          BAND 1 (DARK OBSIDIAN HERO): CALCULATOR HUB + MIT EMBLEMS
+         ===================================================================== */}
+      <section className="relative overflow-hidden border-b border-white/[0.08] py-14 sm:py-16 bg-[#060B16]">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.2),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(16,185,129,0.12),_transparent_55%)] pointer-events-none" />
+        <div className="container relative mx-auto px-4 max-w-6xl">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.07] border border-white/[0.14] text-xs font-mono font-semibold text-cyan-300 uppercase tracking-wider mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               Interactive Underwriting Tools
             </div>
@@ -96,8 +99,8 @@ export default function Calculators() {
             </p>
           </div>
 
-          {/* Calculator Cards with MIT Multi-Layer CBS Emblems */}
-          <div className="grid md:grid-cols-2 gap-6 lg:gap-8 mb-12">
+          {/* Calculator Hub Cards with MIT Multi-Layer CBS Emblems */}
+          <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
             <Link href="/calculators/dscr" className="group block">
               <div className="relative h-full overflow-hidden rounded-3xl p-7 sm:p-8 bg-gradient-to-br from-[#0D172E] to-[#080F20] border border-white/[0.1] hover:border-cyan-400/45 shadow-2xl transition-all duration-300">
                 <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-cyan-500/10 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
@@ -146,22 +149,31 @@ export default function Calculators() {
               </div>
             </Link>
           </div>
+        </div>
+      </section>
 
-          <div className="text-center mb-8">
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-2 tracking-tight">Quick Calculators</h2>
-            <p className="text-slate-300">Or run instant side-by-side scenario estimates right below</p>
+      {/* =====================================================================
+          BAND 2 (CRISP PORCELAIN WHITE LIGHT MODE): SIDE-BY-SIDE QUICK CALCULATORS
+         ===================================================================== */}
+      <section className="py-16 sm:py-20 pb-28 bg-[#F8FAFC] text-slate-900">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="inline-block text-xs font-mono font-bold uppercase tracking-widest text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full mb-3">
+              Instant Scenario Modeling
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 mb-2 tracking-tight">
+              Quick Calculators
+            </h2>
+            <p className="text-slate-600 text-base sm:text-lg">
+              Run side-by-side DSCR and private bridge estimates with instant underwriting breakdowns.
+            </p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">
             <Calculator
+              theme="light"
               title="DSCR Loan Calculator"
-              titleClassName="text-white"
-              description="Calculate your Debt Service Coverage Ratio (DSCR) to determine if your property's income can support the loan payments. DSCR loans require a minimum 20% down payment, and a DSCR of 1.25 or higher is typically required for loan approval. Payments are interest-only."
-              descriptionClassName="text-white"
-              inputClassName="text-black bg-white border-gray-300"
-              labelClassName="text-white"
-              resultClassName="text-white"
-              tipsClassName="text-white"
+              description="Calculate your Debt Service Coverage Ratio (DSCR) to determine if your property's income can support the loan payments. DSCR loans require a minimum 20% down payment, and a DSCR of 1.25 or higher is typically preferred. Payments are interest-only."
               fields={[
                 {
                   name: 'monthlyRent',
@@ -205,23 +217,17 @@ export default function Calculators() {
               resultPrefix=""
               resultSuffix=""
               tips={[
-                'Most lenders require a minimum DSCR of 1.25 but we can fight to get your loan approved with the DSCR of 1',
-                'DSCR loans are typically interest-only payments',
-                'Operating expenses are calculated at 45% of gross rent to include taxes, insurance, maintenance, vacancy, etc.',
-                'A DSCR above 1 means the property income covers the debt payments',
-                'Higher DSCR ratios indicate better debt service ability',
+                'Most lenders require a minimum DSCR of 1.25, and we can also structure deals down to 1.0 DSCR',
+                'DSCR loans offer 30-year fixed and interest-only payment options',
+                'Operating expenses estimated at 45% of gross rent include taxes, insurance, maintenance, and vacancy',
+                'A DSCR above 1.0 means the property income covers the monthly debt service',
               ]}
             />
 
             <Calculator
+              theme="light"
               title="Hard Money Loan Calculator"
-              titleClassName="text-white"
               description="Estimate your maximum loan amount, monthly payments, and total costs for a hard money loan. Hard money loans typically offer up to 70% of the purchase price with interest-only payments."
-              descriptionClassName="text-white"
-              inputClassName="text-black bg-white border-gray-300"
-              labelClassName="text-white"
-              resultClassName="text-white"
-              tipsClassName="text-white"
               resultTitle="Hard Money Loan Amount"
               fields={[
                 {
@@ -262,16 +268,15 @@ export default function Calculators() {
               onCalculate={calculateHardMoney}
               resultPrefix="$"
               tips={[
-                'Hard money loans typically lend 70% of the purchase price',
-                'Payments are interest-only with a balloon payment at the end',
-                'Most hard money lenders lend based on the property value, not your credit score',
-                'Consider renovation costs in your total project budget',
-                'Plan your exit strategy before the balloon payment is due',
+                'Hard money loans typically lend up to 70% of the purchase price',
+                'Payments are interest-only with a short-term balloon exit',
+                'Qualification is driven by property equity and ARV rather than personal income',
+                'Factor renovation and holding costs into your overall exit strategy',
               ]}
             />
           </div>
         </div>
-      </div>
+      </section>
     </main>
   );
 }
