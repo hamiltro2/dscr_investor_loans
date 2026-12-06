@@ -1,7 +1,22 @@
 import fs from 'fs';
 import path from 'path';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import RescueClientPage, { RescueLead } from './RescueClientPage';
+
+export const metadata: Metadata = {
+  title: 'Confidential Private Deal Review | Capital Bridge Solutions',
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noimageindex: true,
+    },
+  },
+};
 
 interface PageProps {
   params: Promise<{ id: string }>;

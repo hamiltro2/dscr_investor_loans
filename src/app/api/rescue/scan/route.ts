@@ -27,6 +27,38 @@ function parseDeviceLabel(ua: string): string {
   return 'Web Browser';
 }
 
+const BOT_UA_REGEX =
+  /bot|crawl|spider|slurp|googlebot|google-inspectiontool|google-read-aloud|adsbot|mediapartners|bingpreview|facebookexternalhit|facebot|twitterbot|slackbot|whatsapp|telegrambot|discordbot|applebot|lighthouse|headlesschrome|phantomjs|puppeteer|playwright|python-requests|curl|wget|bytespider|ahrefs|semrush|petalbot|yandex|duckduckbot|urlscan|safebrowsing|proofpoint|mimecast|barracuda/i;
+
+const CLOUD_CRAWLER_IP_PREFIXES = [
+  '66.249.',  // Googlebot
+  '108.177.', // Google LLC (Council Bluffs / Cloud previewer)
+  '74.125.',  // Google LLC
+  '64.233.',  // Google LLC
+  '66.102.',  // Google LLC
+  '209.85.',  // Google LLC / Gmail link scanner
+  '40.77.',   // Bingbot / Microsoft
+  '157.55.',  // Bingbot / Microsoft
+  '207.46.',  // Bingbot / Microsoft
+  '52.167.',  // Bingbot / Microsoft
+];
+
+function isAutomatedBot(ua: string, ipRaw: string, screenSize?: string, eventType?: string): boolean {
+  if (eventType === 'interaction') return false;
+  if (!ua || BOT_UA_REGEX.test(ua)) return true;
+
+  const isCloudIp = CLOUD_CRAWLER_IP_PREFIXES.some((prefix) => ipRaw.startsWith(prefix));
+  if (isCloudIp) return true;
+
+  // Catch generic headless scanners reporting non-consumer Web Browser + synthetic 360x600 / 800x600 / 0x0 screens
+  const device = parseDeviceLabel(ua);
+  if (device === 'Web Browser' && (screenSize === '360x600' || screenSize === '800x600' || screenSize === '0x0')) {
+    return true;
+  }
+
+  return false;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -44,6 +76,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: false, error: 'Missing id' }, { status: 400 });
     }
 
+    const ua = request.headers.get('user-agent') || '';
+    const ipRaw = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim();
+
+    if (isAutomatedBot(ua, ipRaw, screenSize, eventType)) {
+      return NextResponse.json({ ok: true, filtered: 'bot' });
+    }
+
     const leads = getLeads();
     const lead = leads.find((l: any) => l.id === id);
     if (!lead) {
@@ -56,8 +95,6 @@ export async function POST(request: NextRequest) {
     if (botToken && chatId) {
       const city = decodeURIComponent(request.headers.get('x-vercel-ip-city') || '').trim();
       const region = (request.headers.get('x-vercel-ip-country-region') || '').trim();
-      const ipRaw = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim();
-      const ua = request.headers.get('user-agent') || '';
       const device = parseDeviceLabel(ua);
       const locationStr = city ? `${city}${region ? `, ${region}` : ''}` : 'California / US';
 

@@ -147,6 +147,7 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
   // Fire silent QR scan or direct visit telemetry (skipping ?partner=1 previews)
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
     const search = window.location.search;
     if (search.includes('partner=1')) {
       setIsPartnerPreview(true);
