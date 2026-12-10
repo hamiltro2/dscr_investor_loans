@@ -106,9 +106,8 @@ interface Props {
   allLeads: RescueLead[];
 }
 
-export default function RescueClientPage({ lead, allLeads }: Props) {
+export default function RescueClientPage({ lead }: Props) {
   const [viewMode, setViewMode] = useState<'deal-room' | 'letter'>('deal-room');
-  const [isPartnerPreview, setIsPartnerPreview] = useState<boolean>(false);
   const [selectedOptionId, setSelectedOptionId] = useState<string>(lead.options[0]?.id || 'option-a');
   const [useInterestReserve, setUseInterestReserve] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -144,13 +143,23 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
     }).catch(() => {});
   };
 
+  const formatDisplayAddress = (addr: string) =>
+    addr.replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_, num, suf) => `${num}${suf.toLowerCase()}`);
+
+  const displayAddress = formatDisplayAddress(lead.propertyAddress);
+  const showDistinctEntity =
+    Boolean(lead.ownerEntity) &&
+    lead.ownerEntity.trim().toLowerCase() !== lead.ownerPerson.trim().toLowerCase();
+
   // Fire silent QR scan or direct visit telemetry (skipping ?partner=1 previews)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (typeof navigator !== 'undefined' && navigator.webdriver) return;
     const search = window.location.search;
     if (search.includes('partner=1')) {
-      setIsPartnerPreview(true);
+      if (search.includes('letter=1')) {
+        setViewMode('letter');
+      }
       return;
     }
 
@@ -287,72 +296,16 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
             </div>
           </div>
 
-          {/* Homeowner Direct Call CTA vs Partner Preview Switcher */}
+          {/* Direct Call CTA (Clean Exclusive Homeowner View — ?partner=1 only silences Telegram telemetry) */}
           <div className="flex flex-wrap items-center gap-2">
-            {isPartnerPreview ? (
-              <>
-                <div className="hidden md:flex items-center bg-[#F5F5F7] p-1 rounded-xl border border-[#D2D2D7]">
-                  {allLeads.map((item, idx) => {
-                    const active = item.id === lead.id;
-                    return (
-                      <Link
-                        key={item.id}
-                        href={`/rescue/${item.id}?partner=1`}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                          active
-                            ? 'bg-white text-[#1D1D1F] shadow-sm border border-[#D2D2D7]/60'
-                            : 'text-[#515154] hover:text-[#1D1D1F]'
-                        }`}
-                      >
-                        Sample #{idx + 1}: {item.propertyShort.split(',')[0]}
-                      </Link>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center bg-[#F5F5F7] p-1 rounded-xl border border-[#D2D2D7]">
-                  <button
-                    onClick={() => setViewMode('deal-room')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                      viewMode === 'deal-room'
-                        ? 'bg-[#0066CC] text-white shadow-sm'
-                        : 'text-[#515154] hover:text-[#1D1D1F]'
-                    }`}
-                  >
-                    <Smartphone className="w-3.5 h-3.5" />
-                    <span>Private Deal</span>
-                  </button>
-                  <button
-                    onClick={() => setViewMode('letter')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                      viewMode === 'letter'
-                        ? 'bg-[#0066CC] text-white shadow-sm'
-                        : 'text-[#515154] hover:text-[#1D1D1F]'
-                    }`}
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Pull-Tab Letter + QR</span>
-                  </button>
-                </div>
-
-                <button
-                  onClick={handlePrintLetter}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#333336] text-white text-xs font-semibold transition-all shadow-sm"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Print Letter PDF</span>
-                </button>
-              </>
-            ) : (
-              <a
-                href="tel:9493393555"
-                onClick={() => trackInteraction('Tapped Top Call (949) 339-3555')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0066CC] hover:bg-[#0055B3] text-white text-xs font-bold transition-all shadow-sm"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Call Erol Directly: (949) 339-3555</span>
-              </a>
-            )}
+            <a
+              href="tel:9493393555"
+              onClick={() => trackInteraction('Tapped Top Call (949) 339-3555')}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0066CC] hover:bg-[#0055B3] text-white text-xs font-bold transition-all shadow-sm"
+            >
+              <Phone className="w-3.5 h-3.5" />
+              <span>Call Erol Directly: (949) 339-3555</span>
+            </a>
           </div>
         </div>
       </div>
@@ -362,33 +315,11 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
          ===================================================================== */}
       {viewMode === 'deal-room' && (
         <div className="no-print max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
-          {/* Mobile Sample Switcher (Partner Preview Only) */}
-          {isPartnerPreview && (
-            <div className="flex md:hidden items-center justify-between bg-white p-2 rounded-2xl border border-[#D2D2D7] shadow-sm">
-              <span className="text-xs font-semibold text-[#515154] px-2">Switch Sample Lead:</span>
-              <div className="flex gap-1">
-                {allLeads.map((item, idx) => (
-                  <Link
-                    key={item.id}
-                    href={`/rescue/${item.id}?partner=1`}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-                      item.id === lead.id
-                        ? 'bg-[#0066CC] text-white'
-                        : 'bg-[#F5F5F7] text-[#515154]'
-                    }`}
-                  >
-                    #{idx + 1} {item.propertyShort.split(' ')[1]}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Hero Executive Dossier Card with Architectural Property Showcase */}
           <div className="bg-white rounded-3xl border border-[#D2D2D7]/90 shadow-[0_12px_40px_rgb(0,0,0,0.05)] overflow-hidden">
             {/* Split Architectural Hero Banner */}
             <div className="grid lg:grid-cols-12 items-stretch border-b border-[#E5E5EA]">
-              {/* Left 7 Columns: Executive Identity & Scannable QR Preview */}
+              {/* Left 7 Columns: Executive Identity & Confidentiality Guarantee */}
               <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
                   <div className="inline-flex flex-wrap items-center gap-2">
@@ -401,55 +332,36 @@ export default function RescueClientPage({ lead, allLeads }: Props) {
                   </div>
 
                   <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] leading-tight">
-                    {lead.propertyAddress}
+                    {displayAddress}
                   </h1>
 
                   <p className="text-base sm:text-lg text-[#515154] font-medium">
                     Prepared Exclusively for{' '}
-                    <span className="text-[#1D1D1F] font-bold">{lead.ownerPerson}</span> (
-                    <span className="text-[#0066CC] font-semibold">{lead.ownerEntity}</span>)
+                    <span className="text-[#1D1D1F] font-bold">{lead.ownerPerson}</span>
+                    {showDistinctEntity && (
+                      <>
+                        {' '}
+                        (<span className="text-[#0066CC] font-semibold">{lead.ownerEntity}</span>)
+                      </>
+                    )}
                   </p>
                 </div>
 
-                {/* Homeowner Confidentiality Guarantee Bar (or Partner QR Callout in ?partner=1) */}
-                {isPartnerPreview ? (
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-[#F5F5F7] p-4 rounded-2xl border border-[#D2D2D7]">
-                    <img
-                      src={qrImageUrl}
-                      alt="Property Private Deal QR Code"
-                      className="w-20 h-20 rounded-xl border border-[#D2D2D7] bg-white p-1 shrink-0"
-                    />
-                    <div className="space-y-1">
-                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0066CC]">
-                        <QrCode className="w-3.5 h-3.5" /> Partner Preview Mode Active
-                      </div>
-                      <p className="text-xs font-medium text-[#333336] leading-relaxed">
-                        Partner-only controls are visible because <code>?partner=1</code> is in the URL. Homeowners see a clean, 100% private simulator.
-                      </p>
-                      <button
-                        onClick={() => setViewMode('letter')}
-                        className="text-xs font-bold text-[#0066CC] hover:underline inline-flex items-center gap-1 pt-0.5"
-                      >
-                        Inspect Pull-Tab Letter with QR <ArrowRight className="w-3 h-3" />
-                      </button>
-                    </div>
+                {/* Homeowner Confidentiality Guarantee Bar */}
+                <div className="bg-[#F5F5F7] p-4 sm:p-5 rounded-2xl border border-[#D2D2D7] space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#059669]">
+                    <Lock className="w-3.5 h-3.5" /> 100% Private Scenario Review • No Credit Pull
                   </div>
-                ) : (
-                  <div className="bg-[#F5F5F7] p-4 sm:p-5 rounded-2xl border border-[#D2D2D7] space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#059669]">
-                      <Lock className="w-3.5 h-3.5" /> 100% Private Scenario Review • No Credit Pull
-                    </div>
-                    <p className="text-xs sm:text-sm font-medium text-[#333336] leading-relaxed">
-                      Compare side-by-side ways to cure the recorded Notice of Default and protect your{' '}
-                      <strong>{lead.equityPercent}% equity</strong> in <strong>7–10 business days</strong>—or call{' '}
-                      <strong>Erol Senel (NMLS #252085)</strong> directly at{' '}
+                  <p className="text-xs sm:text-sm font-medium text-[#333336] leading-relaxed">
+                    Compare side-by-side ways to cure the recorded Notice of Default and protect your{' '}
+                    <strong>{lead.equityPercent}% equity</strong> in <strong>7–10 business days</strong>—or call{' '}
+                    <strong>Erol Senel (NMLS #252085)</strong> directly at{' '}
                       <a href="tel:9493393555" className="text-[#0066CC] font-bold hover:underline">
                         (949) 339-3555
                       </a>
                       .
                     </p>
                   </div>
-                )}
               </div>
 
               {/* Right 5 Columns: High-Converting Outcome Photography + Clean Footer Bar (No Text Clutter Over Subjects) */}
