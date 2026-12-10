@@ -932,40 +932,6 @@ export default function RescueClientPage({ lead }: Props) {
                     </p>
                   </div>
                 )}
-
-                {/* Partner Intelligence Box (Partner Preview Only) */}
-                {isPartnerPreview && (
-                  <div className="pt-4 border-t border-[#E5E5EA] text-xs space-y-1.5 bg-[#F5F5F7]/70 p-4 rounded-2xl">
-                    <div className="font-bold uppercase tracking-wider text-[10px] text-[#0066CC]">
-                      Verified Public Filing Contact Record (Partner View)
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#515154]">Decision-Maker:</span>
-                      <span className="font-bold text-[#1D1D1F]">{lead.ownerPerson}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#515154]">Mailing Address:</span>
-                      <span className="font-semibold text-[#1D1D1F] text-right">
-                        {lead.mailingAddress}, {lead.mailingCityStateZip}
-                      </span>
-                    </div>
-                    {lead.uncoveredEmail && (
-                      <div className="flex justify-between">
-                        <span className="text-[#515154]">Filing Email:</span>
-                        <a
-                          href={`mailto:${lead.uncoveredEmail}`}
-                          className="font-bold text-[#0066CC] hover:underline"
-                        >
-                          {lead.uncoveredEmail}
-                        </a>
-                      </div>
-                    )}
-                    <div className="flex justify-between">
-                      <span className="text-[#515154]">Filing Phone:</span>
-                      <span className="font-semibold text-[#1D1D1F]">{lead.uncoveredPhone}</span>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
           </div>
