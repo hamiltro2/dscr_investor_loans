@@ -44,7 +44,7 @@ const CLOUD_CRAWLER_IP_PREFIXES = [
 ];
 
 function isAutomatedBot(ua: string, ipRaw: string, screenSize?: string, eventType?: string): boolean {
-  if (eventType === 'interaction') return false;
+  if (eventType === 'interaction' || eventType === 'term_sheet_request') return false;
   if (!ua || BOT_UA_REGEX.test(ua)) return true;
 
   const isCloudIp = CLOUD_CRAWLER_IP_PREFIXES.some((prefix) => ipRaw.startsWith(prefix));
@@ -70,6 +70,10 @@ export async function POST(request: NextRequest) {
       visitCount = 1,
       screenSize,
       actionDetail,
+      submittedName,
+      submittedPhone,
+      submittedEmail,
+      submittedNotes,
     } = body;
 
     if (!id) {
@@ -124,6 +128,18 @@ export async function POST(request: NextRequest) {
           `📱 *Device:* ${device}${screenSize ? ` (${screenSize})` : ''}\n` +
           `📞 *Filing Phone:* \`${lead.uncoveredPhone || 'Not Listed'}\`\n` +
           (lead.uncoveredEmail ? `✉️ *Email:* \`${lead.uncoveredEmail}\`\n` : '') +
+          `🔗 [Open Private Deal](https://www.capitalbridgesolutions.com/rescue/${lead.id}?partner=1)`;
+      } else if (eventType === 'term_sheet_request') {
+        text =
+          `🚨 *NEW FORM SUBMISSION — PRIVATE DEAL*\n\n` +
+          `*Owner / Contact:* ${submittedName || lead.ownerPerson}\n` +
+          `*Property:* ${lead.propertyAddress}\n` +
+          `*Mobile / Phone:* \`${submittedPhone || lead.uncoveredPhone || 'Not Provided'}\`\n` +
+          (submittedEmail ? `*Email:* \`${submittedEmail}\`\n` : '') +
+          `*Selected Option:* ${selectedOption || 'Option A'}\n` +
+          `*12-Month $0 Reserve:* ${reserveActive ? 'ENABLED' : 'Standard'}\n` +
+          (submittedNotes ? `*Notes:* ${submittedNotes}\n` : '') +
+          `📍 *Location / Device:* ${locationStr} • ${device}\n` +
           `🔗 [Open Private Deal](https://www.capitalbridgesolutions.com/rescue/${lead.id}?partner=1)`;
       } else {
         text =

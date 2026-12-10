@@ -222,8 +222,13 @@ export default function RescueClientPage({ lead }: Props) {
         body: JSON.stringify({
           id: lead.id,
           eventType: 'term_sheet_request',
+          actionDetail: 'SUBMITTED CONFIDENTIAL REVIEW FORM',
           selectedOption: activeOption.title,
           reserveActive: useInterestReserve,
+          submittedName: contactForm.name,
+          submittedPhone: contactForm.phone,
+          submittedEmail: contactForm.email,
+          submittedNotes: contactForm.notes,
         }),
       });
       setIsSubmitted(true);
