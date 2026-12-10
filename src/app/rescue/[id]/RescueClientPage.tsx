@@ -112,11 +112,20 @@ export default function RescueClientPage({ lead }: Props) {
   const [useInterestReserve, setUseInterestReserve] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const formatDisplayAddress = (addr: string) =>
+    addr.replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_, num, suf) => `${num}${suf.toLowerCase()}`);
+
+  const displayAddress = formatDisplayAddress(lead.propertyAddress);
+  const displayShort = formatDisplayAddress(lead.propertyShort);
+  const showDistinctEntity =
+    Boolean(lead.ownerEntity) &&
+    lead.ownerEntity.trim().toLowerCase() !== lead.ownerPerson.trim().toLowerCase();
+
   const [contactForm, setContactForm] = useState({
     name: lead.ownerPerson,
     phone: '',
     email: lead.uncoveredEmail.includes('@') ? lead.uncoveredEmail : '',
-    notes: `Requesting confidential scenario review for ${lead.propertyAddress} (APN: ${lead.apn}).`,
+    notes: `Requesting confidential scenario review for ${displayAddress} (APN: ${lead.apn}).`,
   });
 
   const activeOption = lead.options.find((o) => o.id === selectedOptionId) || lead.options[0];
@@ -142,14 +151,6 @@ export default function RescueClientPage({ lead }: Props) {
       }),
     }).catch(() => {});
   };
-
-  const formatDisplayAddress = (addr: string) =>
-    addr.replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_, num, suf) => `${num}${suf.toLowerCase()}`);
-
-  const displayAddress = formatDisplayAddress(lead.propertyAddress);
-  const showDistinctEntity =
-    Boolean(lead.ownerEntity) &&
-    lead.ownerEntity.trim().toLowerCase() !== lead.ownerPerson.trim().toLowerCase();
 
   // Fire silent QR scan or direct visit telemetry (skipping ?partner=1 previews)
   useEffect(() => {
@@ -241,7 +242,7 @@ export default function RescueClientPage({ lead }: Props) {
   };
 
   const smsBody = encodeURIComponent(
-    `Hi Capital Bridge Solutions, I just scanned the QR code for ${lead.propertyShort} and would like to review the ${activeOption.title} numbers.`
+    `Hi Capital Bridge Solutions, I just scanned the QR code for ${displayShort} and would like to review the ${activeOption.title} numbers.`
   );
 
   return (
@@ -839,8 +840,8 @@ export default function RescueClientPage({ lead }: Props) {
                     <span>Call (949) 339-3555</span>
                   </a>
                   <a
-                    href={`sms:9493393555?&body=${smsBody}`}
-                    onClick={() => trackInteraction('Tapped 1-Tap Confidential Text')}
+                    href={`sms:+19496146360?&body=${smsBody}`}
+                    onClick={() => trackInteraction('Tapped 1-Tap Confidential Text -> (949) 614-6360')}
                     className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] font-bold text-xs sm:text-sm transition-all"
                   >
                     <MessageSquare className="w-4 h-4 text-[#0066CC]" />
