@@ -61,6 +61,7 @@ function escapeCsvCell(val: string | number): string {
 function toTitleCase(str: string): string {
   if (!str) return '';
   return str
+    .replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_, num, suf) => `${num}${suf.toLowerCase()}`)
     .replace(/\bLlc\b/gi, 'LLC')
     .replace(/\bLp\b/gi, 'LP')
     .replace(/\bInc\b/gi, 'Inc.')
