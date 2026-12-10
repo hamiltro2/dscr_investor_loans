@@ -1,13 +1,24 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { CheckCircle, Clock, XCircle, Phone, Mail, MapPin, Download } from '@/components/icons';
+import { useState, useEffect, useCallback } from 'react';
+import {
+  CheckCircle,
+  Clock,
+  Phone,
+  Mail,
+  MapPin,
+  Download,
+  Lock,
+  ExternalLink,
+  RefreshCw,
+} from '@/components/icons';
 
 interface Lead {
   id: string;
   name: string;
   email: string;
   phone: string;
+  channel?: string;
   address?: string;
   city?: string;
   state?: string;
@@ -15,319 +26,462 @@ interface Lead {
   propertyType?: string;
   loanAmountRequested?: number;
   productType?: string;
-  status: 'qualified' | 'follow_up' | 'disqualified' | 'new';
+  status: 'qualified' | 'follow_up' | 'disqualified' | 'new' | 'closed_won' | 'closed_lost';
   score?: number;
+  notes?: string;
+  currentMortgageInfo?: Record<string, any>;
   createdAt: string;
-  offer?: any;
+  updatedAt?: string;
 }
 
+const STATUS_OPTIONS = [
+  { value: 'qualified', label: 'Qualified (Hot)', color: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  { value: 'follow_up', label: 'Follow Up', color: 'bg-amber-50 text-amber-800 border-amber-200' },
+  { value: 'new', label: 'New', color: 'bg-blue-50 text-blue-800 border-blue-200' },
+  { value: 'closed_won', label: 'Closed Won', color: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+  { value: 'disqualified', label: 'Disqualified', color: 'bg-slate-100 text-slate-600 border-slate-200' },
+];
+
 export default function LeadsAdminPage() {
+  const [adminKey, setAdminKey] = useState('');
+  const [keyInput, setKeyInput] = useState('');
+  const [authError, setAuthError] = useState('');
   const [leads, setLeads] = useState<Lead[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<string>('all');
+  const [loading, setLoading] = useState(false);
+  const [channelFilter, setChannelFilter] = useState<'all' | 'direct_mail_qr'>('direct_mail_qr');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [savingId, setSavingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchLeads();
-  }, []);
-
-  const fetchLeads = async () => {
+  const fetchLeads = useCallback(async (secret: string) => {
+    if (!secret) return;
+    setLoading(true);
+    setAuthError('');
     try {
-      const response = await fetch('/api/admin/leads');
+      const response = await fetch('/api/admin/leads', {
+        headers: { 'x-admin-key': secret },
+      });
+      if (response.status === 401) {
+        setAuthError('Invalid passkey. Please enter your CBS Admin / Marketing secret key.');
+        sessionStorage.removeItem('cbs_admin_key');
+        setAdminKey('');
+        setLeads([]);
+        return;
+      }
       const data = await response.json();
       setLeads(data.leads || []);
-    } catch (error) {
-      console.error('Error fetching leads:', error);
+      sessionStorage.setItem('cbs_admin_key', secret);
+      setAdminKey(secret);
+    } catch {
+      setAuthError('Network error loading leads.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const saved = sessionStorage.getItem('cbs_admin_key');
+    if (saved) {
+      setKeyInput(saved);
+      fetchLeads(saved);
+    }
+  }, [fetchLeads]);
+
+  const handleStatusChange = async (leadId: string, nextStatus: string) => {
+    setSavingId(leadId);
+    try {
+      const res = await fetch('/api/admin/leads', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({ id: leadId, status: nextStatus }),
+      });
+      if (res.ok) {
+        setLeads((prev) =>
+          prev.map((l) => (l.id === leadId ? { ...l, status: nextStatus as Lead['status'] } : l))
+        );
+      }
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const handleBackfillTodayLeads = async () => {
+    if (!adminKey) return;
+    setLoading(true);
+    try {
+      await fetch('/api/admin/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+        body: JSON.stringify({
+          slug: '3523-w-113th-st',
+          status: 'follow_up',
+          score: 80,
+          note: '[2026-12-09 4:44 PM] VERIFIED QR CODE SCAN (Los Angeles, CA • T-Mobile Android) — 1975 Prop 13 Duplex, 73.76% equity (~$638K), $227K 1st @ 6.29%, delinquent taxes since 2021.',
+        }),
+      });
+      await fetch('/api/admin/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+        body: JSON.stringify({
+          slug: '9352-notre-dame-ave',
+          status: 'qualified',
+          score: 98,
+          note: '[2026-12-09 9:49 PM] VERIFIED QR SCAN + FORM SUBMISSION (Los Angeles, CA • Android) — Selected 30-Year Fixed Full Debt Consolidation + 12-Month $0 Reserve. 1st: $325K T&S Bluestone Trust (Private Party), 2nd: $42.5K Citibank HELOC, 2025 delinquent taxes.',
+        }),
+      });
+      await fetchLeads(adminKey);
     } finally {
       setLoading(false);
     }
   };
 
-  const filteredLeads = filter === 'all' 
-    ? leads 
-    : leads.filter(lead => lead.status === filter);
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'qualified':
-        return <CheckCircle className="w-5 h-5 text-green-500" />;
-      case 'follow_up':
-        return <Clock className="w-5 h-5 text-yellow-500" />;
-      case 'disqualified':
-        return <XCircle className="w-5 h-5 text-red-500" />;
-      default:
-        return <Clock className="w-5 h-5 text-gray-500" />;
-    }
-  };
-
-  const getStatusBadge = (status: string) => {
-    const colors = {
-      qualified: 'bg-green-100 text-green-800',
-      follow_up: 'bg-yellow-100 text-yellow-800',
-      disqualified: 'bg-red-100 text-red-800',
-      new: 'bg-blue-100 text-blue-800'
-    };
-    return colors[status as keyof typeof colors] || colors.new;
-  };
+  const filteredLeads = leads.filter((lead) => {
+    const matchesChannel =
+      channelFilter === 'all' ||
+      lead.channel === 'direct_mail_qr' ||
+      lead.id.startsWith('rescue_') ||
+      (lead.notes || '').includes('[NOD PRIVATE DEAL]');
+    const matchesStatus = statusFilter === 'all' || lead.status === statusFilter;
+    return matchesChannel && matchesStatus;
+  });
 
   const exportToCSV = () => {
-    const csvData = filteredLeads.map(lead => ({
-      'Name': lead.name,
-      'Email': lead.email,
-      'Phone': lead.phone,
-      'Product Type': lead.productType || '',
-      'Loan Amount': lead.loanAmountRequested || '',
-      'Address': lead.address || '',
-      'City': lead.city || '',
-      'State': lead.state || '',
-      'ZIP': lead.zip || '',
-      'Property Type': lead.propertyType || '',
-      'Status': lead.status,
-      'Score': lead.score || '',
-      'Created Date': new Date(lead.createdAt).toLocaleDateString(),
-      'Lead ID': lead.id,
-    }));
+    if (filteredLeads.length === 0) return;
+    const csvData = filteredLeads.map((lead) => {
+      const meta = lead.currentMortgageInfo || {};
+      return {
+        Name: lead.name,
+        Phone: lead.phone || '',
+        Email: lead.email === 'pending-contact@capitalbridgesolutions.com' ? '' : lead.email,
+        Channel: lead.channel || 'web',
+        Status: lead.status,
+        Score: lead.score || '',
+        Property_Address: lead.address || '',
+        APN: meta.apn || '',
+        Occupancy: meta.ownerOccupied === true ? 'Owner-Occupied' : meta.ownerOccupied === false ? 'Non-Owner' : '',
+        Est_Value: meta.estimatedValue || '',
+        Protected_Equity: meta.protectedEquity || '',
+        Equity_Pct: meta.equityPercent ? `${meta.equityPercent}%` : '',
+        Combined_LTV: meta.ltvPercent ? `${meta.ltvPercent}%` : '',
+        First_Lien: meta.firstLien ? `$${meta.firstLien.amount} @ ${meta.firstLien.rate}% (${meta.firstLien.lender || ''})` : '',
+        Second_Lien: meta.secondLien ? `$${meta.secondLien.amount} @ ${meta.secondLien.rate}% (${meta.secondLien.lender || ''})` : '',
+        Selected_Option: meta.selectedOption || '',
+        Last_Action: meta.lastAction || '',
+        Scan_Location: meta.scanLocation || '',
+        Private_Deal_URL: meta.rescueSlug ? `https://www.capitalbridgesolutions.com/rescue/${meta.rescueSlug}?partner=1` : '',
+        Last_Activity: lead.updatedAt || lead.createdAt,
+        Notes: (lead.notes || '').replace(/\r?\n/g, ' | '),
+      };
+    });
 
     const headers = Object.keys(csvData[0]);
     const csv = [
       headers.join(','),
-      ...csvData.map(row => 
-        headers.map(header => {
-          const value = row[header as keyof typeof row];
-          return `"${String(value).replace(/"/g, '""')}"`;
-        }).join(',')
-      )
+      ...csvData.map((row) =>
+        headers.map((header) => `"${String(row[header as keyof typeof row] ?? '').replace(/"/g, '""')}"`).join(',')
+      ),
     ].join('\n');
 
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `leads-export-${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `CBS-True-Leads-${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     window.URL.revokeObjectURL(url);
   };
 
-  if (loading) {
+  if (!adminKey) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading leads...</p>
+      <main className="min-h-screen bg-[#060B16] flex items-center justify-center px-4 py-20">
+        <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl border border-slate-200 text-slate-900">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center mb-5">
+            <Lock className="w-6 h-6 text-blue-600" />
+          </div>
+          <h1 className="font-display text-2xl font-extrabold text-slate-900 mb-1.5">
+            CBS True Leads CRM
+          </h1>
+          <p className="text-sm text-slate-600 mb-6">
+            Enter your admin passkey to view, track, and export verified Direct Mail QR scans and form submissions.
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              fetchLeads(keyInput.trim());
+            }}
+            className="space-y-4"
+          >
+            <input
+              type="password"
+              required
+              value={keyInput}
+              onChange={(e) => setKeyInput(e.target.value)}
+              placeholder="Enter admin passkey..."
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
+            />
+            {authError && <p className="text-xs font-semibold text-rose-600">{authError}</p>}
+            <button
+              type="submit"
+              disabled={loading || !keyInput.trim()}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-display font-bold shadow-md hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+            >
+              {loading ? 'Unlocking...' : 'Unlock Lead CRM'}
+            </button>
+          </form>
         </div>
-      </div>
+      </main>
     );
   }
 
+  const qrLeadsCount = leads.filter(
+    (l) => l.channel === 'direct_mail_qr' || l.id.startsWith('rescue_') || (l.notes || '').includes('[NOD PRIVATE DEAL]')
+  ).length;
+  const hotCount = filteredLeads.filter((l) => l.status === 'qualified' || (l.score || 0) >= 90).length;
+
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
+    <main className="min-h-screen bg-[#F8FAFC] text-slate-900 pb-28">
+      {/* Dark Executive Header */}
+      <section className="bg-[#060B16] text-white border-b border-white/10 py-10">
+        <div className="container max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Cap AI - Lead Dashboard</h1>
-            <p className="text-gray-600 mt-2">Leads collected by your AI assistant</p>
-          </div>
-          <button
-            onClick={exportToCSV}
-            disabled={filteredLeads.length === 0}
-            className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors font-medium shadow-lg hover:shadow-xl"
-          >
-            <Download className="w-5 h-5" />
-            Export to CSV
-          </button>
-        </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Total Leads</p>
-                <p className="text-2xl font-bold text-gray-900">{leads.length}</p>
-              </div>
-              <div className="bg-blue-100 p-3 rounded-lg">
-                <Phone className="w-6 h-6 text-blue-600" />
-              </div>
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 px-3 py-1 rounded-full mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Live Supabase CRM • Auto-Saved True Leads
             </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Capital Bridge True Leads Pipeline
+            </h1>
+            <p className="text-slate-300 text-sm mt-1">
+              Every real QR scan, option click, and Confidential Review submission is automatically captured and deduplicated.
+            </p>
           </div>
-
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Qualified</p>
-                <p className="text-2xl font-bold text-green-600">
-                  {leads.filter(l => l.status === 'qualified').length}
-                </p>
-              </div>
-              <CheckCircle className="w-8 h-8 text-green-500" />
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Follow Up</p>
-                <p className="text-2xl font-bold text-yellow-600">
-                  {leads.filter(l => l.status === 'follow_up').length}
-                </p>
-              </div>
-              <Clock className="w-8 h-8 text-yellow-500" />
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Disqualified</p>
-                <p className="text-2xl font-bold text-red-600">
-                  {leads.filter(l => l.status === 'disqualified').length}
-                </p>
-              </div>
-              <XCircle className="w-8 h-8 text-red-500" />
-            </div>
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="bg-white rounded-lg shadow p-4 mb-6">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
-              onClick={() => setFilter('all')}
-              className={`px-4 py-2 rounded-lg font-medium ${
-                filter === 'all' 
-                  ? 'bg-primary-600 text-white' 
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              onClick={handleBackfillTodayLeads}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
             >
-              All ({leads.length})
+              <CheckCircle className="w-4 h-4 text-emerald-400" />
+              <span>Sync Betty &amp; Victoria</span>
             </button>
             <button
-              onClick={() => setFilter('qualified')}
-              className={`px-4 py-2 rounded-lg font-medium ${
-                filter === 'qualified' 
-                  ? 'bg-green-600 text-white' 
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              onClick={() => fetchLeads(adminKey)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
             >
-              Qualified ({leads.filter(l => l.status === 'qualified').length})
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
             </button>
             <button
-              onClick={() => setFilter('follow_up')}
-              className={`px-4 py-2 rounded-lg font-medium ${
-                filter === 'follow_up' 
-                  ? 'bg-yellow-600 text-white' 
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              onClick={exportToCSV}
+              disabled={filteredLeads.length === 0}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:brightness-110 text-xs font-bold text-white shadow-md transition-all cursor-pointer disabled:opacity-40"
             >
-              Follow Up ({leads.filter(l => l.status === 'follow_up').length})
+              <Download className="w-4 h-4" />
+              <span>Export CSV ({filteredLeads.length})</span>
             </button>
           </div>
         </div>
+      </section>
 
-        {/* Leads Table */}
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Lead Info
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Contact
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Property
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Loan Details
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Date
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {filteredLeads.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
-                    No leads found. Cap will collect leads as visitors chat!
-                  </td>
-                </tr>
-              ) : (
-                filteredLeads.map((lead) => (
-                  <tr key={lead.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        {getStatusIcon(lead.status)}
-                        <div className="ml-3">
-                          <div className="text-sm font-medium text-gray-900">{lead.name}</div>
-                          <div className="text-sm text-gray-500">Score: {lead.score || 'N/A'}</div>
-                        </div>
+      <div className="container max-w-6xl mx-auto px-4 py-8 space-y-6">
+        {/* Quick Stats & Channel Filter */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="inline-flex items-center bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+            <button
+              onClick={() => setChannelFilter('direct_mail_qr')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                channelFilter === 'direct_mail_qr'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Direct Mail QR Leads ({qrLeadsCount})
+            </button>
+            <button
+              onClick={() => setChannelFilter('all')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                channelFilter === 'all'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              All Website Leads ({leads.length})
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {['all', 'qualified', 'follow_up', 'new', 'closed_won'].map((st) => (
+              <button
+                key={st}
+                onClick={() => setStatusFilter(st)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                  statusFilter === st
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                }`}
+              >
+                {st === 'all'
+                  ? `All (${filteredLeads.length})`
+                  : st === 'qualified'
+                  ? `Hot / Qualified (${hotCount})`
+                  : st.replace('_', ' ')}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Leads List */}
+        {filteredLeads.length === 0 ? (
+          <div className="rounded-3xl bg-white border border-slate-200 p-12 text-center shadow-sm">
+            <Clock className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+            <h2 className="font-display text-lg font-bold text-slate-900 mb-1">No matching leads yet</h2>
+            <p className="text-sm text-slate-600">
+              Click <strong>Sync Betty &amp; Victoria</strong> above to log today&apos;s two Day-1 leads, or switch to All Website Leads.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filteredLeads.map((lead) => {
+              const meta = lead.currentMortgageInfo || {};
+              const cleanEmail =
+                lead.email && lead.email !== 'pending-contact@capitalbridgesolutions.com'
+                  ? lead.email
+                  : '';
+              const statusObj = STATUS_OPTIONS.find((s) => s.value === lead.status) || STATUS_OPTIONS[2];
+
+              return (
+                <div
+                  key={lead.id}
+                  className="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm hover:border-blue-300 transition-all"
+                >
+                  <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                    <div className="space-y-2 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusObj.color}`}>
+                          {statusObj.label}
+                        </span>
+                        {lead.score && (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                            Score {lead.score}
+                          </span>
+                        )}
+                        {meta.formSubmitted && (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                            Form Submitted
+                          </span>
+                        )}
+                        {meta.apn && (
+                          <span className="text-xs font-mono text-slate-500">APN: {meta.apn}</span>
+                        )}
+                        <span className="text-xs text-slate-400">
+                          Updated {new Date(lead.updatedAt || lead.createdAt).toLocaleString()}
+                        </span>
                       </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Phone className="w-4 h-4 text-gray-400" />
-                          <a href={`tel:${lead.phone}`} className="text-primary-600 hover:underline">
-                            {lead.phone}
+
+                      <h3 className="font-display text-xl font-extrabold text-slate-900">
+                        {lead.name}
+                      </h3>
+
+                      {lead.address && (
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
+                          <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
+                          <span>{lead.address}</span>
+                        </div>
+                      )}
+
+                      {/* Equity & Lien Summary Pills */}
+                      {(meta.protectedEquity || meta.firstLien) && (
+                        <div className="flex flex-wrap gap-2 pt-1 text-xs">
+                          {meta.protectedEquity && (
+                            <span className="px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 font-semibold text-emerald-800">
+                              Equity: ${Math.round(meta.protectedEquity / 1000).toLocaleString()}K ({meta.equityPercent}%)
+                            </span>
+                          )}
+                          {meta.firstLien && (
+                            <span className="px-3 py-1 rounded-xl bg-slate-100 border border-slate-200 font-medium text-slate-800">
+                              1st: ${Number(meta.firstLien.amount).toLocaleString()} @ {meta.firstLien.rate}%
+                              {meta.firstLien.lender ? ` (${meta.firstLien.lender})` : ''}
+                            </span>
+                          )}
+                          {meta.secondLien && (
+                            <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 font-medium text-amber-900">
+                              2nd: ${Number(meta.secondLien.amount).toLocaleString()} @ {meta.secondLien.rate}%
+                            </span>
+                          )}
+                          {meta.selectedOption && (
+                            <span className="px-3 py-1 rounded-xl bg-blue-50 border border-blue-200 font-bold text-blue-800">
+                              Selected: {meta.selectedOption}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Contact Row */}
+                      <div className="flex flex-wrap items-center gap-4 pt-1 text-sm">
+                        {lead.phone ? (
+                          <a
+                            href={`tel:${lead.phone}`}
+                            className="inline-flex items-center gap-1.5 font-mono font-bold text-blue-700 hover:underline"
+                          >
+                            <Phone className="w-4 h-4" />
+                            <span>{lead.phone}</span>
                           </a>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Mail className="w-4 h-4 text-gray-400" />
-                          <a href={`mailto:${lead.email}`} className="text-primary-600 hover:underline">
-                            {lead.email}
+                        ) : (
+                          <span className="text-xs text-slate-400">Phone pending skip-trace / form</span>
+                        )}
+                        {cleanEmail && (
+                          <a
+                            href={`mailto:${cleanEmail}`}
+                            className="inline-flex items-center gap-1.5 font-medium text-slate-700 hover:text-blue-700"
+                          >
+                            <Mail className="w-4 h-4" />
+                            <span>{cleanEmail}</span>
                           </a>
+                        )}
+                      </div>
+
+                      {lead.notes && (
+                        <div className="mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 whitespace-pre-line font-mono leading-relaxed max-h-36 overflow-y-auto">
+                          {lead.notes}
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900">
-                        {lead.address && (
-                          <div className="flex items-start gap-2">
-                            <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
-                            <div>
-                              <div>{lead.address}</div>
-                              <div className="text-gray-500">
-                                {lead.city}, {lead.state}
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
-                        {lead.loanAmountRequested && (
-                          <div className="font-medium">
-                            ${Number(lead.loanAmountRequested).toLocaleString()}
-                          </div>
-                        )}
-                        {lead.productType && (
-                          <div className="text-gray-500 capitalize">
-                            {lead.productType.replace('_', ' ')}
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusBadge(lead.status)}`}>
-                        {lead.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {new Date(lead.createdAt).toLocaleDateString()}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                      )}
+                    </div>
+
+                    {/* Right Action Controls */}
+                    <div className="flex flex-row lg:flex-col items-center lg:items-end gap-2.5 shrink-0">
+                      <select
+                        value={lead.status}
+                        disabled={savingId === lead.id}
+                        onChange={(e) => handleStatusChange(lead.id, e.target.value)}
+                        className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
+                      >
+                        {STATUS_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      {meta.rescueSlug && (
+                        <a
+                          href={`/rescue/${meta.rescueSlug}?partner=1`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-bold text-blue-700 transition-colors"
+                        >
+                          <span>Open Private Deal</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
-    </div>
+    </main>
   );
 }
