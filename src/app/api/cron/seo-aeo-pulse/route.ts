@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 const SITE_HOST = 'www.capitalbridgesolutions.com';
 const SITE_ORIGIN = `https://${SITE_HOST}`;
 const SITEMAP_URL = `${SITE_ORIGIN}/sitemap.xml`;
-const INDEXNOW_KEY = process.env.INDEXNOW_KEY || '46d5c64c017d4cf48243ec4731dfb8cc';
+const INDEXNOW_KEY = process.env.INDEXNOW_KEY || 'cbs2026a9f4e7c18b3d605218e4a7c92';
 
 const PRIORITY_AEO_URLS = [
   `${SITE_ORIGIN}/`,
