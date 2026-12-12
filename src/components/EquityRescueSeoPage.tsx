@@ -26,14 +26,20 @@ export interface EquityRescueSeoPageProps {
   caseStudySummary: string;
   faqs: Array<{ q: string; a: string }>;
   currentHref: string;
+  areaServed?: string;
+  pageTitle?: string;
 }
 
 const ALL_GUIDES = [
   { href: '/equity-rescue', label: 'California Equity Rescue Hub & Simulator' },
   { href: '/equity-rescue/keep-low-rate-mortgage', label: 'Keep Your 2%–4% First Mortgage Intact' },
-  { href: '/equity-rescue/los-angeles-foreclosure-bailout', label: 'Los Angeles County Foreclosure & NOD Rescue' },
-  { href: '/equity-rescue/riverside-inland-empire-equity-rescue', label: 'Riverside & Inland Empire Equity Rescue' },
   { href: '/equity-rescue/home-equity-agreement-buyout', label: 'Buy Out Unlock, Hometap & Point HEAs' },
+  { href: '/equity-rescue/orange-county-equity-rescue', label: 'Orange County Equity Rescue (949 Desk)' },
+  { href: '/equity-rescue/los-angeles-foreclosure-bailout', label: 'Los Angeles County Foreclosure & NOD Rescue' },
+  { href: '/equity-rescue/san-diego-foreclosure-bailout', label: 'San Diego County Foreclosure & NOD Rescue' },
+  { href: '/equity-rescue/riverside-inland-empire-equity-rescue', label: 'Riverside & Inland Empire Equity Rescue' },
+  { href: '/equity-rescue/san-bernardino-equity-rescue', label: 'San Bernardino County Equity Rescue' },
+  { href: '/equity-rescue/bay-area-equity-rescue', label: 'Bay Area Equity Rescue (Santa Clara / East Bay)' },
 ];
 
 export function EquityRescueSeoPage({
@@ -51,25 +57,73 @@ export function EquityRescueSeoPage({
   caseStudySummary,
   faqs,
   currentHref,
+  areaServed,
+  pageTitle,
 }: EquityRescueSeoPageProps) {
-  const faqSchema = {
+  const canonicalUrl = `https://www.capitalbridgesolutions.com${currentHref}`;
+  const resolvedTitle = pageTitle || `${headline} ${highlight}`;
+  const resolvedArea = areaServed || simulatorProps.defaultCityLabel || 'California';
+
+  const structuredGraph = {
     '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: f.a,
+    '@graph': [
+      {
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.a,
+          },
+        })),
       },
-    })),
+      {
+        '@type': 'FinancialService',
+        name: `${resolvedTitle} — Capital Bridge Solutions`,
+        url: canonicalUrl,
+        description: subtitle,
+        areaServed: resolvedArea,
+        telephone: '+1-949-339-3555',
+        email: 'info@capitalbridgesolutions.com',
+        provider: {
+          '@type': 'Organization',
+          name: 'Capital Bridge Solutions',
+          url: 'https://www.capitalbridgesolutions.com',
+          identifier: 'NMLS #252085',
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://www.capitalbridgesolutions.com/',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'California Equity Rescue',
+            item: 'https://www.capitalbridgesolutions.com/equity-rescue',
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: resolvedTitle,
+            item: canonicalUrl,
+          },
+        ],
+      },
+    ],
   };
 
   return (
     <main className="min-h-screen bg-[#060B16] text-white">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredGraph) }}
       />
 
       {/* Hero + Simulator */}

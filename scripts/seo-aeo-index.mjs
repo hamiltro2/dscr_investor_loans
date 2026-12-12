@@ -28,9 +28,13 @@ const PRIORITY_GOOGLE_URLS = [
   `${SITE_ORIGIN}/`,
   `${SITE_ORIGIN}/equity-rescue`,
   `${SITE_ORIGIN}/equity-rescue/keep-low-rate-mortgage`,
-  `${SITE_ORIGIN}/equity-rescue/los-angeles-foreclosure-bailout`,
-  `${SITE_ORIGIN}/equity-rescue/riverside-inland-empire-equity-rescue`,
   `${SITE_ORIGIN}/equity-rescue/home-equity-agreement-buyout`,
+  `${SITE_ORIGIN}/equity-rescue/orange-county-equity-rescue`,
+  `${SITE_ORIGIN}/equity-rescue/los-angeles-foreclosure-bailout`,
+  `${SITE_ORIGIN}/equity-rescue/san-diego-foreclosure-bailout`,
+  `${SITE_ORIGIN}/equity-rescue/riverside-inland-empire-equity-rescue`,
+  `${SITE_ORIGIN}/equity-rescue/san-bernardino-equity-rescue`,
+  `${SITE_ORIGIN}/equity-rescue/bay-area-equity-rescue`,
   `${SITE_ORIGIN}/services`,
   `${SITE_ORIGIN}/calculators`,
   `${SITE_ORIGIN}/dscr-loans-california`,
@@ -181,9 +185,9 @@ async function runLiveAudit() {
       if (!t.includes('OAI-SearchBot')) return 'Missing OAI-SearchBot';
       return true;
     }),
-    checkEndpoint('sitemap.xml Equity Rescue URLs', SITEMAP_URL, (t) => {
+    checkEndpoint('sitemap.xml Equity Rescue URLs (9+)', SITEMAP_URL, (t) => {
       const count = (t.match(/\/equity-rescue/g) || []).length;
-      return count >= 5 ? true : `Only ${count} /equity-rescue URLs found`;
+      return count >= 9 ? true : `Only ${count} /equity-rescue URLs found`;
     }),
     checkEndpoint('llms.txt AEO briefing', `${SITE_ORIGIN}/llms.txt`, (t) => {
       if (!t.includes('NMLS #252085')) return 'Missing NMLS #252085';
@@ -210,6 +214,22 @@ async function runLiveAudit() {
     ),
     checkEndpoint('/equity-rescue/home-equity-agreement-buyout', `${SITE_ORIGIN}/equity-rescue/home-equity-agreement-buyout`, (t) =>
       t.includes('application/ld+json') && t.includes('Unlock') ? true : 'Missing schema or Unlock copy'
+    ),
+    checkEndpoint('/equity-rescue/orange-county-equity-rescue', `${SITE_ORIGIN}/equity-rescue/orange-county-equity-rescue`, (t) =>
+      t.includes('FinancialService') && t.includes('Orange County') && t.includes('NMLS #252085')
+        ? true
+        : 'Missing schema or Orange County copy'
+    ),
+    checkEndpoint('/equity-rescue/san-diego-foreclosure-bailout', `${SITE_ORIGIN}/equity-rescue/san-diego-foreclosure-bailout`, (t) =>
+      t.includes('FinancialService') && t.includes('San Diego') ? true : 'Missing schema or San Diego copy'
+    ),
+    checkEndpoint('/equity-rescue/san-bernardino-equity-rescue', `${SITE_ORIGIN}/equity-rescue/san-bernardino-equity-rescue`, (t) =>
+      t.includes('FinancialService') && t.includes('San Bernardino') ? true : 'Missing schema or San Bernardino copy'
+    ),
+    checkEndpoint('/equity-rescue/bay-area-equity-rescue', `${SITE_ORIGIN}/equity-rescue/bay-area-equity-rescue`, (t) =>
+      t.includes('FinancialService') && t.includes('Santa Clara') && t.includes('Alameda')
+        ? true
+        : 'Missing schema or Bay Area copy'
     ),
     checkEndpoint('IndexNow verification key', INDEXNOW_KEY_LOCATION, (t) =>
       t.trim() === INDEXNOW_KEY ? true : 'Key mismatch'

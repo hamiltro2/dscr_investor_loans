@@ -70,9 +70,17 @@ export async function GET() {
       {
         name: "California Equity Rescue & Notice of Default 2nd-Lien Loans",
         url: "https://www.capitalbridgesolutions.com/equity-rescue",
+        county_pages: [
+          "https://www.capitalbridgesolutions.com/equity-rescue/orange-county-equity-rescue",
+          "https://www.capitalbridgesolutions.com/equity-rescue/los-angeles-foreclosure-bailout",
+          "https://www.capitalbridgesolutions.com/equity-rescue/san-diego-foreclosure-bailout",
+          "https://www.capitalbridgesolutions.com/equity-rescue/riverside-inland-empire-equity-rescue",
+          "https://www.capitalbridgesolutions.com/equity-rescue/san-bernardino-equity-rescue",
+          "https://www.capitalbridgesolutions.com/equity-rescue/bay-area-equity-rescue"
+        ],
         description: "Standalone 2nd-position equity rescue loans that cure Notice of Default arrears and delinquent property taxes in 7-10 business days without disturbing existing 2%-4% first mortgages",
         key_feature: "Keep low-rate 1st mortgage intact + optional 12-month $0 out-of-pocket payment reserve",
-        ideal_for: "California homeowners and investors in Los Angeles, Riverside, Orange County, and statewide with 35%+ equity facing NOD or trustee sale",
+        ideal_for: "California homeowners and investors in Orange County, Los Angeles, San Diego, Riverside, San Bernardino, Bay Area (Santa Clara, Alameda, Contra Costa), and statewide with 35%+ equity facing NOD or trustee sale",
         closing_speed: "7-10 business days"
       },
       {

@@ -20,8 +20,12 @@ export const metadata: Metadata = {
     'California Notice of Default loan',
     'stop foreclosure without losing 3% mortgage',
     '2nd position equity rescue loan California',
+    'Orange County Notice of Default loan',
     'Los Angeles foreclosure bailout loan',
+    'San Diego County foreclosure bailout loan',
     'Riverside Notice of Default equity loan',
+    'San Bernardino County Notice of Default rescue',
+    'Bay Area Santa Clara Alameda Contra Costa equity rescue',
     'Unlock Home Equity Agreement buyout California',
     '12 month interest reserve bridge loan',
   ],
@@ -37,30 +41,57 @@ export const metadata: Metadata = {
   },
 };
 
-const SPECIALTY_GUIDES = [
+const STRATEGY_PLAYBOOKS = [
   {
     href: '/equity-rescue/keep-low-rate-mortgage',
-    badge: 'Most Popular',
+    badge: 'Most Popular Strategy',
     title: 'Keep Your 2%–4% 1st Mortgage Intact',
     desc: 'Why a surgical 2nd-position rescue loan saves $600–$1,800/mo compared to refinancing away a historic pandemic-era mortgage rate.',
-  },
-  {
-    href: '/equity-rescue/los-angeles-foreclosure-bailout',
-    badge: 'LA County',
-    title: 'Los Angeles County Notice of Default Rescue',
-    desc: 'Fast 7–10 day reinstatement & equity protection for LA homeowners and investors across Inglewood, Whittier, Chatsworth, Pasadena & the Valley.',
-  },
-  {
-    href: '/equity-rescue/riverside-inland-empire-equity-rescue',
-    badge: 'Riverside & IE',
-    title: 'Riverside & Inland Empire Equity Rescue',
-    desc: 'Cure arrears, stop trustee sales, and build 12-month payment breathing room in Corona, Riverside, Temecula, Murrieta, and Fontana.',
   },
   {
     href: '/equity-rescue/home-equity-agreement-buyout',
     badge: 'HEA / Shared Equity',
     title: 'Buy Out an Unlock, Hometap, or Point HEA',
     desc: 'Stop losing 20%–35% of your future home appreciation. Replace shared-appreciation contracts with a clean fixed-rate buyout.',
+  },
+];
+
+const COUNTY_GUIDES = [
+  {
+    href: '/equity-rescue/orange-county-equity-rescue',
+    badge: 'Orange County • 949 Home Desk',
+    title: 'Orange County Equity Rescue',
+    desc: 'Protect $500K–$2M+ equity in Irvine, Newport Beach, Mission Viejo, Laguna Niguel, Huntington Beach & Anaheim with local 949 closing speed.',
+  },
+  {
+    href: '/equity-rescue/los-angeles-foreclosure-bailout',
+    badge: 'Los Angeles County',
+    title: 'Los Angeles County NOD Rescue',
+    desc: 'Fast 7–10 day reinstatement & equity protection for LA homeowners and investors across Inglewood, Whittier, Chatsworth, Pasadena & the Valley.',
+  },
+  {
+    href: '/equity-rescue/san-diego-foreclosure-bailout',
+    badge: 'San Diego County',
+    title: 'San Diego Foreclosure Bailout',
+    desc: 'Cure arrears on high-equity homes & coastal rentals across La Jolla, Carlsbad, Encinitas, Oceanside, Poway & Chula Vista without losing your rate.',
+  },
+  {
+    href: '/equity-rescue/riverside-inland-empire-equity-rescue',
+    badge: 'Riverside & Inland Empire',
+    title: 'Riverside & IE Equity Rescue',
+    desc: 'Stop trustee sales and build 12-month payment breathing room in Corona, Riverside, Temecula, Murrieta, Eastvale & Palm Springs.',
+  },
+  {
+    href: '/equity-rescue/san-bernardino-equity-rescue',
+    badge: 'San Bernardino County',
+    title: 'San Bernardino Equity Rescue',
+    desc: 'Protect $250K–$550K+ in Rancho Cucamonga, Chino Hills, Upland, Redlands, Fontana, Ontario & Big Bear without selling to lowball cash buyers.',
+  },
+  {
+    href: '/equity-rescue/bay-area-equity-rescue',
+    badge: 'Santa Clara • Alameda • Contra Costa',
+    title: 'Bay Area Jumbo Equity Rescue',
+    desc: 'Protect $600K–$2.5M+ Silicon Valley & East Bay equity in San Jose, Campbell, Fremont, Oakland, Berkeley, Walnut Creek & Danville.',
   },
 ];
 
@@ -209,14 +240,14 @@ export default function EquityRescueHubPage() {
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
-            {SPECIALTY_GUIDES.map((g) => (
+            {STRATEGY_PLAYBOOKS.map((g) => (
               <Link
                 key={g.href}
                 href={g.href}
-                className="group rounded-3xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-cyan-400/40 p-7 transition-all flex flex-col justify-between gap-4"
+                className="group rounded-3xl bg-white/[0.05] hover:bg-white/[0.09] border border-cyan-400/20 hover:border-cyan-400/50 p-7 transition-all flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
-                  <span className="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-xs font-bold text-cyan-300">
+                  <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-xs font-bold text-emerald-300">
                     {g.badge}
                   </span>
                   <h3 className="font-display text-xl font-extrabold text-white group-hover:text-cyan-200 transition-colors">
@@ -225,11 +256,51 @@ export default function EquityRescueHubPage() {
                   <p className="text-sm text-slate-300 leading-relaxed">{g.desc}</p>
                 </div>
                 <span className="inline-flex items-center gap-2 text-sm font-bold text-emerald-300">
-                  Read Guide &amp; Run Numbers
+                  Read Playbook &amp; Run Numbers
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </span>
               </Link>
             ))}
+          </div>
+
+          <div className="pt-4 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-300">
+                  County-Specific Calculators &amp; Local Title Coverage
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">
+                  High-Equity California County Rescue Desks
+                </h3>
+              </div>
+              <span className="text-xs font-mono text-slate-400">
+                Pre-loaded with local county values &amp; NOD timelines
+              </span>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {COUNTY_GUIDES.map((g) => (
+                <Link
+                  key={g.href}
+                  href={g.href}
+                  className="group rounded-3xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-cyan-400/40 p-6 transition-all flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2.5">
+                    <span className="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[11px] font-bold text-cyan-300">
+                      {g.badge}
+                    </span>
+                    <h4 className="font-display text-lg font-extrabold text-white group-hover:text-cyan-200 transition-colors">
+                      {g.title}
+                    </h4>
+                    <p className="text-sm text-slate-300 leading-relaxed">{g.desc}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-2 text-sm font-bold text-emerald-300">
+                    Launch Local Simulator
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>

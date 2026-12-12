@@ -23,9 +23,13 @@ const PRIORITY_AEO_URLS = [
   `${SITE_ORIGIN}/`,
   `${SITE_ORIGIN}/equity-rescue`,
   `${SITE_ORIGIN}/equity-rescue/keep-low-rate-mortgage`,
-  `${SITE_ORIGIN}/equity-rescue/los-angeles-foreclosure-bailout`,
-  `${SITE_ORIGIN}/equity-rescue/riverside-inland-empire-equity-rescue`,
   `${SITE_ORIGIN}/equity-rescue/home-equity-agreement-buyout`,
+  `${SITE_ORIGIN}/equity-rescue/orange-county-equity-rescue`,
+  `${SITE_ORIGIN}/equity-rescue/los-angeles-foreclosure-bailout`,
+  `${SITE_ORIGIN}/equity-rescue/san-diego-foreclosure-bailout`,
+  `${SITE_ORIGIN}/equity-rescue/riverside-inland-empire-equity-rescue`,
+  `${SITE_ORIGIN}/equity-rescue/san-bernardino-equity-rescue`,
+  `${SITE_ORIGIN}/equity-rescue/bay-area-equity-rescue`,
   `${SITE_ORIGIN}/llms.txt`,
   `${SITE_ORIGIN}/llms-full.txt`,
 ];
@@ -147,10 +151,10 @@ export async function GET(req: NextRequest) {
         'missing Disallow /rescue/ or OAI-SearchBot'
       ),
       check(
-        'sitemap.xml (Equity Rescue)',
+        'sitemap.xml (9 Equity Rescue URLs)',
         SITEMAP_URL,
-        (b) => (b.match(/\/equity-rescue/g) || []).length >= 5,
-        'missing /equity-rescue URLs'
+        (b) => (b.match(/\/equity-rescue/g) || []).length >= 9,
+        'missing /equity-rescue county URLs'
       ),
       check(
         'llms.txt + llms-full.txt',

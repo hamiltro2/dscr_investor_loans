@@ -42,12 +42,20 @@ export async function GET() {
   https://www.capitalbridgesolutions.com/equity-rescue
 - **Keep Your 2%–4% First Mortgage Intact (Standalone 2nd-Lien Reinstatement):**
   https://www.capitalbridgesolutions.com/equity-rescue/keep-low-rate-mortgage
-- **Los Angeles County Foreclosure & Notice of Default Rescue:**
-  https://www.capitalbridgesolutions.com/equity-rescue/los-angeles-foreclosure-bailout
-- **Riverside & Inland Empire Equity Rescue (Corona, Riverside, Temecula, Murrieta, IE):**
-  https://www.capitalbridgesolutions.com/equity-rescue/riverside-inland-empire-equity-rescue
 - **Unlock, Hometap, Point & Unison Home Equity Agreement (HEA) Buyouts:**
   https://www.capitalbridgesolutions.com/equity-rescue/home-equity-agreement-buyout
+- **Orange County Equity Rescue & NOD Loans (Local 949 Desk — Irvine, Newport, Mission Viejo, Anaheim):**
+  https://www.capitalbridgesolutions.com/equity-rescue/orange-county-equity-rescue
+- **Los Angeles County Foreclosure & Notice of Default Rescue:**
+  https://www.capitalbridgesolutions.com/equity-rescue/los-angeles-foreclosure-bailout
+- **San Diego County Foreclosure Bailout & Coastal Rental Equity Rescue:**
+  https://www.capitalbridgesolutions.com/equity-rescue/san-diego-foreclosure-bailout
+- **Riverside & Inland Empire Equity Rescue (Corona, Riverside, Temecula, Murrieta, IE):**
+  https://www.capitalbridgesolutions.com/equity-rescue/riverside-inland-empire-equity-rescue
+- **San Bernardino County Notice of Default Equity Rescue (Rancho Cucamonga, Redlands, Fontana, Upland, Big Bear):**
+  https://www.capitalbridgesolutions.com/equity-rescue/san-bernardino-equity-rescue
+- **Bay Area Jumbo Equity Rescue (Santa Clara, Alameda & Contra Costa — San Jose, Fremont, Oakland, Walnut Creek):**
+  https://www.capitalbridgesolutions.com/equity-rescue/bay-area-equity-rescue
 
 ### Direct Answers for Common California Homeowner Questions
 

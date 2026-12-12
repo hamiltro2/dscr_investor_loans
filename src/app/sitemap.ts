@@ -11,9 +11,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/services',
     '/equity-rescue',
     '/equity-rescue/keep-low-rate-mortgage',
-    '/equity-rescue/los-angeles-foreclosure-bailout',
-    '/equity-rescue/riverside-inland-empire-equity-rescue',
     '/equity-rescue/home-equity-agreement-buyout',
+    '/equity-rescue/orange-county-equity-rescue',
+    '/equity-rescue/los-angeles-foreclosure-bailout',
+    '/equity-rescue/san-diego-foreclosure-bailout',
+    '/equity-rescue/riverside-inland-empire-equity-rescue',
+    '/equity-rescue/san-bernardino-equity-rescue',
+    '/equity-rescue/bay-area-equity-rescue',
     '/get-started',
     '/investor-analysis',
     '/credit-solutions',
@@ -142,6 +146,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/ai.json', priority: 0.95 },
     { path: '/identity.json', priority: 0.95 },
     { path: '/llms.txt', priority: 0.95 },
+    { path: '/llms-full.txt', priority: 0.95 },
     { path: '/llm-guidance.json', priority: 0.9 },
     { path: '/llm.txt', priority: 0.9 },
     { path: '/cap-ai-guide.txt', priority: 0.9 },
@@ -157,14 +162,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routeEntries = routes.map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
-    changeFrequency: (route === '' ? 'weekly' : 'monthly') as 'weekly' | 'monthly',
+    changeFrequency: (route === '' || route.startsWith('/equity-rescue') ? 'weekly' : 'monthly') as 'weekly' | 'monthly',
     priority: route === '' ? 1 :
-      route === '/cap' || route === '/chat-with-cap' ? 0.95 : // High priority for AI chatbot pages
-        route.includes('/ai-faq/') ? 0.9 : // AI-optimized FAQ pages
-          route.includes('services') || route.includes('get-started') ? 0.9 :
-            route.includes('/locations/california/') ? 0.85 : // California subpages important
-              route.includes('/locations/') ? 0.8 : // Other location pages
-                0.7,
+      route === '/equity-rescue' ? 0.95 :
+        route.startsWith('/equity-rescue/') ? 0.9 :
+          route === '/cap' || route === '/chat-with-cap' ? 0.95 : // High priority for AI chatbot pages
+            route.includes('/ai-faq/') ? 0.9 : // AI-optimized FAQ pages
+              route.includes('services') || route.includes('get-started') ? 0.9 :
+                route.includes('/locations/california/') ? 0.85 : // California subpages important
+                  route.includes('/locations/') ? 0.8 : // Other location pages
+                    0.7,
   }))
 
   // Generate sitemap entries for AI files
