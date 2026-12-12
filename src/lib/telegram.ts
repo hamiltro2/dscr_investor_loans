@@ -9,7 +9,7 @@ export async function sendTelegramLeadAlert(lead: any, offer?: any): Promise<voi
     if (!botToken || !chatId) return;
 
     const channelLabel =
-      lead.channel === 'voice_chat_ultravox'
+      lead.channel === 'voice_ai_cap' || lead.channel === 'voice_chat_ultravox'
         ? '🎙️ Cap Voice AI'
         : lead.channel === 'chatgpt_app'
         ? '💬 ChatGPT App'
