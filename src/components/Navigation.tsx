@@ -59,7 +59,7 @@ export default function Navigation() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#060B16]/85 backdrop-blur-xl supports-[backdrop-filter]:bg-[#060B16]/75 print:hidden">
+    <header className="sticky top-0 z-[60] w-full border-b border-white/[0.08] bg-[#060B16]/90 backdrop-blur-xl supports-[backdrop-filter]:bg-[#060B16]/80 print:hidden">
       <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-blue-500/30 to-transparent pointer-events-none" />
       <nav className="container flex h-[84px] sm:h-[92px] items-center justify-between gap-4">
         {/* Brand Logo */}
@@ -159,7 +159,7 @@ export default function Navigation() {
             </button>
 
             {callMenuOpen && (
-              <div className="absolute right-0 mt-2.5 w-72 rounded-2xl bg-[#0B1222]/98 backdrop-blur-2xl border border-white/[0.12] shadow-2xl p-3.5 space-y-2.5 z-50">
+              <div className="absolute right-0 mt-2.5 w-72 rounded-2xl bg-[#0B1222] border border-slate-700/90 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)] ring-1 ring-white/10 p-3.5 space-y-2.5 z-[70]">
                 <div className="flex items-center justify-between px-1">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                     Direct Underwriting Desk
@@ -234,7 +234,7 @@ export default function Navigation() {
 
       {/* Mobile Dropdown Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-white/[0.08] bg-[#080E1E]/98 backdrop-blur-2xl px-5 pt-4 pb-6 space-y-3 shadow-2xl">
+        <div className="lg:hidden border-t border-white/[0.08] bg-[#080E1E] px-5 pt-4 pb-6 space-y-3 shadow-2xl">
           <button
             type="button"
             onClick={() => {
