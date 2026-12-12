@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { createClient } from '@supabase/supabase-js';
+import { matchDossierFromPayload, dispatchErolDossier } from '@/lib/rescueDossier';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://jubvoulgtndbgsipyfgt.supabase.co';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy-key-for-build-stage';
@@ -282,6 +283,31 @@ export async function POST(request: Request) {
       }
     } catch (dbError) {
       console.error('Failed to log lead to database (falling back gracefully to SMTP):', dbError);
+    }
+
+    // If this general webform matches one of our 958 mailed properties (and isn't already handled by rescue/scan), fire Erol's Full Underwriting Dossier
+    try {
+      const msgStr = String(data.message || '');
+      if (!msgStr.includes('[NOD PRIVATE DEAL]')) {
+        const matched = matchDossierFromPayload({
+          address: data.propertyAddress || data.address || '',
+          name: data.name || '',
+          phone: data.phone || '',
+          text: msgStr,
+        });
+        if (matched) {
+          await dispatchErolDossier(matched, {
+            channel: `WEBFORM (${formType.toUpperCase()})`,
+            callerName: data.name || matched.recordedOwners,
+            callerPhone: data.phone || undefined,
+            callerEmail: data.email || undefined,
+            inboundNotes: msgStr || undefined,
+            sendTelegram: true,
+          });
+        }
+      }
+    } catch (dossierErr) {
+      console.warn('[send-email] Optional dossier match error:', dossierErr);
     }
 
     // Send email and wait for confirmation

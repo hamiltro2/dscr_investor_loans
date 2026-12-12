@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
+import {
+  findDossierBySlug,
+  dispatchErolDossier,
+  analyzeDossierAlerts,
+} from '@/lib/rescueDossier';
 
 const supabaseUrl =
   process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://jubvoulgtndbgsipyfgt.supabase.co';
@@ -320,6 +325,39 @@ export async function POST(request: NextRequest) {
       submittedNotes,
     });
 
+    // Automatically dispatch Erol's Full Private Underwriting Dossier on Form Submit, Tap-to-Call, 1-Tap Text, or Visit #1 QR Scan
+    const privateDossier = findDossierBySlug(lead.id);
+    const isPhoneOrTextTap =
+      eventType === 'interaction' &&
+      /call|text|sms/i.test(String(actionDetail || ''));
+    const shouldDispatchFullDossier =
+      privateDossier &&
+      (eventType === 'term_sheet_request' ||
+        isPhoneOrTextTap ||
+        (eventType === 'qr_scan' && visitCount === 1));
+
+    if (shouldDispatchFullDossier && privateDossier) {
+      const channelLabel =
+        eventType === 'term_sheet_request'
+          ? 'PRIVATE DEAL WEBFORM SUBMITTED'
+          : isPhoneOrTextTap
+          ? /text|sms/i.test(String(actionDetail || ''))
+            ? '1-TAP CONFIDENTIAL TEXT INITIATED'
+            : '1-TAP CALL INITIATED'
+          : 'LIVE QR CODE SCAN (VISIT #1)';
+
+      await dispatchErolDossier(privateDossier, {
+        channel: channelLabel,
+        callerName: submittedName || lead.ownerPerson,
+        callerPhone: submittedPhone || (lead.uncoveredPhone && !/not listed/i.test(lead.uncoveredPhone) ? lead.uncoveredPhone : undefined),
+        callerEmail: submittedEmail || undefined,
+        selectedOption: selectedOption || undefined,
+        reserveActive: typeof reserveActive === 'boolean' ? reserveActive : undefined,
+        inboundNotes: submittedNotes || actionDetail || `${locationStr} • ${device}`,
+        sendTelegram: eventType === 'term_sheet_request' || isPhoneOrTextTap,
+      }).catch(() => {});
+    }
+
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_CHAT_ID;
 
@@ -330,6 +368,13 @@ export async function POST(request: NextRequest) {
         lead.secondLien?.rate > 0
           ? `$${lead.secondLien.amount.toLocaleString()} @ ${lead.secondLien.rate}%`
           : `None (${lead.ltvPercent}% LTV)`;
+      const criticalAlerts = privateDossier
+        ? analyzeDossierAlerts(privateDossier).filter((a) => a.severity === 'critical')
+        : [];
+      const alertPreview =
+        criticalAlerts.length > 0
+          ? `\n⚠️ *Underwriting Alert:* ${criticalAlerts[0].title}\n`
+          : '';
 
       let text = '';
       if (eventType === 'qr_scan' || eventType === 'direct_visit') {
@@ -344,13 +389,14 @@ export async function POST(request: NextRequest) {
           `*Property:* ${lead.propertyAddress}\n` +
           `*Profile:* ${occBadge} • APN \`${lead.apn}\`\n` +
           `*Protected Equity:* ${lead.equityPercent}% (~$${(lead.protectedEquity / 1000000).toFixed(2)}M)\n` +
-          `*1st Lien:* $${lead.firstLien.amount.toLocaleString()} @ ${lead.firstLien.rate}%\n` +
-          `*2nd Lien:* ${secondLienSummary}\n\n` +
-          `📍 *Scan Location:* ${locationStr}${ipRaw ? ` (\`${ipRaw}\`)` : ''}\n` +
+          `*1st Lien:* $${lead.firstLien.amount.toLocaleString()} @ ${lead.firstLien.rate}%${privateDossier?.firstLien?.lender ? ` (${privateDossier.firstLien.lender})` : ''}\n` +
+          `*2nd Lien:* ${secondLienSummary}${privateDossier?.secondLien?.lender ? ` (${privateDossier.secondLien.lender})` : ''}` +
+          alertPreview +
+          `\n📍 *Scan Location:* ${locationStr}${ipRaw ? ` (\`${ipRaw}\`)` : ''}\n` +
           `📱 *Device:* ${device}${screenSize ? ` (${screenSize})` : ''}\n` +
           `📞 *Filing Phone:* \`${lead.uncoveredPhone || 'Not Listed'}\`\n` +
           (lead.uncoveredEmail ? `✉️ *Email:* \`${lead.uncoveredEmail}\`\n` : '') +
-          `💾 _Saved to Lead CRM_\n` +
+          `💾 _Saved to Lead CRM${shouldDispatchFullDossier ? ' • Full Dossier Emailed to Erol' : ''}_\n` +
           `🔗 [Open Private Deal](https://www.capitalbridgesolutions.com/rescue/${lead.id}?partner=1)`;
       } else if (eventType === 'term_sheet_request') {
         text =

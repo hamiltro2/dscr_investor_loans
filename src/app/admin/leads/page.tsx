@@ -11,7 +11,42 @@ import {
   Lock,
   ExternalLink,
   RefreshCw,
+  Search,
+  Send,
+  Copy,
+  AlertTriangle,
 } from '@/components/icons';
+
+interface DossierLookupItem {
+  dossier: {
+    slug: string;
+    apn: string;
+    county: string;
+    recordedOwners: string;
+    ownerOccupied: boolean;
+    propertyAddress: string;
+    mailingAddress: string;
+    propertyType: string;
+    beds: number | null;
+    baths: number | null;
+    sqFt: number | null;
+    yearBuilt: number | null;
+    purchaseDate: string | null;
+    purchasePrice: number | null;
+    estimatedValue: number;
+    totalDebt: number;
+    protectedEquity: number;
+    equityPercent: number;
+    ltvPercent: number;
+    annualTaxes: number;
+    taxesDelinquent: boolean;
+    delinquentTaxYear: string | null;
+    firstLien: any;
+    secondLien: any;
+  };
+  alerts: { severity: 'critical' | 'opportunity'; title: string; detail: string }[];
+  plainText: string;
+}
 
 interface Lead {
   id: string;
@@ -51,6 +86,74 @@ export default function LeadsAdminPage() {
   const [channelFilter, setChannelFilter] = useState<'all' | 'direct_mail_qr'>('direct_mail_qr');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [savingId, setSavingId] = useState<string | null>(null);
+
+  // Instant Live-Call / Cold-Text Dossier Lookup state
+  const [dossierQuery, setDossierQuery] = useState('');
+  const [dossierResults, setDossierResults] = useState<DossierLookupItem[]>([]);
+  const [searchingDossier, setSearchingDossier] = useState(false);
+  const [callerPhoneInput, setCallerPhoneInput] = useState('');
+  const [callerNoteInput, setCallerNoteInput] = useState('');
+  const [callerChannel, setCallerChannel] = useState('INBOUND PHONE CALL (FREEDOMVOICE)');
+  const [dispatchingSlug, setDispatchingSlug] = useState<string | null>(null);
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [dispatchNotice, setDispatchNotice] = useState<string>('');
+
+  const handleDossierSearch = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!adminKey || dossierQuery.trim().length < 2) return;
+    setSearchingDossier(true);
+    setDispatchNotice('');
+    try {
+      const res = await fetch(`/api/admin/dossier?q=${encodeURIComponent(dossierQuery.trim())}`, {
+        headers: { 'x-admin-key': adminKey },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setDossierResults(data.results || []);
+      }
+    } finally {
+      setSearchingDossier(false);
+    }
+  };
+
+  const handleSendDossierToErol = async (item: DossierLookupItem) => {
+    if (!adminKey) return;
+    setDispatchingSlug(item.dossier.slug);
+    setDispatchNotice('');
+    try {
+      const res = await fetch('/api/admin/dossier', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+        body: JSON.stringify({
+          slug: item.dossier.slug,
+          channel: callerChannel,
+          callerPhone: callerPhoneInput.trim(),
+          notes: callerNoteInput.trim(),
+          sendToErol: true,
+          saveToCrm: true,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setDispatchNotice(
+          `Sent Full Dossier for ${item.dossier.propertyAddress} (${data.emailed ? 'Emailed ✓' : 'Email skipped'} • ${data.telegrammed ? 'Telegram ✓' : 'Telegram skipped'}) & saved as Qualified Lead!`
+        );
+        setCallerPhoneInput('');
+        setCallerNoteInput('');
+        await fetchLeads(adminKey);
+      }
+    } finally {
+      setDispatchingSlug(null);
+    }
+  };
+
+  const handleCopyDossier = async (item: DossierLookupItem) => {
+    try {
+      await navigator.clipboard.writeText(item.plainText);
+      setCopiedSlug(item.dossier.slug);
+      setTimeout(() => setCopiedSlug(null), 2500);
+    } catch {}
+  };
 
   const fetchLeads = useCallback(async (secret: string) => {
     if (!secret) return;
@@ -129,6 +232,16 @@ export default function LeadsAdminPage() {
           status: 'qualified',
           score: 98,
           note: '[2026-12-09 9:49 PM] VERIFIED QR SCAN + FORM SUBMISSION (Los Angeles, CA • Android) — Selected 30-Year Fixed Full Debt Consolidation + 12-Month $0 Reserve. 1st: $325K T&S Bluestone Trust (Private Party), 2nd: $42.5K Citibank HELOC, 2025 delinquent taxes.',
+        }),
+      });
+      await fetch('/api/admin/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+        body: JSON.stringify({
+          slug: '14113-reis-st',
+          status: 'qualified',
+          score: 98,
+          note: '[2026-12-11 4:31 PM] DIRECT INBOUND CALL (FreedomVoice) — Diego Armando Castro Rubio & Luis Castro Ramtrez. $380K @ 4.57% 1st (Broker Solutions / NAF) + $165,808 Unlock Partnership Solutions HEA 2nd lien (request Unlock buyout quote early!). Taxes paid current.',
         }),
       });
       await fetchLeads(adminKey);
@@ -263,7 +376,7 @@ export default function LeadsAdminPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer"
             >
               <CheckCircle className="w-4 h-4 text-emerald-400" />
-              <span>Sync Betty &amp; Victoria</span>
+              <span>Sync First 3 Leads</span>
             </button>
             <button
               onClick={() => fetchLeads(adminKey)}
@@ -285,6 +398,187 @@ export default function LeadsAdminPage() {
       </section>
 
       <div className="container max-w-6xl mx-auto px-4 py-8 space-y-6">
+        {/* ⚡ Instant Live-Call / Cold-Text Underwriting Dossier Lookup for Erol */}
+        <div className="rounded-3xl bg-white border border-blue-200 shadow-[0_14px_40px_-18px_rgba(37,99,235,0.18)] p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full mb-1">
+                Live Call &amp; Text Instant Lookup • All 958 Properties
+              </div>
+              <h2 className="font-display text-xl font-extrabold text-slate-900">
+                Pull &amp; Send Full Underwriting Dossier to Erol
+              </h2>
+            </div>
+          </div>
+
+          <form onSubmit={handleDossierSearch} className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={dossierQuery}
+                onChange={(e) => setDossierQuery(e.target.value)}
+                placeholder="Type street address, owner last name, or APN (e.g. 14113 reis, Rubio, 8156-022-009)..."
+                className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={searchingDossier || dossierQuery.trim().length < 2}
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:brightness-110 text-white font-display font-bold text-sm shadow-sm transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+            >
+              {searchingDossier ? 'Searching...' : 'Pull Dossier'}
+            </button>
+          </form>
+
+          {dispatchNotice && (
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">
+              {dispatchNotice}
+            </div>
+          )}
+
+          {dossierResults.length > 0 && (
+            <div className="space-y-4 pt-2 border-t border-slate-100">
+              <div className="grid sm:grid-cols-3 gap-2.5">
+                <select
+                  value={callerChannel}
+                  onChange={(e) => setCallerChannel(e.target.value)}
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800"
+                >
+                  <option value="INBOUND PHONE CALL (FREEDOMVOICE)">Inbound Phone Call (FreedomVoice)</option>
+                  <option value="INBOUND TEXT SMS ((949) 614-6360)">Inbound Text SMS ((949) 614-6360)</option>
+                  <option value="VOICEMAIL CALLBACK">Voicemail Callback</option>
+                </select>
+                <input
+                  type="tel"
+                  value={callerPhoneInput}
+                  onChange={(e) => setCallerPhoneInput(e.target.value)}
+                  placeholder="Caller phone # (optional)"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900"
+                />
+                <input
+                  type="text"
+                  value={callerNoteInput}
+                  onChange={(e) => setCallerNoteInput(e.target.value)}
+                  placeholder="Quick call note (optional)"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900"
+                />
+              </div>
+
+              {dossierResults.map((item) => (
+                <div
+                  key={item.dossier.slug}
+                  className="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="font-display text-lg font-extrabold text-slate-900">
+                        {item.dossier.propertyAddress}
+                      </div>
+                      <div className="text-xs font-semibold text-slate-600 mt-0.5">
+                        Owners: <span className="text-slate-900">{item.dossier.recordedOwners}</span> •{' '}
+                        {item.dossier.ownerOccupied ? 'Owner-Occupied' : 'Non-Owner'} • APN {item.dossier.apn}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyDossier(item)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800 transition-colors cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>{copiedSlug === item.dossier.slug ? 'Copied!' : 'Copy for Text'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={dispatchingSlug === item.dossier.slug}
+                        onClick={() => handleSendDossierToErol(item)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>
+                          {dispatchingSlug === item.dossier.slug
+                            ? 'Sending...'
+                            : 'Email + Telegram to Erol & Save'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                    <div className="bg-white rounded-xl p-3 border border-slate-200">
+                      <div className="text-slate-500 font-semibold">Valuation &amp; Equity</div>
+                      <div className="font-mono font-bold text-emerald-700 mt-0.5">
+                        ~${Math.round(item.dossier.protectedEquity / 1000).toLocaleString()}K ({item.dossier.equityPercent}%)
+                      </div>
+                      <div className="text-slate-600">
+                        Val ~${Math.round(item.dossier.estimatedValue / 1000).toLocaleString()}K • {item.dossier.ltvPercent}% LTV
+                      </div>
+                    </div>
+                    <div className="bg-white rounded-xl p-3 border border-slate-200">
+                      <div className="text-slate-500 font-semibold">1st Mortgage</div>
+                      <div className="font-mono font-bold text-slate-900 mt-0.5">
+                        {item.dossier.firstLien
+                          ? `$${item.dossier.firstLien.amount.toLocaleString()} @ ${item.dossier.firstLien.rate}%`
+                          : 'None'}
+                      </div>
+                      <div className="text-slate-600 truncate">
+                        {item.dossier.firstLien?.lender || 'Recorded Lender'}
+                        {item.dossier.firstLien?.docNumber ? ` • Doc ${item.dossier.firstLien.docNumber}` : ''}
+                      </div>
+                    </div>
+                    <div className="bg-white rounded-xl p-3 border border-slate-200">
+                      <div className="text-slate-500 font-semibold">2nd Lien</div>
+                      <div className="font-mono font-bold text-slate-900 mt-0.5">
+                        {item.dossier.secondLien
+                          ? `$${item.dossier.secondLien.amount.toLocaleString()} @ ${item.dossier.secondLien.rate}%`
+                          : 'None Recorded'}
+                      </div>
+                      <div className="text-slate-600 truncate">
+                        {item.dossier.secondLien?.lender || '—'}
+                      </div>
+                    </div>
+                    <div className="bg-white rounded-xl p-3 border border-slate-200">
+                      <div className="text-slate-500 font-semibold">Property Taxes</div>
+                      <div
+                        className={`font-bold mt-0.5 ${
+                          item.dossier.taxesDelinquent ? 'text-rose-700' : 'text-emerald-700'
+                        }`}
+                      >
+                        {item.dossier.taxesDelinquent
+                          ? `DELINQUENT (${item.dossier.delinquentTaxYear || 'Yes'})`
+                          : 'Paid Current'}
+                      </div>
+                      <div className="text-slate-600">${item.dossier.annualTaxes.toLocaleString()}/yr</div>
+                    </div>
+                  </div>
+
+                  {item.alerts.length > 0 && (
+                    <div className="space-y-2">
+                      {item.alerts.map((a, idx) => (
+                        <div
+                          key={idx}
+                          className={`p-3 rounded-xl border text-xs leading-relaxed ${
+                            a.severity === 'critical'
+                              ? 'bg-rose-50 border-rose-200 text-rose-950'
+                              : 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                          }`}
+                        >
+                          <div className="font-bold flex items-center gap-1.5 mb-0.5">
+                            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                            <span>{a.title}</span>
+                          </div>
+                          <div>{a.detail}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Quick Stats & Channel Filter */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="inline-flex items-center bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">

@@ -318,3 +318,11 @@ export const Linkedin: LucideIcon = ({ size, className, ...props }) => (
     <path d="M8 10.5V16.5M8 7.6V7.7M11.5 16.5V10.5M11.5 12.8C11.5 11.2 12.6 10.4 14 10.4C15.5 10.4 16.2 11.3 16.2 12.9V16.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
+
+
+export const Copy: LucideIcon = ({ size, className, ...props }) => (
+  <svg viewBox="0 0 24 24" fill="none" {...base(size, className)} {...props}>
+    <rect x="9" y="9" width="11" height="11" rx="2.5" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.75" />
+    <path d="M5 15H4.5C3.4 15 2.5 14.1 2.5 13V4.5C2.5 3.4 3.4 2.5 4.5 2.5H13C14.1 2.5 15 3.4 15 4.5V5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+  </svg>
+);

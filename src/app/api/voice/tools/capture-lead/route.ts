@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { sendCapLeadNotification } from '@/lib/email';
+import { matchDossierFromPayload, dispatchErolDossier } from '@/lib/rescueDossier';
 import { z } from 'zod';
 
 export const runtime = 'nodejs';
@@ -198,6 +199,28 @@ export async function POST(req: NextRequest) {
       console.log('[Ultravox Lead Capture] Email + Telegram notification sent');
     } catch (emailError) {
       console.error('[Ultravox Lead Capture] Notification error (non-critical):', emailError);
+    }
+
+    // Auto-match against our 958 private underwriting dossiers and send Erol the Full Dossier if matched
+    try {
+      const matched = matchDossierFromPayload({
+        address: validated.propertyAddress || '',
+        name: validated.name || '',
+        phone: validated.phone || '',
+        text: `${validated.notes || ''} ${validated.transcript || ''}`,
+      });
+      if (matched) {
+        await dispatchErolDossier(matched, {
+          channel: 'VOICE AI CALL (CAP)',
+          callerName: validated.name,
+          callerPhone: validated.phone,
+          callerEmail: validated.email,
+          inboundNotes: validated.notes || validated.transcript?.slice(0, 400),
+          sendTelegram: true,
+        });
+      }
+    } catch (dossierErr) {
+      console.warn('[Ultravox Lead Capture] Optional dossier match error:', dossierErr);
     }
 
     const response = {
