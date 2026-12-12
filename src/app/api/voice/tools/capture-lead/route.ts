@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
         : ('dscr' as const);
 
     const combinedNotes = [
-      validated.notes || 'Voice chat inquiry via Cap (Ultravox)',
+      validated.notes || 'Voice chat inquiry via Cap Voice AI',
       validated.creditScore ? `Est. Credit Score: ${validated.creditScore}` : '',
       validated.propertyValue ? `Est. Property Value: $${validated.propertyValue.toLocaleString()}` : '',
       validated.transcript ? `\n--- Voice Transcript ---\n${validated.transcript}` : '',

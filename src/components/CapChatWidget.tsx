@@ -38,7 +38,8 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { CapTextChat } from './CapTextChat';
-import { CapVoiceUltravox } from './CapVoiceUltravox';
+import { CapVoiceOpenAI } from './CapVoiceOpenAI';
+import { CapVoiceWaveIcon, MessageCircle } from '@/components/icons';
 
 /**
  * Chat mode type definition
@@ -264,9 +265,8 @@ export function CapChatWidget(): JSX.Element {
    * Mode-specific display text
    */
   const modeText = useMemo(() => ({
-    icon: mode === 'text' ? '💬' : '🎙️',
-    status: mode === 'text' ? 'Text Chat' : 'Voice Chat',
-    indicator: mode === 'text' ? '💬 Typing mode' : '🎙️ Speaking mode',
+    status: mode === 'text' ? 'Text Chat' : 'HD Voice AI',
+    indicator: mode === 'text' ? 'Text Chat Mode' : 'Live HD Voice Mode',
   }), [mode]);
 
   // ============================================================================
@@ -333,10 +333,14 @@ export function CapChatWidget(): JSX.Element {
           <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div 
-                className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center"
+                className="w-10 h-10 bg-white/15 rounded-full flex items-center justify-center"
                 aria-hidden="true"
               >
-                {modeText.icon}
+                {mode === 'text' ? (
+                  <MessageCircle className="w-5 h-5 text-white" />
+                ) : (
+                  <CapVoiceWaveIcon className="w-5 h-5 text-cyan-200" />
+                )}
               </div>
               <div>
                 <h3 className="font-bold text-lg">Cap - Your Loan Companion</h3>
@@ -360,11 +364,16 @@ export function CapChatWidget(): JSX.Element {
           {/* 
             Mode Toggle Bar
             Seamless switching between text and voice modes
-            Voice mode powered by Ultravox real-time API
+            Voice mode powered by OpenAI Realtime GA WebRTC API
           */}
           <div className="bg-[#0f1421] border-b border-gray-800 px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-300">
+              {mode === 'text' ? (
+                <MessageCircle className="w-4 h-4 text-primary-400" />
+              ) : (
+                <CapVoiceWaveIcon className="w-4 h-4 text-cyan-400" />
+              )}
+              <span className="text-sm font-medium text-gray-200">
                 {modeText.indicator}
               </span>
             </div>
@@ -376,19 +385,15 @@ export function CapChatWidget(): JSX.Element {
             >
               {mode === 'text' ? (
                 <>
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clipRule="evenodd" />
-                  </svg>
+                  <CapVoiceWaveIcon className="w-4 h-4 text-cyan-200" />
                   Switch to Voice
-                  <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-yellow-400 text-gray-900 rounded uppercase tracking-wide">
-                    Beta
+                  <span className="px-1.5 py-0.5 text-[10px] font-bold bg-cyan-400 text-slate-950 rounded uppercase tracking-wide">
+                    HD
                   </span>
                 </>
               ) : (
                 <>
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clipRule="evenodd" />
-                  </svg>
+                  <MessageCircle className="w-4 h-4" />
                   Switch to Text
                 </>
               )}
@@ -397,32 +402,15 @@ export function CapChatWidget(): JSX.Element {
 
           {/* 
             Chat Area - Component Switching
-            
-            Architecture Decision:
             - Text Mode: CapTextChat (Standard AI chat)
-            - Voice Mode: CapVoiceUltravox (Real-time voice AI)
-            
-            Previous Implementation: OpenAI Realtime API (CapVoiceChat)
-            Current Implementation: Ultravox SDK (CapVoiceUltravox)
-            
-            Migration Date: 2025-10-31
-            Migration Reason: 
-            - Ultravox provides better voice-first AI optimization
-            - Simpler integration and maintenance
-            - Lower latency for real-time conversations
-            - Better WebSocket stability
-            - Cost-effective for production scale
-            
-            Component Lifecycle:
-            - Components mount/unmount on mode switch
-            - Proper cleanup handled in child components
-            - State preserved where appropriate
+            - Voice Mode: CapVoiceOpenAI (OpenAI Realtime GA WebRTC)
+            - Fallback retained in repo: CapVoiceUltravox
           */}
           <div className="flex-1 overflow-hidden">
             {mode === 'text' ? (
               <CapTextChat key="text-chat" />
             ) : (
-              <CapVoiceUltravox key="voice-chat" />
+              <CapVoiceOpenAI key="voice-chat" />
             )}
           </div>
         </div>
