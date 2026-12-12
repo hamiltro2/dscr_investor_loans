@@ -53,7 +53,7 @@ export function getCapOpenAITools(): OpenAIRealtimeFunctionTool[] {
       type: 'function',
       name: 'searchKnowledgeBase',
       description:
-        'Search Capital Bridge Solutions knowledge base for detailed information about DSCR loans, Notice of Default equity rescue, requirements, rates, property types, and lending criteria. Use this FIRST when investors or owners ask questions about loans, rates, or requirements.',
+        'Optional fallback lookup for niche or unusual lending guidelines NOT already covered in your instructions. Do NOT call this for standard DSCR, Cash-Out, Fix & Flip, Bridge, Portfolio, or Notice of Default Equity Rescue questions—answer those immediately in one smooth flow.',
       parameters: {
         type: 'object',
         properties: {
@@ -176,10 +176,19 @@ export function getCapOpenAITools(): OpenAIRealtimeFunctionTool[] {
  * Builds the GA OpenAI Realtime session configuration object.
  */
 export function buildCapRealtimeSessionConfig(model: string, voice: string = CAP_REALTIME_VOICE) {
+  const supportsReasoningEffort = model.startsWith('gpt-realtime-2');
+
   return {
     type: 'realtime' as const,
     model,
     instructions: getCapSystemPrompt(),
+    ...(supportsReasoningEffort
+      ? {
+          reasoning: {
+            effort: 'low' as const,
+          },
+        }
+      : {}),
     audio: {
       input: {
         noise_reduction: {
@@ -192,13 +201,14 @@ export function buildCapRealtimeSessionConfig(model: string, voice: string = CAP
           type: 'server_vad' as const,
           threshold: 0.8,
           prefix_padding_ms: 350,
-          silence_duration_ms: 750,
+          silence_duration_ms: 650,
           create_response: true,
           interrupt_response: false,
         },
       },
       output: {
         voice,
+        speed: 1.08,
       },
     },
     tools: getCapOpenAITools(),

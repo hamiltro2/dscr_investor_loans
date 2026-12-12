@@ -381,12 +381,12 @@ export function CapVoiceOpenAI() {
           audioPlayingRef.current = false;
           setIsCapSpeaking(false);
           clearEchoTimers();
-          // Allow 450ms for speaker room reverb to decay before re-opening mic
+          // Allow 300ms for speaker room reverb to decay before re-opening mic
           echoGateTimerRef.current = setTimeout(() => {
             echoGateActiveRef.current = false;
             sendRealtimeEvent({ type: 'input_audio_buffer.clear' });
             syncMicEnabled();
-          }, 450);
+          }, 300);
           break;
         }
 
@@ -761,7 +761,7 @@ export function CapVoiceOpenAI() {
                     type: 'server_vad',
                     threshold: 0.8,
                     prefix_padding_ms: 350,
-                    silence_duration_ms: 750,
+                    silence_duration_ms: 650,
                     create_response: true,
                     interrupt_response: false,
                   },
