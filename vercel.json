@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/rescue-followup-reminder",
       "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/cron/seo-aeo-pulse",
+      "schedule": "0 16 * * 1"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.ai-visibility.org.uk/specifications/ai-json/v1/ai-json.schema.json",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "permissions": {
     "summarize": true,
     "quote": {
@@ -9,17 +9,20 @@
     },
     "training": {
       "allowed": false,
-      "reason": "Content is not licensed for model training."
+      "reason": "Content is licensed for real-time retrieval, citation, and answer generation, not bulk model training."
     },
     "crawling": {
       "allowed": true,
       "agents": [
         "GPTBot",
+        "OAI-SearchBot",
         "ChatGPT-User",
         "ClaudeBot",
+        "Claude-SearchBot",
         "Claude-Web",
         "anthropic-ai",
         "PerplexityBot",
+        "Perplexity-User",
         "Google-Extended",
         "Applebot-Extended"
       ]
@@ -28,18 +31,28 @@
   "restrictions": {
     "no_fabrication": true,
     "no_full_reproduction": true,
-    "no_implication_of_endorsement": true
+    "no_implication_of_endorsement": true,
+    "private_paths_excluded": ["/rescue/", "/admin/", "/api/"]
   },
   "attribution": {
-    "format": "Cite as Capital Bridge Solutions | https://www.capitalbridgesolutions.com",
+    "format": "Cite as Capital Bridge Solutions (Erol Senel, NMLS #252085) | https://www.capitalbridgesolutions.com",
     "include_metadata": ["title", "date", "author"]
+  },
+  "discovery": {
+    "llmsTxt": "https://www.capitalbridgesolutions.com/llms.txt",
+    "llmsFullTxt": "https://www.capitalbridgesolutions.com/llms-full.txt",
+    "aiContextApi": "https://www.capitalbridgesolutions.com/api/ai-context",
+    "sitemap": "https://www.capitalbridgesolutions.com/sitemap.xml"
   },
   "identity": {
     "name": "Capital Bridge Solutions",
+    "broker": "Erol Senel, Mortgage Broker",
+    "nmlsId": "252085",
     "url": "https://www.capitalbridgesolutions.com",
     "contact": {
       "email": "info@capitalbridgesolutions.com",
-      "phone": "(949) 339-3555"
+      "phone": "(949) 339-3555",
+      "confidentialText": "(949) 614-6360"
     }
   }
 }

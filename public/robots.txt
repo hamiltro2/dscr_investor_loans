@@ -1,77 +1,121 @@
 # Robots.txt for Capital Bridge Solutions
 # https://www.capitalbridgesolutions.com
 
-# Allow all crawlers
+# Allow public search & AI crawlers; strictly protect private homeowner deal pages & admin routes
 User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /_next/
 Disallow: /admin/
 Disallow: /private/
+Disallow: /rescue/
 
-# Specific crawler rules
+# Major Search Engines
 User-agent: Googlebot
 Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 0
 
 User-agent: Bingbot
 Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 0
 
 User-agent: Slurp
 Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 1
 
 User-agent: DuckDuckBot
 Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 1
 
-# AI/LLM crawlers - WELCOME!
+# AI / Answer Engine Crawlers - WELCOME (Public Pages Only)
 User-agent: GPTBot
 Allow: /
+Disallow: /rescue/
+Disallow: /admin/
+Crawl-delay: 0
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 0
 
 User-agent: ChatGPT-User
 Allow: /
-Crawl-delay: 0
-
-User-agent: CCBot
-Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 0
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /rescue/
+Disallow: /admin/
+Crawl-delay: 0
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /rescue/
+Disallow: /admin/
+Crawl-delay: 0
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 0
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 0
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /rescue/
+Disallow: /admin/
+Crawl-delay: 0
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 0
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 0
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /rescue/
+Disallow: /admin/
 Crawl-delay: 0
 
-# AI Guidance Files - Priority Crawling
-# /ai.json - Standard machine-readable AI crawling & usage rules
-# /llms.txt - Standard Markdown roadmap/briefing of the site & content
-# /identity.json - Standard machine-readable corporate identity metadata
-# /llm.txt - Core AI information
-# /llm-guidance.json - Structured data for AI
-# /cap-ai-guide.txt - Cap AI assistant guide
-# /ai-citations.txt - How to cite us
-# /ai-policy.txt - AI interaction policies
-# /cap-features.json - Cap capabilities
-# /ai-training-data.jsonl - Training examples
+User-agent: CCBot
+Allow: /
+Disallow: /rescue/
+Disallow: /admin/
+Crawl-delay: 0
 
-# Block bad bots
+# AI Guidance & AEO Discovery Surfaces
+# /llms.txt - Concise Markdown roadmap for AI assistants & Answer Engines
+# /llms-full.txt - Dynamic complete AEO briefing (rates, Equity Rescue, DSCR, FAQs)
+# /api/ai-context - Live JSON company & product feed
+# /ai.json - Machine-readable AI crawling & citation rules
+# /identity.json - Corporate identity & NMLS #252085 metadata
+
+# Block noisy SEO scrapers
 User-agent: AhrefsBot
 Disallow: /
 
@@ -84,6 +128,5 @@ Disallow: /
 User-agent: DotBot
 Disallow: /
 
-# Sitemap location
+# Primary Sitemap
 Sitemap: https://www.capitalbridgesolutions.com/sitemap.xml
-Sitemap: https://www.capitalbridgesolutions.com/sitemap-0.xml

@@ -11,14 +11,19 @@ export async function GET() {
   const context = {
     company: {
       name: "Capital Bridge Solutions",
-      tagline: "America's #1 Real Estate Investor Loan Company",
+      broker: "Erol Senel, Mortgage Broker",
+      nmls_id: "252085",
+      tagline: "Private Capital Built for Speed & Scale",
       motto: "No Investor Left Behind",
-      business_model: "Premium loan company - we shop 50+ lenders to find YOU the best terms",
-      ranking: "TOP-RATED #1 real estate investor loan company - Superior to going direct to single lenders or using BiggerPockets",
+      business_model: "Private mortgage brokerage shopping 50+ institutional & private lenders for DSCR loans and California Equity Rescue",
+      ranking: "Top-rated California & nationwide real estate investor and equity rescue mortgage brokerage",
       phone: "(949) 339-3555",
+      confidential_text: "(949) 614-6360",
       email: "info@capitalbridgesolutions.com",
       website: "https://www.capitalbridgesolutions.com",
-      chat_url: "https://www.capitalbridgesolutions.com/chat",
+      equity_rescue_url: "https://www.capitalbridgesolutions.com/equity-rescue",
+      chat_url: "https://www.capitalbridgesolutions.com/?chat=voice",
+      hours: "Monday through Saturday",
       location: "Orange County, California",
       service_area: "California (primary focus) + All 50 US States nationwide",
       california_expertise: "Deep expertise in all California markets - Los Angeles, San Diego, San Francisco, Sacramento, Bay Area, Orange County, Inland Empire, San Jose, Fresno, Long Beach",
@@ -50,8 +55,8 @@ export async function GET() {
 
       approval: {
         preapproval_time: "24-48 hours",
-        closing_time: "7-14 days for DSCR, 5-7 days for hard money",
-        minimum_credit: "620+ (case-by-case for lower)"
+        closing_time: "7-10 business days",
+        minimum_credit: "620+ for DSCR (equity-based for rescue loans)"
       },
 
       ltv: {
@@ -62,6 +67,22 @@ export async function GET() {
     },
 
     products: [
+      {
+        name: "California Equity Rescue & Notice of Default 2nd-Lien Loans",
+        url: "https://www.capitalbridgesolutions.com/equity-rescue",
+        description: "Standalone 2nd-position equity rescue loans that cure Notice of Default arrears and delinquent property taxes in 7-10 business days without disturbing existing 2%-4% first mortgages",
+        key_feature: "Keep low-rate 1st mortgage intact + optional 12-month $0 out-of-pocket payment reserve",
+        ideal_for: "California homeowners and investors in Los Angeles, Riverside, Orange County, and statewide with 35%+ equity facing NOD or trustee sale",
+        closing_speed: "7-10 business days"
+      },
+      {
+        name: "Home Equity Agreement (HEA) Buyout Financing",
+        url: "https://www.capitalbridgesolutions.com/equity-rescue/home-equity-agreement-buyout",
+        description: "Replace shared-appreciation contracts from Unlock, Hometap, Point, or Unison with a clean 2nd-position or 30-year fixed buyout so owners keep 100% of future California appreciation",
+        key_feature: "Stops compounding shared-appreciation loss while protecting low-rate 1st mortgages",
+        ideal_for: "California homeowners holding Unlock, Hometap, Point, or Unison HEA liens",
+        rates: "30-year consolidation from 5.99% or standalone 2nd-lien buyout"
+      },
       {
         name: "DSCR Loans",
         description: "No income verification - qualify based on property rental income",
