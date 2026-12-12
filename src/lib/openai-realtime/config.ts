@@ -123,7 +123,7 @@ export function getCapOpenAITools(): OpenAIRealtimeFunctionTool[] {
       type: 'function',
       name: 'capture_lead_information',
       description:
-        'Capture lead information when user shows ANY loan, refinance, equity rescue, or financing intent. Collect the 5 required fields ONE QUESTION AT A TIME: name, phone, email, propertyType, loanAmount. Also pass propertyAddress whenever mentioned so our senior underwriting desk receives the full property dossier automatically.',
+        'Capture lead information when a caller wants a quote, pre-approval, equity rescue review, or broker callback. Ask ONE QUESTION AT A TIME for name, phone, email (optional if they prefer phone-only), propertyType, and loanAmount. Never block submission if the caller skips email—name + phone is enough to submit immediately! Always include propertyAddress whenever mentioned so our senior underwriting desk gets the full dossier.',
       parameters: {
         type: 'object',
         properties: {
@@ -131,13 +131,13 @@ export function getCapOpenAITools(): OpenAIRealtimeFunctionTool[] {
             type: 'string',
             description: 'Full name of the applicant or property owner',
           },
-          email: {
-            type: 'string',
-            description: 'Email address',
-          },
           phone: {
             type: 'string',
             description: 'Phone number (any format accepted)',
+          },
+          email: {
+            type: 'string',
+            description: 'Email address (optional if caller prefers phone-only callback)',
           },
           propertyType: {
             type: 'string',
@@ -166,7 +166,7 @@ export function getCapOpenAITools(): OpenAIRealtimeFunctionTool[] {
             description: 'Concise summary of the caller scenario, goals, or urgency',
           },
         },
-        required: ['name', 'email', 'phone', 'propertyType', 'loanAmount'],
+        required: ['name', 'phone'],
       },
     },
   ];

@@ -83,7 +83,7 @@ export default function LeadsAdminPage() {
   const [authError, setAuthError] = useState('');
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(false);
-  const [channelFilter, setChannelFilter] = useState<'all' | 'direct_mail_qr'>('direct_mail_qr');
+  const [channelFilter, setChannelFilter] = useState<'all' | 'direct_mail_qr' | 'voice_ai'>('direct_mail_qr');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [savingId, setSavingId] = useState<string | null>(null);
 
@@ -253,9 +253,13 @@ export default function LeadsAdminPage() {
   const filteredLeads = leads.filter((lead) => {
     const matchesChannel =
       channelFilter === 'all' ||
-      lead.channel === 'direct_mail_qr' ||
-      lead.id.startsWith('rescue_') ||
-      (lead.notes || '').includes('[NOD PRIVATE DEAL]');
+      (channelFilter === 'voice_ai'
+        ? lead.channel === 'voice_ai_cap' ||
+          lead.channel === 'voice_chat_ultravox' ||
+          lead.id.startsWith('voice_')
+        : lead.channel === 'direct_mail_qr' ||
+          lead.id.startsWith('rescue_') ||
+          (lead.notes || '').includes('[NOD PRIVATE DEAL]'));
     const matchesStatus = statusFilter === 'all' || lead.status === statusFilter;
     return matchesChannel && matchesStatus;
   });
@@ -350,6 +354,9 @@ export default function LeadsAdminPage() {
 
   const qrLeadsCount = leads.filter(
     (l) => l.channel === 'direct_mail_qr' || l.id.startsWith('rescue_') || (l.notes || '').includes('[NOD PRIVATE DEAL]')
+  ).length;
+  const voiceLeadsCount = leads.filter(
+    (l) => l.channel === 'voice_ai_cap' || l.channel === 'voice_chat_ultravox' || l.id.startsWith('voice_')
   ).length;
   const hotCount = filteredLeads.filter((l) => l.status === 'qualified' || (l.score || 0) >= 90).length;
 
@@ -591,6 +598,16 @@ export default function LeadsAdminPage() {
               }`}
             >
               Direct Mail QR Leads ({qrLeadsCount})
+            </button>
+            <button
+              onClick={() => setChannelFilter('voice_ai')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                channelFilter === 'voice_ai'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Cap Voice AI ({voiceLeadsCount})
             </button>
             <button
               onClick={() => setChannelFilter('all')}

@@ -1,15 +1,32 @@
 /**
- * Ultravox & Voice Modal Lead Capture Endpoint
- * Receives lead information from Ultravox capture_lead_information tool or LeadCaptureModal
+ * Cap Voice AI & Voice Modal Lead Capture Endpoint
+ *
+ * Receives lead information from Cap Voice AI (`capture_lead_information` tool)
+ * or `LeadCaptureModal`, normalizes spoken emails/phones/amounts, persists
+ * reliably to Supabase (`Lead` table -> visible in `/admin/leads`), fires
+ * Email + Telegram alerts, and auto-dispatches Erol's Full Underwriting Dossier
+ * if the caller matches any property in the 958-owner mailer database.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 import { prisma } from '@/lib/db';
 import { sendCapLeadNotification } from '@/lib/email';
 import { matchDossierFromPayload, dispatchErolDossier } from '@/lib/rescueDossier';
 import { z } from 'zod';
 
 export const runtime = 'nodejs';
+
+const FALLBACK_VOICE_EMAIL = 'voice-pending@capitalbridgesolutions.com';
+
+const supabaseUrl =
+  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://jubvoulgtndbgsipyfgt.supabase.co';
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+
+function getSupabase() {
+  if (!supabaseKey || supabaseKey === 'dummy-key-for-build-stage') return null;
+  return createClient(supabaseUrl, supabaseKey);
+}
 
 // Helper to clean LLM placeholder strings ("None", "null", "N/A", "")
 const cleanOptionalString = z.preprocess((val) => {
@@ -18,7 +35,7 @@ const cleanOptionalString = z.preprocess((val) => {
     const trimmed = val.trim();
     if (
       !trimmed ||
-      /^(none|null|undefined|n\/a|unknown)$/i.test(trimmed)
+      /^(none|null|undefined|n\/a|na|unknown|skip|skipped|no email|none provided)$/i.test(trimmed)
     ) {
       return undefined;
     }
@@ -33,7 +50,7 @@ const coerceOptionalNumber = z.preprocess((val) => {
   if (typeof val === 'number') return isNaN(val) ? undefined : val;
   if (typeof val === 'string') {
     const trimmed = val.trim().toLowerCase();
-    if (!trimmed || /^(none|null|undefined|n\/a|unknown)$/i.test(trimmed)) {
+    if (!trimmed || /^(none|null|undefined|n\/a|na|unknown)$/i.test(trimmed)) {
       return undefined;
     }
     const cleaned = trimmed.replace(/[$,\s]/g, '');
@@ -51,20 +68,63 @@ const coerceOptionalNumber = z.preprocess((val) => {
   return undefined;
 }, z.number().optional());
 
-// Schema for Ultravox tool input (tolerant of string-encoded numbers & "None" strings)
-const UltravoxLeadSchema = z.object({
+/**
+ * Normalizes spoken voice emails like "john dot smith at gmail dot com"
+ * into "john.smith@gmail.com". Returns { email, rawUnparsed } so a caller
+ * is NEVER rejected with a 400 if they prefer phone-only or misspell email.
+ */
+function normalizeSpokenEmail(raw: unknown): { email: string; hasRealEmail: boolean; rawNote?: string } {
+  if (typeof raw !== 'string') {
+    return { email: FALLBACK_VOICE_EMAIL, hasRealEmail: false };
+  }
+  const trimmed = raw.trim();
+  if (
+    !trimmed ||
+    /^(none|null|undefined|n\/a|na|unknown|skip|skipped|no email|none provided|phone only)$/i.test(
+      trimmed
+    )
+  ) {
+    return { email: FALLBACK_VOICE_EMAIL, hasRealEmail: false };
+  }
+
+  const normalized = trimmed
+    .toLowerCase()
+    .replace(/\s+at\s+/g, '@')
+    .replace(/\s+dot\s+/g, '.')
+    .replace(/\s+underscore\s+/g, '_')
+    .replace(/\s+(dash|hyphen)\s+/g, '-')
+    .replace(/\s+/g, '')
+    .replace(/[.,;]+$/, '');
+
+  const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized);
+  if (isValid) {
+    return { email: normalized, hasRealEmail: true };
+  }
+
+  return {
+    email: FALLBACK_VOICE_EMAIL,
+    hasRealEmail: false,
+    rawNote: `Spoken email (verify on callback): "${trimmed}"`,
+  };
+}
+
+function normalizePhone(raw: unknown): string {
+  if (raw === null || raw === undefined) return '';
+  const str = String(raw).trim();
+  if (/^(none|null|undefined|n\/a|na|unknown)$/i.test(str)) return '';
+  return str;
+}
+
+const VoiceLeadSchema = z.object({
   name: z.preprocess(
-    (v) => (typeof v === 'string' && v.trim() && !/^(none|null)$/i.test(v.trim()) ? v.trim() : 'Voice Caller'),
+    (v) =>
+      typeof v === 'string' && v.trim() && !/^(none|null|undefined|unknown)$/i.test(v.trim())
+        ? v.trim()
+        : 'Voice Caller',
     z.string().min(1)
   ),
-  phone: z.preprocess(
-    (v) => (typeof v === 'string' ? v.trim() : String(v ?? '')),
-    z.string().min(1)
-  ),
-  email: z.preprocess(
-    (v) => (typeof v === 'string' ? v.trim().replace(/\s+/g, '') : v),
-    z.string().email()
-  ),
+  phone: z.preprocess(normalizePhone, z.string().optional()),
+  email: z.any().optional(),
   loanAmount: coerceOptionalNumber,
   creditScore: coerceOptionalNumber,
   propertyAddress: cleanOptionalString,
@@ -75,166 +135,315 @@ const UltravoxLeadSchema = z.object({
   transcript: cleanOptionalString,
 });
 
+async function persistVoiceLeadToSupabase(params: {
+  name: string;
+  phone: string;
+  email: string;
+  hasRealEmail: boolean;
+  productType: string;
+  loanAmountRequested: number;
+  address: string | null;
+  propertyType: string;
+  notes: string;
+  creditScore?: number;
+  propertyValue?: number;
+}): Promise<{ lead: any; isNewLead: boolean } | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+
+  const nowIso = new Date().toISOString();
+  const phoneDigits = params.phone.replace(/\D/g, '');
+
+  // Look up existing lead by real email or phone
+  let existing: any = null;
+  if (params.hasRealEmail) {
+    const { data } = await supabase
+      .from('Lead')
+      .select('*')
+      .eq('email', params.email)
+      .order('createdAt', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (data) existing = data;
+  }
+
+  if (!existing && params.phone) {
+    const { data } = await supabase
+      .from('Lead')
+      .select('*')
+      .eq('phone', params.phone)
+      .order('createdAt', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (data) existing = data;
+  }
+
+  if (existing) {
+    const mergedNotes = existing.notes
+      ? `${existing.notes}\n\n[Voice Update ${nowIso}]: ${params.notes}`
+      : params.notes;
+
+    const updatedEmail =
+      params.hasRealEmail || !existing.email || existing.email === FALLBACK_VOICE_EMAIL
+        ? params.email
+        : existing.email;
+
+    const { data: updated, error } = await supabase
+      .from('Lead')
+      .update({
+        name: params.name !== 'Voice Caller' ? params.name : existing.name,
+        phone: params.phone || existing.phone,
+        email: updatedEmail,
+        productType: params.productType || existing.productType,
+        loanAmountRequested: params.loanAmountRequested || existing.loanAmountRequested,
+        address: params.address || existing.address,
+        propertyType: params.propertyType || existing.propertyType,
+        notes: mergedNotes,
+        status: ['closed_won', 'closed_lost'].includes(existing.status)
+          ? existing.status
+          : 'qualified',
+        score: Math.max(Number(existing.score || 0), 92),
+        consentGiven: true,
+        consentAt: nowIso,
+        updatedAt: nowIso,
+      })
+      .eq('id', existing.id)
+      .select('*')
+      .single();
+
+    if (error) {
+      console.warn('[Voice Lead Capture] Supabase update error:', error.message);
+      return null;
+    }
+    return { lead: updated, isNewLead: false };
+  }
+
+  const newId = `voice_${Date.now()}_${phoneDigits.slice(-4) || Math.random().toString(36).slice(2, 6)}`;
+
+  const { data: inserted, error } = await supabase
+    .from('Lead')
+    .insert([
+      {
+        id: newId,
+        name: params.name,
+        phone: params.phone || 'Not provided',
+        email: params.email,
+        channel: 'voice_ai_cap',
+        productType: params.productType,
+        loanAmountRequested: params.loanAmountRequested,
+        address: params.address,
+        propertyType: params.propertyType,
+        notes: params.notes,
+        status: 'qualified',
+        score: 92,
+        consentGiven: true,
+        consentAt: nowIso,
+        dscrInputs: params.creditScore ? { creditScore: params.creditScore } : null,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+    ])
+    .select('*')
+    .single();
+
+  if (error) {
+    console.warn('[Voice Lead Capture] Supabase insert error:', error.message);
+    return null;
+  }
+
+  return { lead: inserted, isNewLead: true };
+}
+
 export async function POST(req: NextRequest) {
   try {
-    console.log('[Ultravox Lead Capture] Received request');
+    console.log('[Voice Lead Capture] Received request');
 
     const body = await req.json();
-    console.log('[Ultravox Lead Capture] Body:', JSON.stringify(body, null, 2));
+    const validated = VoiceLeadSchema.parse(body);
 
-    // Validate & coerce input
-    const validated = UltravoxLeadSchema.parse(body);
+    const parsedEmail = normalizeSpokenEmail(validated.email);
+    const phone = (validated.phone || '').trim();
+
+    // Require at least one real contact method (phone OR valid email)
+    if (!phone && !parsedEmail.hasRealEmail) {
+      return NextResponse.json(
+        {
+          error: 'Please provide at least a phone number or valid email address so our team can reach you.',
+        },
+        { status: 400 }
+      );
+    }
 
     const normalizedProductType =
       validated.productType &&
-      ['hard_money', 'dscr', 'fix_flip', 'balloon_refi', 'note_finance'].includes(validated.productType)
-        ? (validated.productType as 'hard_money' | 'dscr' | 'fix_flip' | 'balloon_refi' | 'note_finance')
+      ['hard_money', 'dscr', 'fix_flip', 'balloon_refi', 'note_finance'].includes(
+        validated.productType
+      )
+        ? (validated.productType as
+            | 'hard_money'
+            | 'dscr'
+            | 'fix_flip'
+            | 'balloon_refi'
+            | 'note_finance')
         : ('dscr' as const);
 
     const combinedNotes = [
       validated.notes || 'Voice chat inquiry via Cap Voice AI',
+      parsedEmail.rawNote || '',
       validated.creditScore ? `Est. Credit Score: ${validated.creditScore}` : '',
-      validated.propertyValue ? `Est. Property Value: $${validated.propertyValue.toLocaleString()}` : '',
+      validated.propertyValue
+        ? `Est. Property Value: $${validated.propertyValue.toLocaleString()}`
+        : '',
       validated.transcript ? `\n--- Voice Transcript ---\n${validated.transcript}` : '',
     ]
       .filter(Boolean)
       .join(' | ');
 
-    // Transform to LeadInput format
-    const leadData = {
-      name: validated.name,
-      phone: validated.phone,
-      email: validated.email,
-      productType: normalizedProductType,
-      loanAmountRequested: validated.loanAmount && validated.loanAmount > 0 ? validated.loanAmount : 450000,
-      address: validated.propertyAddress || null,
-      propertyType: validated.propertyType || 'Single Family / Investment',
-      notes: combinedNotes,
-      consentGiven: true,
-      dscrInputs: validated.creditScore
-        ? {
-            creditScore: validated.creditScore,
-          }
-        : undefined,
-    };
+    const loanAmountRequested =
+      validated.loanAmount && validated.loanAmount > 0 ? validated.loanAmount : 450000;
+    const propertyType = validated.propertyType || 'Single Family / Investment';
+    const address = validated.propertyAddress || null;
 
-    let lead: any;
-    let isNewLead = false;
+    let lead: any = null;
+    let isNewLead = true;
 
+    // 1. Primary persistence: direct Supabase REST upsert (guarantees visibility in /admin/leads)
     try {
-      // Check if lead exists by email or phone
-      const existing = await prisma.lead.findFirst({
-        where: {
-          OR: [{ email: leadData.email }, { phone: leadData.phone }],
-        },
+      const supaResult = await persistVoiceLeadToSupabase({
+        name: validated.name,
+        phone,
+        email: parsedEmail.email,
+        hasRealEmail: parsedEmail.hasRealEmail,
+        productType: normalizedProductType,
+        loanAmountRequested,
+        address,
+        propertyType,
+        notes: combinedNotes,
+        creditScore: validated.creditScore,
+        propertyValue: validated.propertyValue,
       });
-
-      if (existing) {
-        const mergedNotes = existing.notes
-          ? `${existing.notes}\n\n[Voice Update ${new Date().toISOString()}]: ${combinedNotes}`
-          : combinedNotes;
-
-        lead = await prisma.lead.update({
-          where: { id: existing.id },
-          data: {
-            ...leadData,
-            notes: mergedNotes,
-            channel: 'voice_chat_ultravox',
-            consentAt: new Date(),
-          },
-        });
-        isNewLead = false;
-        console.log('[Ultravox Lead Capture] Updated existing lead:', lead.id);
-      } else {
-        lead = await prisma.lead.create({
-          data: {
-            ...leadData,
-            channel: 'voice_chat_ultravox',
-            consentAt: new Date(),
-          },
-        });
-        isNewLead = true;
-        console.log('[Ultravox Lead Capture] Created new lead:', lead.id);
+      if (supaResult) {
+        lead = supaResult.lead;
+        isNewLead = supaResult.isNewLead;
+        console.log(
+          `[Voice Lead Capture] Saved to Supabase (${isNewLead ? 'created' : 'updated'}):`,
+          lead.id
+        );
       }
-
-      // Log interaction
-      await prisma.interaction.create({
-        data: {
-          leadId: lead.id,
-          role: 'tool',
-          content: {
-            tool: 'capture_lead_information',
-            result: 'success',
-            channel: 'ultravox',
-            points: '450K+',
-            transcript: validated.transcript || null,
-          },
-          toolName: 'capture_lead_information',
-          toolInput: validated as any,
-          toolOutput: {
-            leadId: lead.id,
-            status: isNewLead ? 'created' : 'updated',
-          },
-        },
-      });
-    } catch (dbError) {
-      console.warn(
-        '[Database offline fallback] Failed to write Ultravox lead to database, using memory fallback:',
-        dbError
-      );
-      lead = {
-        id: `fallback-lead-${Date.now()}`,
-        ...leadData,
-        channel: 'voice_chat_ultravox',
-        consentAt: new Date(),
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      isNewLead = true;
+    } catch (supaErr) {
+      console.warn('[Voice Lead Capture] Supabase primary save failed, trying Prisma:', supaErr);
     }
 
-    // Send Email + Telegram notification to team
+    // 2. Fallback persistence: Prisma ORM (if Supabase key missing or REST error)
+    if (!lead) {
+      try {
+        const orFilters: Array<Record<string, string>> = [];
+        if (parsedEmail.hasRealEmail) orFilters.push({ email: parsedEmail.email });
+        if (phone) orFilters.push({ phone });
+
+        const existing = orFilters.length
+          ? await prisma.lead.findFirst({ where: { OR: orFilters } })
+          : null;
+
+        const leadData = {
+          name: validated.name,
+          phone: phone || 'Not provided',
+          email: parsedEmail.email,
+          productType: normalizedProductType,
+          loanAmountRequested,
+          address,
+          propertyType,
+          notes: combinedNotes,
+          consentGiven: true,
+          dscrInputs: validated.creditScore ? { creditScore: validated.creditScore } : undefined,
+        };
+
+        if (existing) {
+          const mergedNotes = existing.notes
+            ? `${existing.notes}\n\n[Voice Update ${new Date().toISOString()}]: ${combinedNotes}`
+            : combinedNotes;
+
+          lead = await prisma.lead.update({
+            where: { id: existing.id },
+            data: {
+              ...leadData,
+              notes: mergedNotes,
+              channel: 'voice_ai_cap',
+              consentAt: new Date(),
+            },
+          });
+          isNewLead = false;
+        } else {
+          lead = await prisma.lead.create({
+            data: {
+              ...leadData,
+              channel: 'voice_ai_cap',
+              consentAt: new Date(),
+            },
+          });
+          isNewLead = true;
+        }
+      } catch (dbError) {
+        console.warn('[Voice Lead Capture] Database offline fallback:', dbError);
+        lead = {
+          id: `fallback-voice-${Date.now()}`,
+          name: validated.name,
+          phone: phone || 'Not provided',
+          email: parsedEmail.email,
+          productType: normalizedProductType,
+          loanAmountRequested,
+          address,
+          propertyType,
+          notes: combinedNotes,
+          channel: 'voice_ai_cap',
+          consentGiven: true,
+          consentAt: new Date(),
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+        isNewLead = true;
+      }
+    }
+
+    // 3. Send Email + Telegram notification to team
     try {
       await sendCapLeadNotification(lead);
-      console.log('[Ultravox Lead Capture] Email + Telegram notification sent');
+      console.log('[Voice Lead Capture] Email + Telegram notification sent');
     } catch (emailError) {
-      console.error('[Ultravox Lead Capture] Notification error (non-critical):', emailError);
+      console.error('[Voice Lead Capture] Notification error (non-critical):', emailError);
     }
 
-    // Auto-match against our 958 private underwriting dossiers and send Erol the Full Dossier if matched
+    // 4. Auto-match against our 958 private underwriting dossiers and dispatch Erol's Full Dossier
     try {
       const matched = matchDossierFromPayload({
         address: validated.propertyAddress || '',
         name: validated.name || '',
-        phone: validated.phone || '',
+        phone,
         text: `${validated.notes || ''} ${validated.transcript || ''}`,
       });
       if (matched) {
         await dispatchErolDossier(matched, {
           channel: 'VOICE AI CALL (CAP)',
           callerName: validated.name,
-          callerPhone: validated.phone,
-          callerEmail: validated.email,
+          callerPhone: phone || 'Not provided',
+          callerEmail: parsedEmail.hasRealEmail ? parsedEmail.email : undefined,
           inboundNotes: validated.notes || validated.transcript?.slice(0, 400),
           sendTelegram: true,
         });
       }
     } catch (dossierErr) {
-      console.warn('[Ultravox Lead Capture] Optional dossier match error:', dossierErr);
+      console.warn('[Voice Lead Capture] Optional dossier match error:', dossierErr);
     }
 
-    const response = {
+    return NextResponse.json({
       leadId: lead.id,
       status: isNewLead ? 'created' : 'updated',
       message: isNewLead
-        ? `Perfect! I've saved your information (Lead ID: ${lead.id}). Our senior underwriting team will reach out within 24 hours to finalize your pre-approval!`
-        : `Updated your information (Lead ID: ${lead.id}). Our team will reach out within 24 hours!`,
-    };
-
-    console.log('[Ultravox Lead Capture] Success:', response);
-    return NextResponse.json(response);
+        ? `Perfect! I've sent your details straight to our underwriting desk (Ref: ${lead.id}). Our team will reach out within 24 hours—or you can call us directly at (949) 339-3555.`
+        : `Updated your file on our underwriting desk (Ref: ${lead.id}). Our team will reach out shortly!`,
+    });
   } catch (error) {
-    console.error('[Ultravox Lead Capture] Error:', error);
+    console.error('[Voice Lead Capture] Error:', error);
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(
