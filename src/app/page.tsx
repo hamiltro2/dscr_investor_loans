@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight, Phone, ShieldCheck, X } from '@/components/icons';
 import { DynamicHeroHeadline } from '@/components/DynamicHeroHeadline';
@@ -229,6 +230,82 @@ export default function Home() {
               </div>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          BAND 1.5: 2-LANE PATH SELECTOR (INVESTORS VS. CA EQUITY RESCUE)
+          Captures homeowners who Google "Capital Bridge Solutions" after a mailer
+         ===================================================================== */}
+      <section className="bg-[#F8FAFC] text-slate-900 py-10 sm:py-12 border-b border-slate-200">
+        <div className="container">
+          <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-5">
+            {/* Lane 1: Real Estate Investors */}
+            <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-7 shadow-sm hover:border-blue-300 transition-all flex flex-col justify-between gap-5">
+              <div className="space-y-2.5">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-mono font-bold uppercase tracking-wider text-blue-700">
+                  Real Estate Investors • 50 States
+                </div>
+                <h2 className="font-display text-2xl font-extrabold text-slate-900 tracking-tight">
+                  DSCR Rental, Fix &amp; Flip &amp; Portfolio Loans
+                </h2>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Qualify strictly on property cash flow—zero W-2s or tax returns. Rates starting at{' '}
+                  <strong className="text-slate-900">5.99%</strong>, just{' '}
+                  <strong className="text-slate-900">0.75% points</strong> on loans over $450K, closing in 7–10 business days.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/calculators/dscr"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors"
+                >
+                  <span>Run DSCR Calculator</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/services"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition-colors"
+                >
+                  <span>Explore Loan Programs</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Lane 2: California Homeowners (NOD / Equity Rescue / HEA) */}
+            <div className="rounded-3xl bg-[#060B16] text-white border border-emerald-400/30 p-6 sm:p-7 shadow-lg relative overflow-hidden flex flex-col justify-between gap-5">
+              <div className="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
+              <div className="space-y-2.5 relative z-10">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-300">
+                  California Homeowners • Received Our Letter?
+                </div>
+                <h2 className="font-display text-2xl font-extrabold text-white tracking-tight">
+                  Stop Notice of Default &amp; Keep Your 2%–4% Mortgage
+                </h2>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Protect your equity with a standalone 2nd-position rescue loan in{' '}
+                  <strong className="text-white">7–10 business days</strong>, optional{' '}
+                  <strong className="text-emerald-300">12-month $0 payment reserve</strong>, or clean Unlock / Hometap / Point HEA buyout.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 relative z-10">
+                <Link
+                  href="/equity-rescue"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition-all"
+                >
+                  <span>Launch 60-Sec Equity Rescue Simulator</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <a
+                  href="tel:+19493393555"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-mono font-bold transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>(949) 339-3555</span>
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

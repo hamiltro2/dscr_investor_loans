@@ -85,7 +85,7 @@ export default function LeadsAdminPage() {
   const [authError, setAuthError] = useState('');
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(false);
-  const [channelFilter, setChannelFilter] = useState<'all' | 'direct_mail_qr' | 'voice_ai' | 'call_queue'>('direct_mail_qr');
+  const [channelFilter, setChannelFilter] = useState<'all' | 'direct_mail_qr' | 'voice_ai' | 'calculator' | 'call_queue'>('direct_mail_qr');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [savingId, setSavingId] = useState<string | null>(null);
 
@@ -359,6 +359,8 @@ export default function LeadsAdminPage() {
         ? lead.channel === 'voice_ai_cap' ||
           lead.channel === 'voice_chat_ultravox' ||
           lead.id.startsWith('voice_')
+        : channelFilter === 'calculator'
+        ? lead.channel === 'calculator_breakdown' || lead.id.startsWith('calc_')
         : lead.channel === 'direct_mail_qr' ||
           lead.id.startsWith('rescue_') ||
           (lead.notes || '').includes('[NOD PRIVATE DEAL]'));
@@ -459,6 +461,9 @@ export default function LeadsAdminPage() {
   ).length;
   const voiceLeadsCount = leads.filter(
     (l) => l.channel === 'voice_ai_cap' || l.channel === 'voice_chat_ultravox' || l.id.startsWith('voice_')
+  ).length;
+  const calcLeadsCount = leads.filter(
+    (l) => l.channel === 'calculator_breakdown' || l.id.startsWith('calc_')
   ).length;
   const hotCount = filteredLeads.filter((l) => l.status === 'qualified' || (l.score || 0) >= 90).length;
 
@@ -710,6 +715,16 @@ export default function LeadsAdminPage() {
               }`}
             >
               Cap Voice AI ({voiceLeadsCount})
+            </button>
+            <button
+              onClick={() => setChannelFilter('calculator')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                channelFilter === 'calculator'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Calculator Emails ({calcLeadsCount})
             </button>
             <button
               onClick={() => setChannelFilter('call_queue')}

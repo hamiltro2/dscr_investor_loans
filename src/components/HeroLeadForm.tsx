@@ -137,8 +137,9 @@ export function HeroLeadForm({ layout = 'stacked' }: HeroLeadFormProps = {}) {
               className="w-full px-3 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all cursor-pointer"
             >
               <option value="">Select Program</option>
-              <option value="DSCR Loan">DSCR Rental Loan</option>
-              <option value="Second Mortgage">2nd Lien / Rescue</option>
+              <option value="DSCR Loan">DSCR Rental Loan (5.99%+)</option>
+              <option value="Equity Rescue / Notice of Default">CA Equity Rescue / 2nd Lien</option>
+              <option value="Home Equity Agreement (HEA) Buyout">Unlock / Hometap HEA Buyout</option>
               <option value="Hard Money Loan">Private / Bridge</option>
               <option value="Refinance out of Balloon Note">Balloon Cure</option>
               <option value="Ground Up Construction Loans">Construction</option>
@@ -254,8 +255,9 @@ export function HeroLeadForm({ layout = 'stacked' }: HeroLeadFormProps = {}) {
             className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 focus:bg-white transition-all cursor-pointer"
           >
             <option value="">Select Program</option>
-            <option value="DSCR Loan">DSCR Rental Loan</option>
-            <option value="Second Mortgage">2nd Lien / Equity Rescue</option>
+            <option value="DSCR Loan">DSCR Rental Loan (5.99%+)</option>
+            <option value="Equity Rescue / Notice of Default">CA Equity Rescue / 2nd Lien</option>
+            <option value="Home Equity Agreement (HEA) Buyout">Unlock / Hometap HEA Buyout</option>
             <option value="Hard Money Loan">Private Money / Bridge</option>
             <option value="Refinance out of Balloon Note">Refinance / Balloon Cure</option>
             <option value="Ground Up Construction Loans">Ground-Up Construction</option>

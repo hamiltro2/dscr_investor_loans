@@ -61,9 +61,9 @@ export function TrustBar() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="hidden lg:block fixed bottom-5 left-1/2 -translate-x-1/2 z-40 print:hidden"
+          className="hidden lg:flex fixed bottom-5 inset-x-0 justify-center pl-4 pr-24 z-40 pointer-events-none print:hidden"
         >
-          <div className="flex items-center gap-6 px-5 py-2.5 rounded-2xl bg-[#080F20]/90 backdrop-blur-2xl border border-white/[0.12] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.75)]">
+          <div className="pointer-events-auto flex items-center gap-5 px-5 py-2.5 rounded-2xl bg-[#080F20]/95 backdrop-blur-2xl border border-white/[0.12] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.75)]">
             <div className="flex items-center gap-5 divide-x divide-white/[0.08]">
               {metrics.map((m, idx) => (
                 <div

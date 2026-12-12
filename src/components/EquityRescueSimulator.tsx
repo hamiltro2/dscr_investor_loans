@@ -8,6 +8,7 @@ import {
   CheckCircle,
   ArrowRight,
   Lock,
+  Mail,
   CapVoiceWaveIcon,
 } from '@/components/icons';
 
@@ -52,6 +53,63 @@ export function EquityRescueSimulator({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
+
+  // 1-step low-friction "Email Me This Breakdown" state
+  const [quickEmail, setQuickEmail] = useState('');
+  const [sendingQuickEmail, setSendingQuickEmail] = useState(false);
+  const [quickEmailSent, setQuickEmailSent] = useState(false);
+  const [quickEmailError, setQuickEmailError] = useState('');
+
+  const handleSendQuickBreakdown = async (e: FormEvent) => {
+    e.preventDefault();
+    setQuickEmailError('');
+    if (!quickEmail.trim()) return;
+    setSendingQuickEmail(true);
+    try {
+      const res = await fetch('/api/send-breakdown', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: quickEmail.trim(),
+          calculatorType: 'equity_rescue',
+          title: `${defaultCityLabel} Equity Rescue Scenario Breakdown`,
+          pageUrl: typeof window !== 'undefined' ? window.location.href : undefined,
+          summaryLines: [
+            { label: 'Estimated Property Value', value: `$${propertyValue.toLocaleString()}` },
+            { label: 'Existing 1st Mortgage', value: `$${firstBalance.toLocaleString()} @ ${firstRate.toFixed(2)}%` },
+            { label: 'Protected Home Equity', value: `$${math.protectedEquity.toLocaleString()} (${math.equityPct}%)` },
+            { label: 'Arrears / Payoff Needed', value: `$${cashNeeded.toLocaleString()}` },
+            { label: 'Combined LTV (With Reserve)', value: `${math.combinedLtvWithReserve}%` },
+            {
+              label: `Option A — Keep ${firstRate.toFixed(2)}% 1st + 2nd Rescue`,
+              value: reserveEnabled
+                ? `$0/mo Yr-1 Rescue ($${math.optionAMonthlyOutOfPocket.toLocaleString()}/mo total)`
+                : `$${math.rescueMonthlyIO.toLocaleString()}/mo IO ($${math.optionAMonthlyOutOfPocket.toLocaleString()}/mo total)`,
+            },
+            {
+              label: 'Option B — 30-Yr Fixed Consolidation (5.99%+)',
+              value: `$${math.optionBMonthlyPI.toLocaleString()}/mo est. P&I`,
+            },
+          ],
+          highlightNote:
+            math.monthlySavedKeepingFirst > 0
+              ? `Keeping your ${firstRate.toFixed(2)}% first mortgage saves ~$${math.monthlySavedKeepingFirst.toLocaleString()}/month (~$${Math.round(math.fiveYearFirstRateSavings / 1000).toLocaleString()}K over 5 years) vs. refinancing into a 6.50% market rate.`
+              : 'Private equity-based placements typically close in 7–10 business days with no W-2s or tax returns.',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setQuickEmailError(data.error || 'Please enter a valid email address.');
+      } else {
+        setQuickEmailSent(true);
+        setQuickEmail('');
+      }
+    } catch {
+      setQuickEmailError('Network error—please try again or call (949) 339-3555.');
+    } finally {
+      setSendingQuickEmail(false);
+    }
+  };
 
   const math = useMemo(() => {
     const safeFirst = Math.min(firstBalance, propertyValue);
@@ -431,6 +489,45 @@ export function EquityRescueSimulator({
                 </div>
               </div>
             </button>
+          </div>
+
+          {/* 1-Step Low-Friction "Email Me This Breakdown" Lead Magnet */}
+          <div className="p-4 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-950">
+                <Mail className="w-4 h-4 text-blue-600" />
+                <span>Just checking numbers? Email yourself this exact breakdown</span>
+              </div>
+              <span className="text-[11px] font-medium text-blue-700">Free • Zero credit pull</span>
+            </div>
+            {quickEmailSent ? (
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5">
+                <CheckCircle className="w-4 h-4 shrink-0" />
+                <span>Sent! Check your inbox for your branded Capital Bridge Solutions breakdown.</span>
+              </div>
+            ) : (
+              <form onSubmit={handleSendQuickBreakdown} className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="email"
+                  required
+                  value={quickEmail}
+                  onChange={(e) => setQuickEmail(e.target.value)}
+                  placeholder="Enter your email to save & receive this breakdown..."
+                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-blue-200 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
+                />
+                <button
+                  type="submit"
+                  disabled={sendingQuickEmail}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>{sendingQuickEmail ? 'Sending...' : 'Email My Breakdown'}</span>
+                </button>
+              </form>
+            )}
+            {quickEmailError && (
+              <p className="text-xs font-semibold text-rose-600">{quickEmailError}</p>
+            )}
           </div>
 
           {/* Direct Talk / Text Actions */}

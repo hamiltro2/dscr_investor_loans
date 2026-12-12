@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calculator as CalculatorIcon } from '@/components/icons';
+import { Calculator as CalculatorIcon, Mail, CheckCircle } from '@/components/icons';
 
 interface CalculatorField {
   name: string;
@@ -55,8 +55,67 @@ export function Calculator({
   const [result, setResult] = useState<number | null>(null);
   const [details, setDetails] = useState<Record<string, number | string>>({});
   const [isCalculated, setIsCalculated] = useState(false);
+  const [breakdownEmail, setBreakdownEmail] = useState('');
+  const [sendingBreakdown, setSendingBreakdown] = useState(false);
+  const [breakdownSent, setBreakdownSent] = useState(false);
+  const [breakdownError, setBreakdownError] = useState('');
 
   const isLight = theme === 'light';
+
+  const handleEmailBreakdown = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBreakdownError('');
+    if (!breakdownEmail.trim() || result === null) return;
+    setSendingBreakdown(true);
+    try {
+      const formattedResult = `${resultPrefix}${
+        typeof result === 'number' && result > 1
+          ? formatCurrency(result).replace('$', '')
+          : result.toFixed(2)
+      }${resultSuffix}`;
+
+      const summaryLines = [
+        { label: resultTitle.replace(/:$/, ''), value: formattedResult },
+        ...Object.entries(details).map(([key, value]) => ({
+          label: key,
+          value:
+            typeof value === 'number' && value > 1
+              ? formatCurrency(value)
+              : typeof value === 'number'
+              ? formatPercentage(value)
+              : String(value),
+        })),
+      ];
+
+      const calcType = title.toLowerCase().includes('hard money') ? 'hard_money' : 'dscr';
+      const res = await fetch('/api/send-breakdown', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: breakdownEmail.trim(),
+          calculatorType: calcType,
+          title: `${title} — Custom Breakdown`,
+          pageUrl: typeof window !== 'undefined' ? window.location.href : undefined,
+          summaryLines,
+          highlightNote:
+            calcType === 'dscr'
+              ? 'DSCR rates start at 5.99% with just 0.75% origination on loans over $450K and zero personal tax returns.'
+              : 'Hard money & bridge loans fund up to 90% ARV and close in 7–10 business days.',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBreakdownError(data.error || 'Please enter a valid email address.');
+      } else {
+        setBreakdownSent(true);
+        setBreakdownEmail('');
+      }
+    } catch {
+      setBreakdownError('Could not send right now—please try again.');
+    } finally {
+      setSendingBreakdown(false);
+    }
+  };
 
   const handleChange = (name: string, value: string) => {
     setValues((prev) => ({
@@ -253,6 +312,56 @@ export function Calculator({
               </div>
             </div>
           )}
+
+          {/* 1-Step Email Breakdown Lead Magnet */}
+          <div
+            className={`mt-5 pt-4 border-t ${
+              isLight ? 'border-slate-200' : 'border-dark-700'
+            }`}
+          >
+            {breakdownSent ? (
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5">
+                <CheckCircle className="w-4 h-4 shrink-0" />
+                <span>Breakdown emailed! Check your inbox for your Capital Bridge Solutions summary.</span>
+              </div>
+            ) : (
+              <form onSubmit={handleEmailBreakdown} className="space-y-2">
+                <div
+                  className={`flex items-center gap-1.5 text-xs font-bold ${
+                    isLight ? 'text-slate-700' : 'text-slate-200'
+                  }`}
+                >
+                  <Mail className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Email me this exact breakdown (free, no credit pull)</span>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="email"
+                    required
+                    value={breakdownEmail}
+                    onChange={(e) => setBreakdownEmail(e.target.value)}
+                    placeholder="you@domain.com"
+                    className={
+                      isLight
+                        ? 'flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600'
+                        : 'flex-1 px-3.5 py-2 rounded-lg bg-dark-900 border border-dark-600 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-primary-500'
+                    }
+                  />
+                  <button
+                    type="submit"
+                    disabled={sendingBreakdown}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>{sendingBreakdown ? 'Sending...' : 'Email Breakdown'}</span>
+                  </button>
+                </div>
+                {breakdownError && (
+                  <p className="text-xs font-semibold text-rose-500">{breakdownError}</p>
+                )}
+              </form>
+            )}
+          </div>
         </motion.div>
       )}
 
