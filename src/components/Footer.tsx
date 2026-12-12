@@ -113,6 +113,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/equity-rescue" className="text-emerald-300 hover:text-emerald-200 font-medium transition-colors">
+                  CA Equity Rescue &amp; NOD Loans
+                </Link>
+              </li>
+              <li>
                 <Link href="/calculators" className="text-slate-300 hover:text-white transition-colors">
                   DSCR Calculators
                 </Link>

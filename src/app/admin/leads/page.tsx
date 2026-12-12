@@ -17,6 +17,7 @@ import {
   AlertTriangle,
   X,
 } from '@/components/icons';
+import { AdminCallQueue } from '@/components/AdminCallQueue';
 
 interface DossierLookupItem {
   dossier: {
@@ -84,7 +85,7 @@ export default function LeadsAdminPage() {
   const [authError, setAuthError] = useState('');
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(false);
-  const [channelFilter, setChannelFilter] = useState<'all' | 'direct_mail_qr' | 'voice_ai'>('direct_mail_qr');
+  const [channelFilter, setChannelFilter] = useState<'all' | 'direct_mail_qr' | 'voice_ai' | 'call_queue'>('direct_mail_qr');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [savingId, setSavingId] = useState<string | null>(null);
 
@@ -711,6 +712,16 @@ export default function LeadsAdminPage() {
               Cap Voice AI ({voiceLeadsCount})
             </button>
             <button
+              onClick={() => setChannelFilter('call_queue')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                channelFilter === 'call_queue'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-emerald-700 hover:text-emerald-900'
+              }`}
+            >
+              Phone Outreach Queue (338)
+            </button>
+            <button
               onClick={() => setChannelFilter('all')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 channelFilter === 'all'
@@ -743,8 +754,14 @@ export default function LeadsAdminPage() {
           </div>
         </div>
 
-        {/* Leads List */}
-        {filteredLeads.length === 0 ? (
+        {/* Leads List / Phone Outreach Queue */}
+        {channelFilter === 'call_queue' ? (
+          <AdminCallQueue
+            adminKey={adminKey}
+            onOutreachLogged={() => void fetchLeads(adminKey)}
+            onDraftEmail={openFollowUpComposer}
+          />
+        ) : filteredLeads.length === 0 ? (
           <div className="rounded-3xl bg-white border border-slate-200 p-12 text-center shadow-sm">
             <Clock className="w-10 h-10 text-slate-400 mx-auto mb-3" />
             <h2 className="font-display text-lg font-bold text-slate-900 mb-1">No matching leads yet</h2>

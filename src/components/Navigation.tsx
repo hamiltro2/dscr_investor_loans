@@ -8,6 +8,7 @@ import { CapVoiceWaveIcon } from '@/components/icons/CBSIcons';
 
 const navigation = [
   { name: 'Services', href: '/services' },
+  { name: 'Equity Rescue', href: '/equity-rescue' },
   { name: 'Calculators', href: '/calculators' },
   { name: 'Credit Solutions', href: '/credit-solutions' },
   { name: 'Insights', href: '/blog' },
