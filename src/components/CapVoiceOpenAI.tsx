@@ -77,6 +77,8 @@ export function CapVoiceOpenAI() {
   const [isConnecting, setIsConnecting] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [pushToTalk, setPushToTalk] = useState(false);
+  const [isPttActive, setIsPttActive] = useState(false);
   const [isCapSpeaking, setIsCapSpeaking] = useState(false);
   const [isUserSpeaking, setIsUserSpeaking] = useState(false);
   const [activeToolLabel, setActiveToolLabel] = useState<string | null>(null);
@@ -99,6 +101,49 @@ export function CapVoiceOpenAI() {
   const handledCallIdsRef = useRef<Set<string>>(new Set());
   const greetingSentRef = useRef<boolean>(false);
   const intentionalDisconnectRef = useRef<boolean>(false);
+
+  // Acoustic Echo Shield & Push-to-Talk refs (single source of truth for mic track state)
+  const isMutedRef = useRef<boolean>(false);
+  const pushToTalkRef = useRef<boolean>(false);
+  const isPttActiveRef = useRef<boolean>(false);
+  const pttStartTimeRef = useRef<number>(0);
+  const audioPlayingRef = useRef<boolean>(false);
+  const echoGateActiveRef = useRef<boolean>(false);
+  const echoGateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const echoSafetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /**
+   * Synchronize physical MediaStreamTrack.enabled with mute, Push-to-Talk,
+   * and automatic Echo Shield gating so speaker audio never feeds back.
+   */
+  const syncMicEnabled = useCallback(() => {
+    const stream = localStreamRef.current;
+    if (!stream) return;
+
+    let shouldEnable = true;
+    if (isMutedRef.current) {
+      shouldEnable = false;
+    } else if (pushToTalkRef.current) {
+      shouldEnable = isPttActiveRef.current;
+    } else if (echoGateActiveRef.current) {
+      shouldEnable = false;
+    }
+
+    stream.getAudioTracks().forEach((track) => {
+      track.enabled = shouldEnable;
+    });
+  }, []);
+
+  const clearEchoTimers = useCallback(() => {
+    if (echoGateTimerRef.current) {
+      clearTimeout(echoGateTimerRef.current);
+      echoGateTimerRef.current = null;
+    }
+    if (echoSafetyTimerRef.current) {
+      clearTimeout(echoSafetyTimerRef.current);
+      echoSafetyTimerRef.current = null;
+    }
+  }, []);
 
   // Keep latest transcript accessible to async tool handlers
   useEffect(() => {
@@ -295,6 +340,11 @@ export function CapVoiceOpenAI() {
           if (delta) {
             const key = event.response_id || event.item_id || 'cap-active';
             setIsCapSpeaking(true);
+            if (!pushToTalkRef.current && !echoGateActiveRef.current) {
+              clearEchoTimers();
+              echoGateActiveRef.current = true;
+              syncMicEnabled();
+            }
             appendOrUpdateAssistantTranscript(key, delta, false);
           }
           break;
@@ -310,14 +360,35 @@ export function CapVoiceOpenAI() {
           break;
         }
 
-        case 'output_audio_buffer.started':
+        case 'output_audio_buffer.started': {
+          audioPlayingRef.current = true;
           setIsCapSpeaking(true);
+          clearEchoTimers();
+          echoGateActiveRef.current = true;
+          syncMicEnabled();
+          // Fail-safe release if network drops a stopped event
+          echoSafetyTimerRef.current = setTimeout(() => {
+            audioPlayingRef.current = false;
+            setIsCapSpeaking(false);
+            echoGateActiveRef.current = false;
+            syncMicEnabled();
+          }, 25000);
           break;
+        }
 
         case 'output_audio_buffer.stopped':
-        case 'output_audio_buffer.cleared':
+        case 'output_audio_buffer.cleared': {
+          audioPlayingRef.current = false;
           setIsCapSpeaking(false);
+          clearEchoTimers();
+          // Allow 450ms for speaker room reverb to decay before re-opening mic
+          echoGateTimerRef.current = setTimeout(() => {
+            echoGateActiveRef.current = false;
+            sendRealtimeEvent({ type: 'input_audio_buffer.clear' });
+            syncMicEnabled();
+          }, 450);
           break;
+        }
 
         case 'response.function_call_arguments.done': {
           if (event.name && event.call_id) {
@@ -327,13 +398,30 @@ export function CapVoiceOpenAI() {
         }
 
         case 'response.done': {
-          setIsCapSpeaking(false);
           // Safety net: catch any function_call emitted inside response.output
           const outputs = event.response?.output || [];
+          let triggeredTool = false;
           for (const out of outputs) {
             if (out.type === 'function_call' && out.name && out.call_id) {
+              triggeredTool = true;
               void executeCapTool(out.name, out.call_id, out.arguments || '{}');
             }
+          }
+          // Only release if no WebRTC audio is actively playing (silent/text-only turn)
+          if (
+            !triggeredTool &&
+            !audioPlayingRef.current &&
+            echoGateActiveRef.current &&
+            !echoGateTimerRef.current
+          ) {
+            echoSafetyTimerRef.current = setTimeout(() => {
+              if (!audioPlayingRef.current) {
+                setIsCapSpeaking(false);
+                echoGateActiveRef.current = false;
+                sendRealtimeEvent({ type: 'input_audio_buffer.clear' });
+                syncMicEnabled();
+              }
+            }, 1500);
           }
           break;
         }
@@ -341,10 +429,12 @@ export function CapVoiceOpenAI() {
         case 'error': {
           const code = event.error?.code || '';
           const msg = event.error?.message || 'Voice connection error';
-          // Ignore harmless cancellation races during rapid barge-in
+          // Ignore harmless cancellation / empty buffer races
           if (
             code === 'response_cancel_not_active' ||
-            msg.toLowerCase().includes('no active response')
+            code === 'input_audio_buffer_commit_empty' ||
+            msg.toLowerCase().includes('no active response') ||
+            msg.toLowerCase().includes('buffer too small')
           ) {
             break;
           }
@@ -357,13 +447,25 @@ export function CapVoiceOpenAI() {
           break;
       }
     },
-    [appendOrUpdateAssistantTranscript, executeCapTool]
+    [
+      appendOrUpdateAssistantTranscript,
+      clearEchoTimers,
+      executeCapTool,
+      sendRealtimeEvent,
+      syncMicEnabled,
+    ]
   );
 
   /**
    * Cleanly tear down WebRTC peer connection, data channel, and microphone stream.
    */
   const cleanupResources = useCallback(() => {
+    clearEchoTimers();
+    audioPlayingRef.current = false;
+    echoGateActiveRef.current = false;
+    isMutedRef.current = false;
+    isPttActiveRef.current = false;
+
     if (dcRef.current) {
       try {
         dcRef.current.close();
@@ -402,9 +504,10 @@ export function CapVoiceOpenAI() {
     setIsCapSpeaking(false);
     setIsUserSpeaking(false);
     setIsMuted(false);
+    setIsPttActive(false);
     setActiveToolLabel(null);
     greetingSentRef.current = false;
-  }, []);
+  }, [clearEchoTimers]);
 
   const disconnect = useCallback(() => {
     intentionalDisconnectRef.current = true;
@@ -438,11 +541,12 @@ export function CapVoiceOpenAI() {
         );
       }
 
-      // 1. Capture microphone with WebRTC hardware echo cancellation & noise suppression
+      // 1. Capture mono microphone with hardware echo cancellation & noise suppression
       let stream: MediaStream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           audio: {
+            channelCount: 1,
             echoCancellation: true,
             noiseSuppression: true,
             autoGainControl: true,
@@ -464,15 +568,19 @@ export function CapVoiceOpenAI() {
       }
 
       localStreamRef.current = stream;
+      // Gate mic cleanly while initial greeting starts to eliminate connection-moment echo
+      echoGateActiveRef.current = true;
+      syncMicEnabled();
 
       // 2. Initialize WebRTC Peer Connection
       const pc = new RTCPeerConnection();
       pcRef.current = pc;
 
-      // 3. Attach remote audio stream directly to DOM <audio> element
+      // 3. Attach remote audio stream directly to DOM <audio> element at clean headroom (0.85)
       pc.ontrack = (event) => {
         const audioEl = remoteAudioRef.current;
         if (audioEl && event.streams[0]) {
+          audioEl.volume = 0.85;
           audioEl.srcObject = event.streams[0];
           audioEl.play().catch((playErr) => {
             console.warn('[CapVoiceOpenAI] Audio autoplay retry:', playErr);
@@ -503,6 +611,21 @@ export function CapVoiceOpenAI() {
       dc.onopen = () => {
         setIsConnected(true);
         setIsConnecting(false);
+
+        if (pushToTalkRef.current) {
+          sendRealtimeEvent({
+            type: 'session.update',
+            session: {
+              type: 'realtime',
+              audio: {
+                input: {
+                  noise_reduction: { type: 'far_field' },
+                  turn_detection: null,
+                },
+              },
+            },
+          });
+        }
 
         if (!greetingSentRef.current) {
           greetingSentRef.current = true;
@@ -591,15 +714,103 @@ export function CapVoiceOpenAI() {
    * Toggle local microphone mute without disconnecting the call.
    */
   const toggleMute = () => {
-    const stream = localStreamRef.current;
-    if (!stream) return;
-    const nextMuted = !isMuted;
-    stream.getAudioTracks().forEach((track) => {
-      track.enabled = !nextMuted;
-    });
+    const nextMuted = !isMutedRef.current;
+    isMutedRef.current = nextMuted;
     setIsMuted(nextMuted);
     if (nextMuted) {
       setIsUserSpeaking(false);
+    }
+    syncMicEnabled();
+  };
+
+  /**
+   * Interrupt Cap immediately and open the microphone cleanly without echo.
+   */
+  const interruptCap = () => {
+    clearEchoTimers();
+    audioPlayingRef.current = false;
+    sendRealtimeEvent({ type: 'response.cancel' });
+    sendRealtimeEvent({ type: 'output_audio_buffer.clear' });
+    sendRealtimeEvent({ type: 'input_audio_buffer.clear' });
+    setIsCapSpeaking(false);
+    echoGateActiveRef.current = false;
+    syncMicEnabled();
+  };
+
+  /**
+   * Toggle between Hands-Free Echo Shield and Push-to-Talk (100% immune to loud TVs).
+   */
+  const togglePushToTalk = () => {
+    const nextPtt = !pushToTalkRef.current;
+    pushToTalkRef.current = nextPtt;
+    setPushToTalk(nextPtt);
+    isPttActiveRef.current = false;
+    setIsPttActive(false);
+
+    if (isConnected) {
+      sendRealtimeEvent({
+        type: 'session.update',
+        session: {
+          type: 'realtime',
+          audio: {
+            input: {
+              noise_reduction: { type: 'far_field' },
+              turn_detection: nextPtt
+                ? null
+                : {
+                    type: 'server_vad',
+                    threshold: 0.8,
+                    prefix_padding_ms: 350,
+                    silence_duration_ms: 750,
+                    create_response: true,
+                    interrupt_response: false,
+                  },
+            },
+          },
+        },
+      });
+      sendRealtimeEvent({ type: 'input_audio_buffer.clear' });
+    }
+
+    syncMicEnabled();
+  };
+
+  /**
+   * Push-to-Talk press handler: stops Cap if speaking, clears buffer, opens mic.
+   */
+  const startPushToTalk = () => {
+    if (!isConnected || !pushToTalkRef.current || isMutedRef.current) return;
+    if (isPttActiveRef.current) return;
+
+    clearEchoTimers();
+    if (isCapSpeaking) {
+      sendRealtimeEvent({ type: 'response.cancel' });
+      sendRealtimeEvent({ type: 'output_audio_buffer.clear' });
+      setIsCapSpeaking(false);
+    }
+    sendRealtimeEvent({ type: 'input_audio_buffer.clear' });
+    echoGateActiveRef.current = false;
+    isPttActiveRef.current = true;
+    pttStartTimeRef.current = Date.now();
+    setIsPttActive(true);
+    setIsUserSpeaking(true);
+    syncMicEnabled();
+  };
+
+  /**
+   * Push-to-Talk release handler: closes mic immediately and commits spoken audio.
+   */
+  const stopPushToTalk = () => {
+    if (!isPttActiveRef.current) return;
+    const heldMs = Date.now() - pttStartTimeRef.current;
+    isPttActiveRef.current = false;
+    setIsPttActive(false);
+    setIsUserSpeaking(false);
+    syncMicEnabled();
+
+    if (isConnected && heldMs >= 250) {
+      sendRealtimeEvent({ type: 'input_audio_buffer.commit' });
+      sendRealtimeEvent({ type: 'response.create' });
     }
   };
 
@@ -710,16 +921,46 @@ export function CapVoiceOpenAI() {
                     ? activeToolLabel
                     : isMuted
                       ? 'Microphone muted'
-                      : isCapSpeaking
-                        ? 'Cap is speaking — interrupt anytime'
-                        : isUserSpeaking
-                          ? 'Listening to you...'
-                          : 'Live HD Voice • Listening'}
+                      : isPttActive
+                        ? 'Listening — release when done'
+                        : isCapSpeaking
+                          ? 'Cap is speaking (Echo Shield ON)'
+                          : pushToTalk
+                            ? 'Noisy Room Mode • Hold to speak'
+                            : isUserSpeaking
+                              ? 'Listening to you...'
+                              : 'Echo Shield ON • Listening'}
               </span>
             </div>
 
             {isConnected && (
               <div className="flex items-center gap-1.5 shrink-0">
+                {isCapSpeaking && !pushToTalk && (
+                  <button
+                    type="button"
+                    onClick={interruptCap}
+                    className="px-2 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-[11px] font-semibold transition-colors"
+                    aria-label="Interrupt Cap to speak"
+                  >
+                    Interrupt
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={togglePushToTalk}
+                  className={`px-2 py-1 rounded-lg border text-[11px] font-semibold transition-colors ${
+                    pushToTalk
+                      ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30'
+                      : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700'
+                  }`}
+                  title={
+                    pushToTalk
+                      ? 'Push-to-Talk ON (blocks loud TV/background noise). Click for hands-free Echo Shield.'
+                      : 'Hands-free Echo Shield ON. Click to switch to Push-to-Talk for loud TVs.'
+                  }
+                >
+                  {pushToTalk ? 'PTT ON' : 'TV Mode'}
+                </button>
                 <button
                   type="button"
                   onClick={toggleMute}
@@ -775,7 +1016,7 @@ export function CapVoiceOpenAI() {
                   'Instant DSCR, Cash Flow & ROI calculations',
                   'Live address lookup & rental comps',
                   'Keep low-rate 1st mortgages with 2nd-lien rescue',
-                  'Interrupt anytime — zero hold music',
+                  'Built-in echo & background noise cancellation',
                 ].map((item) => (
                   <div
                     key={item}
@@ -909,6 +1150,26 @@ export function CapVoiceOpenAI() {
             </div>
           ) : (
             <div className="space-y-2.5">
+              {/* Push-to-Talk Hold Button when TV / Noisy Room Mode is active */}
+              {pushToTalk && (
+                <button
+                  type="button"
+                  onPointerDown={startPushToTalk}
+                  onPointerUp={stopPushToTalk}
+                  onPointerLeave={stopPushToTalk}
+                  onPointerCancel={stopPushToTalk}
+                  disabled={isMuted}
+                  className={`w-full py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 select-none touch-none transition-all ${
+                    isPttActive
+                      ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/30 scale-[0.99]'
+                      : 'bg-gradient-to-r from-primary-600 to-cyan-600 hover:from-primary-500 hover:to-cyan-500 text-white shadow-md'
+                  } disabled:opacity-40 disabled:cursor-not-allowed`}
+                >
+                  <Mic className="w-4 h-4" />
+                  {isPttActive ? 'Listening... Release to Send' : 'Hold to Speak (TV & Noise Blocked)'}
+                </button>
+              )}
+
               {/* Quick-Type Input during active call (great for emails & exact street addresses) */}
               <form onSubmit={handleSendQuickText} className="flex items-center gap-2">
                 <input
@@ -932,7 +1193,9 @@ export function CapVoiceOpenAI() {
                 <span className="text-[11px] text-slate-400 truncate">
                   {leadCaptured
                     ? 'File sent to underwriting ✓'
-                    : 'Speak naturally — interrupt anytime'}
+                    : pushToTalk
+                      ? 'TV Mode active — hold button to talk'
+                      : 'Echo Shield active • Tap "TV Mode" if room is loud'}
                 </span>
                 <button
                   type="button"

@@ -182,16 +182,19 @@ export function buildCapRealtimeSessionConfig(model: string, voice: string = CAP
     instructions: getCapSystemPrompt(),
     audio: {
       input: {
+        noise_reduction: {
+          type: 'far_field' as const,
+        },
         transcription: {
           model: 'gpt-4o-mini-transcribe',
         },
         turn_detection: {
           type: 'server_vad' as const,
-          threshold: 0.6,
-          prefix_padding_ms: 300,
-          silence_duration_ms: 600,
+          threshold: 0.8,
+          prefix_padding_ms: 350,
+          silence_duration_ms: 750,
           create_response: true,
-          interrupt_response: true,
+          interrupt_response: false,
         },
       },
       output: {
