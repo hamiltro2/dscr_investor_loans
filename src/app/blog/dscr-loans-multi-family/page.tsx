@@ -10,7 +10,7 @@ export default function DSCRLoansMultiFamilyPage() {
     <>
       <ArticleSchema
         headline="DSCR Loans for Multi-Family Properties | 2-4 Unit Financing Guide 2026"
-        description="Get DSCR loans for multi-family properties. Finance duplexes, triplexes, and 4-plexes with higher income and better DSCR ratios. Rates from 5.5%."
+        description="Get DSCR loans for multi-family properties. Finance duplexes, triplexes, and 4-plexes with higher income and better DSCR ratios. Rates from 5.99%."
         datePublished="2024-10-04T00:00:00.000Z"
         dateModified="2026-01-05T00:00:00.000Z"
         author="Capital Bridge Solutions"

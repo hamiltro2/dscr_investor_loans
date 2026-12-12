@@ -11,7 +11,7 @@ export default function DSCRRatesPage() {
     <>
       <ArticleSchema
         headline="DSCR Loan Rates California 2026: Current Rates & Factors"
-        description="Current DSCR loan rates in California start as low as 5.5%. See rate tables by credit score, learn what affects your rate, and get the best pricing."
+        description="Current DSCR loan rates in California start as low as 5.99%. See rate tables by credit score, learn what affects your rate, and get the best pricing."
         datePublished="2024-09-24T00:00:00.000Z"
         dateModified="2026-01-05T00:00:00.000Z"
         author="Capital Bridge Solutions"
@@ -52,11 +52,11 @@ export default function DSCRRatesPage() {
             <div className="max-w-4xl mx-auto">
               <BlogImage
                 src="/DSCR-Loans-599.png"
-                alt="DSCR Loan Rates California 2026 - Current interest rates starting at 5.5% for investment property loans"
+                alt="DSCR Loan Rates California 2026 - Current interest rates starting at 5.99% for investment property loans"
                 width={1200}
                 height={630}
                 priority={true}
-                caption="DSCR Loan Rates from 5.5% - Get the best rates for your California investment property"
+                caption="DSCR Loan Rates from 5.99% - Get the best rates for your California investment property"
               />
 
               {/* California DSCR Hub Callout */}
@@ -87,7 +87,7 @@ export default function DSCRRatesPage() {
 
               <div className="prose prose-invert max-w-none">
                 <p className="text-xl text-gray-300 mb-8">
-                  DSCR loan rates in California currently start as low as 5.5%, influenced by factors like
+                  DSCR loan rates in California currently start as low as 5.99%, influenced by factors like
                   credit score, down payment, property type, and market conditions. This comprehensive guide breaks
                   down current rates, what affects your pricing, and strategies to secure the best possible rate
                   for your investment property in today's market.
@@ -100,7 +100,7 @@ export default function DSCRRatesPage() {
                   </h2>
                   <div className="grid md:grid-cols-3 gap-4">
                     <div className="text-center">
-                      <div className="text-3xl font-bold text-primary-400">5.5%</div>
+                      <div className="text-3xl font-bold text-primary-400">5.99%</div>
                       <p className="text-sm text-gray-300">Best Rate (760+ credit)</p>
                     </div>
                     <div className="text-center">
@@ -140,15 +140,15 @@ export default function DSCRRatesPage() {
                   <tbody className="text-gray-300">
                     <tr className="border-t border-gray-700">
                       <td className="py-4 px-6 font-semibold">760+</td>
-                      <td className="py-4 px-6 text-center">5.5%</td>
+                      <td className="py-4 px-6 text-center">5.99%</td>
                       <td className="py-4 px-6 text-center">5.75%</td>
-                      <td className="py-4 px-6 text-center">5.50%</td>
+                      <td className="py-4 px-6 text-center">5.99%</td>
                       <td className="py-4 px-6 text-center text-green-400">Best Pricing</td>
                     </tr>
                     <tr className="border-t border-gray-700 bg-dark-700/30">
                       <td className="py-4 px-6 font-semibold">740-759</td>
                       <td className="py-4 px-6 text-center">6.25%</td>
-                      <td className="py-4 px-6 text-center">5.5%</td>
+                      <td className="py-4 px-6 text-center">5.99%</td>
                       <td className="py-4 px-6 text-center">5.75%</td>
                       <td className="py-4 px-6 text-center">+0.25%</td>
                     </tr>
@@ -156,7 +156,7 @@ export default function DSCRRatesPage() {
                       <td className="py-4 px-6 font-semibold">720-739</td>
                       <td className="py-4 px-6 text-center">6.50%</td>
                       <td className="py-4 px-6 text-center">6.25%</td>
-                      <td className="py-4 px-6 text-center">5.5%</td>
+                      <td className="py-4 px-6 text-center">5.99%</td>
                       <td className="py-4 px-6 text-center">+0.50%</td>
                     </tr>
                     <tr className="border-t border-gray-700 bg-dark-700/30">

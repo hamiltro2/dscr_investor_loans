@@ -151,7 +151,7 @@ export default function CaliforniaMarkets() {
             <p className="text-sm text-gray-400 mt-2">Statewide median for investment properties</p>
           </div>
           <div className="text-center">
-            <div className="text-4xl font-bold text-primary-400 mb-2">5.5%</div>
+            <div className="text-4xl font-bold text-primary-400 mb-2">5.99%</div>
             <div className="text-gray-300">Average Rental Yield</div>
             <p className="text-sm text-gray-400 mt-2">Gross rental yield across all CA markets</p>
           </div>

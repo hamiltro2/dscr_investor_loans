@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { MapPin, TrendingUp, Home, Calculator } from '@/components/icons';
 
 export const metadata: Metadata = {
-  title: 'Santa Clara DSCR Loans - Silicon Valley Tech Hub Properties | 5.5%',
+  title: 'Santa Clara DSCR Loans - Silicon Valley Tech Hub Properties | 5.99%',
   description: 'Santa Clara DSCR loans for rental properties. No tax returns required. Median home: $1.3M, Avg rent: $4,100. Finance Silicon Valley tech corridor investments. Call (949) 339-3555.',
   openGraph: {
     title: 'Santa Clara DSCR Loans - Silicon Valley Investment Financing',
-    description: 'Finance Santa Clara rental properties with no income verification. Heart of Silicon Valley. Rates from 5.5%.',
+    description: 'Finance Santa Clara rental properties with no income verification. Heart of Silicon Valley. Rates from 5.99%.',
   },
 };
 
@@ -51,7 +51,7 @@ export default function SantaClaraDSCRLoansPage() {
             <div className="text-sm text-gray-400">Typical DSCR</div>
           </div>
           <div className="bg-dark-900/50 rounded-xl p-5 text-center border border-primary-600/20">
-            <div className="text-3xl font-bold text-primary-400 mb-1">5.5%</div>
+            <div className="text-3xl font-bold text-primary-400 mb-1">5.99%</div>
             <div className="text-sm text-gray-400">Starting Rate</div>
           </div>
           <div className="bg-dark-900/50 rounded-xl p-5 text-center border border-primary-600/20">
@@ -279,7 +279,7 @@ export default function SantaClaraDSCRLoansPage() {
                 <a href="tel:+19493393555" className="btn-secondary text-lg px-8 py-4">Call (949) 339-3555</a>
               </div>
               <p className="text-sm text-gray-400 mt-6">
-                5-7 day closings available • $75K-$30M loan amounts • Rates from 5.5% • No income verification
+                5-7 day closings available • $75K-$30M loan amounts • Rates from 5.99% • No income verification
               </p>
             </div>
           </section>
@@ -291,7 +291,7 @@ export default function SantaClaraDSCRLoansPage() {
           '@context': 'https://schema.org',
           '@type': 'LocalBusiness',
           name: 'Capital Bridge Solutions - Santa Clara DSCR Loans',
-          description: 'DSCR loans for Santa Clara investment properties in Silicon Valley. Perfect for tech workers. Rates from 5.5%.',
+          description: 'DSCR loans for Santa Clara investment properties in Silicon Valley. Perfect for tech workers. Rates from 5.99%.',
           areaServed: {
             '@type': 'City',
             name: 'Santa Clara',

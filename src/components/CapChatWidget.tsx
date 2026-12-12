@@ -69,6 +69,7 @@ const SIZE_CONSTRAINTS = {
  */
 const WIDGET_EVENTS = {
   OPEN_CHAT: 'openChatWidget',
+  OPEN_VOICE: 'openChatWidgetVoice',
   SWITCH_TO_TEXT: 'switchToTextChat',
   START_LEAD_CAPTURE: 'startLeadCapture',
 } as const;
@@ -116,6 +117,20 @@ export function CapChatWidget(): JSX.Element {
       window.gtag('event', 'chat_widget_opened', {
         event_category: 'engagement',
         event_label: 'external_trigger',
+      });
+    }
+  }, []);
+
+  /**
+   * Handle external voice-mode open requests (e.g., navbar quick-call menu)
+   */
+  const handleOpenVoice = useCallback(() => {
+    setMode('voice');
+    setIsOpen(true);
+    if (typeof window !== 'undefined' && window.gtag) {
+      window.gtag('event', 'chat_widget_opened', {
+        event_category: 'engagement',
+        event_label: 'external_voice_trigger',
       });
     }
   }, []);
@@ -171,6 +186,7 @@ export function CapChatWidget(): JSX.Element {
    */
   useEffect(() => {
     window.addEventListener(WIDGET_EVENTS.OPEN_CHAT, handleOpenChat);
+    window.addEventListener(WIDGET_EVENTS.OPEN_VOICE, handleOpenVoice);
     window.addEventListener(WIDGET_EVENTS.SWITCH_TO_TEXT, handleSwitchToText);
 
     // Support deep-links such as /?chat=open or /?chat=voice
@@ -185,9 +201,10 @@ export function CapChatWidget(): JSX.Element {
     
     return () => {
       window.removeEventListener(WIDGET_EVENTS.OPEN_CHAT, handleOpenChat);
+      window.removeEventListener(WIDGET_EVENTS.OPEN_VOICE, handleOpenVoice);
       window.removeEventListener(WIDGET_EVENTS.SWITCH_TO_TEXT, handleSwitchToText);
     };
-  }, [handleOpenChat, handleSwitchToText]);
+  }, [handleOpenChat, handleOpenVoice, handleSwitchToText]);
 
   // ============================================================================
   // Resize Logic with Constraints

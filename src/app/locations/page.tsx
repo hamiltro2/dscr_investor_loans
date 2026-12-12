@@ -4,7 +4,7 @@ import { MapPin, TrendingUp, Home, DollarSign } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'California DSCR Loans by City - Bay Area & SoCal | Capital Bridge',
-  description: 'DSCR loans in Los Angeles, San Diego, San Francisco, San Jose, Santa Clara, Oakland & all California cities. No tax returns. Rates from 5.5%. Call (949) 339-3555.',
+  description: 'DSCR loans in Los Angeles, San Diego, San Francisco, San Jose, Santa Clara, Oakland & all California cities. No tax returns. Rates from 5.99%. Call (949) 339-3555.',
   openGraph: {
     title: 'California DSCR Loans - All Major Cities',
     description: 'Finance investment properties across California. Bay Area, Southern California, and beyond.',
@@ -164,7 +164,7 @@ export default function LocationsPage() {
             <div className="text-sm text-gray-400">Monthly Searches</div>
           </div>
           <div className="bg-dark-900/50 rounded-xl p-5 text-center border border-primary-600/20">
-            <div className="text-3xl font-bold text-primary-400 mb-1">5.5%</div>
+            <div className="text-3xl font-bold text-primary-400 mb-1">5.99%</div>
             <div className="text-sm text-gray-400">Starting Rate</div>
           </div>
           <div className="bg-dark-900/50 rounded-xl p-5 text-center border border-primary-600/20">
@@ -211,7 +211,7 @@ export default function LocationsPage() {
                     </div>
                     <div>
                       <div className="text-xs text-gray-400">Rate From</div>
-                      <div className="text-primary-400 font-semibold">5.5%</div>
+                      <div className="text-primary-400 font-semibold">5.99%</div>
                     </div>
                   </div>
                 </div>

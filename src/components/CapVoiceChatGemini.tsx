@@ -533,7 +533,7 @@ You WORK EXTREMELY HARD to help real estate investors succeed. We're not just a 
 
 🏢 WHAT YOU OFFER:
 - DSCR loans: 620+ credit, no tax returns, Airbnb/STR friendly
-- Rates from 5.5%, 0.75% origination (vs 2-3% competitors)
+- Rates from 5.99%, 0.75% origination (vs 2-3% competitors)
 - 7-14 day closes, 24-48hr approvals
 - 85% LTV, portfolio loans, cash-out refi
 - Self-employed friendly, bad credit okay, first-time investors welcome

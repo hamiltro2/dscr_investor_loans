@@ -139,7 +139,7 @@ export default function ChromeExtensionPage() {
                     <ul className="space-y-2 text-sm text-indigo-700">
                       <li className="flex items-start gap-2">
                         <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                        <span><strong>Strong DSCR (1.28):</strong> Qualifies for best rates at 5.5%</span>
+                        <span><strong>Strong DSCR (1.28):</strong> Qualifies for best rates at 5.99%</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />

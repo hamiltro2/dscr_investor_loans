@@ -4,7 +4,7 @@ import { ArrowRight, MessageCircle, Sparkles, Brain, Zap, Shield, Clock, CheckCi
 
 export const metadata: Metadata = {
   title: 'Meet Cap - AI DSCR Loan Expert | Capital Bridge Solutions',
-  description: 'Chat with Cap, our AI-powered DSCR loan expert. Get instant answers about rates (from 5.5%), requirements (620+ credit), and qualification. Available 24/7 with 106+ expert articles of knowledge.',
+  description: 'Chat with Cap, our AI-powered DSCR loan expert. Get instant answers about rates (from 5.99%), requirements (620+ credit), and qualification. Available 24/7 with 106+ expert articles of knowledge.',
   keywords: 'DSCR loan AI, DSCR chatbot, AI loan assistant, DSCR loan questions, automated loan advice, 24/7 loan help, AI mortgage advisor',
   openGraph: {
     title: 'Meet Cap - AI DSCR Loan Expert',
@@ -142,7 +142,7 @@ export default function CapPage() {
               },
               {
                 title: 'Rates & Terms',
-                items: ['Current rates (from 5.5%)', 'Only 0.75% origination', 'Up to 85% LTV', '7-14 day closes'],
+                items: ['Current rates (from 5.99%)', 'Only 0.75% origination', 'Up to 85% LTV', '7-14 day closes'],
               },
               {
                 title: 'State-Specific Info',

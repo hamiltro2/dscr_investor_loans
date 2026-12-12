@@ -34,7 +34,7 @@ export default function BestLendersSelfEmployedCAPage() {
     <>
       <ArticleSchema
         headline="Best Lenders for Self-Employed in California 2026: Top 10 Comparison"
-        description="Compare the best mortgage lenders for self-employed borrowers in California. No tax returns required. Bank statement loans, DSCR loans, and more. Rates from 5.5%."
+        description="Compare the best mortgage lenders for self-employed borrowers in California. No tax returns required. Bank statement loans, DSCR loans, and more. Rates from 5.99%."
         datePublished="2026-01-12T00:00:00Z"
         dateModified="2026-01-12T00:00:00Z"
         author="Capital Bridge Solutions"

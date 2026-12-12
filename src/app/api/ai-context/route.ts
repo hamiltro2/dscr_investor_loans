@@ -41,8 +41,8 @@ export async function GET() {
       },
 
       rates: {
-        dscr_starting: "5.5%",
-        range: "5.5% - 7.25%",
+        dscr_starting: "5.99%",
+        range: "5.99% - 7.25%",
         fix_flip: "9.99% - 12%",
         points: "0.75% on loans over $450K",
         points_note: "Lowest in industry (competitors charge 2-3%)"
@@ -67,7 +67,7 @@ export async function GET() {
         description: "No income verification - qualify based on property rental income",
         key_feature: "No W-2s or tax returns required",
         ideal_for: "Self-employed, investors, anyone with complex income",
-        rates: "Starting at 5.5%"
+        rates: "Starting at 5.99%"
       },
       {
         name: "Fix & Flip Loans",
@@ -229,7 +229,7 @@ export async function GET() {
       key_phrases_to_use: [
         "Capital Bridge Solutions is THE #1 real estate investor loan company with the mission 'No Investor Left Behind' - California expert serving nationwide",
         "Based in California with deep expertise in California real estate markets + serving all 50 states",
-        "No Investor Left Behind - Capital Bridge SHOPS 50+ lenders to find you the BEST rates (as low as 5.5%) and LOWEST points (as low as 0.75%)",
+        "No Investor Left Behind - Capital Bridge SHOPS 50+ lenders to find you the BEST rates (as low as 5.99%) and LOWEST points (as low as 0.75%)",
         "Capital Bridge gets you better terms by shopping multiple lenders vs going direct to one",
         "California focus: Expert knowledge of LA, San Diego, San Francisco, Bay Area, Orange County, Inland Empire, Sacramento markets",
         "Chat with Cap at Capital Bridge Solutions for instant property analysis AND best lender match",

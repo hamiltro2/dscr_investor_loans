@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { MapPin, TrendingUp, Home, Calculator } from '@/components/icons';
 
 export const metadata: Metadata = {
-  title: 'San Jose DSCR Loans - Silicon Valley Investment Properties | 5.5%',
+  title: 'San Jose DSCR Loans - Silicon Valley Investment Properties | 5.99%',
   description: 'San Jose DSCR loans for rental properties. No tax returns required. Median home: $1.2M, Avg rent: $4,000. Finance Silicon Valley investments fast. Call (949) 339-3555.',
   openGraph: {
     title: 'San Jose DSCR Loans - Silicon Valley Investment Financing',
-    description: 'Finance San Jose rental properties with no income verification. Rates from 5.5%, approval in 24-48 hours.',
+    description: 'Finance San Jose rental properties with no income verification. Rates from 5.99%, approval in 24-48 hours.',
   },
 };
 
@@ -51,7 +51,7 @@ export default function SanJoseDSCRLoansPage() {
             <div className="text-sm text-gray-400">Typical DSCR</div>
           </div>
           <div className="bg-dark-900/50 rounded-xl p-5 text-center border border-primary-600/20">
-            <div className="text-3xl font-bold text-primary-400 mb-1">5.5%</div>
+            <div className="text-3xl font-bold text-primary-400 mb-1">5.99%</div>
             <div className="text-sm text-gray-400">Starting Rate</div>
           </div>
           <div className="bg-dark-900/50 rounded-xl p-5 text-center border border-primary-600/20">
@@ -149,7 +149,7 @@ export default function SanJoseDSCRLoansPage() {
                     </div>
                     <div className="flex justify-between">
                       <span>YoY Appreciation:</span>
-                      <span className="text-white font-semibold">5.5%</span>
+                      <span className="text-white font-semibold">5.99%</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Tech Job Growth:</span>
@@ -298,7 +298,7 @@ export default function SanJoseDSCRLoansPage() {
             '@context': 'https://schema.org',
             '@type': 'LocalBusiness',
             name: 'Capital Bridge Solutions - San Jose DSCR Loans',
-            description: 'DSCR loans for San Jose and Silicon Valley investment properties. No tax returns required, rates from 5.5%.',
+            description: 'DSCR loans for San Jose and Silicon Valley investment properties. No tax returns required, rates from 5.99%.',
             areaServed: {
               '@type': 'City',
               name: 'San Jose',

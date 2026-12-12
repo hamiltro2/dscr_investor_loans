@@ -54,7 +54,7 @@ export default function WhatIsGoodDSCRRatioPage() {
                   rating: 'Excellent',
                   details: 'Strong cash flow cushion. Qualifies easily with top-tier rates and minimal documentation.',
                   approval: '95%',
-                  rate: '5.5-6.49%',
+                  rate: '5.99-6.49%',
                   color: 'green',
                   example: '$4,200 rent ÷ $3,000 debt = 1.40'
                 },
@@ -195,7 +195,7 @@ export default function WhatIsGoodDSCRRatioPage() {
                     <ul className="space-y-2 text-sm">
                       <li className="flex items-start gap-2">
                         <span className="text-primary-400 mt-0.5">✓</span>
-                        <span>Best interest rates (5.5-6.99%)</span>
+                        <span>Best interest rates (5.99-6.99%)</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-primary-400 mt-0.5">✓</span>

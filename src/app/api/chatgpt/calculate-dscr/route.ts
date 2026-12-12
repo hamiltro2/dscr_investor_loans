@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
       }
     } else if (dscr >= 1.25) {
       recommendations.push('Excellent property! Consider locking in your rate today.');
-      recommendations.push('This DSCR qualifies you for the best rates (5.5%+).');
+      recommendations.push('This DSCR qualifies you for the best rates (5.99%+).');
     } else if (dscr >= 1.0) {
       recommendations.push('Solid property. Ensure you have 6+ months reserves.');
       recommendations.push('Consider property improvements to increase rent.');
@@ -180,7 +180,7 @@ export async function POST(req: NextRequest) {
         min_credit_score: 640,
         max_ltv: dscr >= 1.15 ? '80%' : dscr >= 1.0 ? '75%' : '70%',
         estimated_rate_range: dscr >= 1.25
-          ? '5.5% - 6.99%'
+          ? '5.99% - 6.99%'
           : dscr >= 1.0
             ? '6.50% - 7.50%'
             : '7.00% - 8.00%',

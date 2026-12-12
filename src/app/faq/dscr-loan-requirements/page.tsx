@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle, XCircle } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'DSCR Loan Requirements 2026: Complete Checklist | Capital Bridge',
-  description: '620 credit minimum, 20-25% down, no tax returns. Complete DSCR loan requirements checklist. Get pre-approved in 24-48 hours with rates starting at 5.5%.',
+  description: '620 credit minimum, 20-25% down, no tax returns. Complete DSCR loan requirements checklist. Get pre-approved in 24-48 hours with rates starting at 5.99%.',
 };
 
 export default function DSCRLoanRequirementsPage() {
@@ -43,7 +43,7 @@ export default function DSCRLoanRequirementsPage() {
                   title: 'Credit Score',
                   required: '620 minimum',
                   ideal: '640+ for best rates',
-                  details: 'Lower scores available case-by-case. 700+ qualifies for lowest rates (5.5%)'
+                  details: 'Lower scores available case-by-case. 700+ qualifies for lowest rates (5.99%)'
                 },
                 {
                   title: 'Down Payment',
@@ -295,7 +295,7 @@ export default function DSCRLoanRequirementsPage() {
               name: 'What are DSCR loan requirements?',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'DSCR loan requirements: 620+ credit score, 20-25% down payment, 1.0+ DSCR ratio, investment property only. NO tax returns, W-2s, or income verification required. Loan amounts from $75,000 to $30,000,000. Approval in 24-48 hours, close in 7-14 days. Property must be 1-4 unit residential (single-family, multi-family, condo, townhome). Rates start at 5.5% for qualified borrowers.'
+                text: 'DSCR loan requirements: 620+ credit score, 20-25% down payment, 1.0+ DSCR ratio, investment property only. NO tax returns, W-2s, or income verification required. Loan amounts from $75,000 to $30,000,000. Approval in 24-48 hours, close in 7-14 days. Property must be 1-4 unit residential (single-family, multi-family, condo, townhome). Rates start at 5.99% for qualified borrowers.'
               }
             }
           })

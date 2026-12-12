@@ -943,7 +943,7 @@ export default function BestDSCRLendersCaliforniaPage() {
               <div className="bg-dark-800 border border-primary-500/20 rounded-xl p-6">
                 <h3 className="text-xl font-bold text-white mb-4">Who has the lowest DSCR loan rates in California?</h3>
                 <p className="text-gray-400 mb-4">
-                  As of January 2026, the lowest DSCR loan rates in California start at <strong className="text-green-400">5.5%</strong> for
+                  As of January 2026, the lowest DSCR loan rates in California start at <strong className="text-green-400">5.99%</strong> for
                   well-qualified borrowers (720+ credit, 25%+ down, 1.25+ DSCR). Capital Bridge Solutions and Visio Lending consistently
                   offer the most competitive rates.
                 </p>

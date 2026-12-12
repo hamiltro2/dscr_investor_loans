@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { MapPin, TrendingUp, Home, Calculator } from '@/components/icons';
 
 export const metadata: Metadata = {
-  title: 'Palo Alto DSCR Loans - Stanford Area Investment Properties | 5.5%',
+  title: 'Palo Alto DSCR Loans - Stanford Area Investment Properties | 5.99%',
   description: 'Palo Alto DSCR loans for rental properties near Stanford University. No tax returns required. Median home: $2.8M, Avg rent: $6,500. Silicon Valley birthplace. Call (949) 339-3555.',
   openGraph: {
     title: 'Palo Alto DSCR Loans - Stanford & Silicon Valley Investment Financing',
@@ -51,7 +51,7 @@ export default function PaloAltoDSCRLoansPage() {
             <div className="text-sm text-gray-400">Typical DSCR</div>
           </div>
           <div className="bg-dark-900/50 rounded-xl p-5 text-center border border-primary-600/20">
-            <div className="text-3xl font-bold text-primary-400 mb-1">5.5%</div>
+            <div className="text-3xl font-bold text-primary-400 mb-1">5.99%</div>
             <div className="text-sm text-gray-400">Starting Rate</div>
           </div>
           <div className="bg-dark-900/50 rounded-xl p-5 text-center border border-primary-600/20">

@@ -21,7 +21,7 @@ export default function BestLendersSelfEmployedRedditPage() {
       reason: "DSCR loans without tax returns. Perfect for self-employed investors.",
       creditMin: 640,
       downPayment: "20%",
-      ratesFrom: "5.5%",
+      ratesFrom: "5.99%",
       pros: ["No tax returns needed", "Fast approval (24-48 hours)", "California focused", "Investment properties OK"],
       cons: ["Primarily investment properties", "Higher rates than conventional"],
       redditQuote: "Used them for my rental property. Approved in 2 days without showing tax returns. 10/10 would recommend."
@@ -79,7 +79,7 @@ export default function BestLendersSelfEmployedRedditPage() {
     },
     {
       q: "Will the rates be crazy high?",
-      a: "Rates are typically 0.5-2% higher than conventional loans. For example, if conventional rates are 6.5%, you might pay 7-8% for a bank statement loan. DSCR loans range from 5.5-8% depending on credit and down payment. Not cheap, but way better than hard money (10-14%)."
+      a: "Rates are typically 0.5-2% higher than conventional loans. For example, if conventional rates are 6.5%, you might pay 7-8% for a bank statement loan. DSCR loans range from 5.99-8% depending on credit and down payment. Not cheap, but way better than hard money (10-14%)."
     },
     {
       q: "What if I've been self-employed for less than 2 years?",
@@ -139,7 +139,7 @@ export default function BestLendersSelfEmployedRedditPage() {
     <>
       <ArticleSchema
         headline="Best Lenders for Self-Employed (Reddit Recommendations & Real Reviews)"
-        description="Real Reddit recommendations for self-employed mortgage lenders. Bank statement loans, DSCR loans, and no-doc options that actually work. Rates from 5.5%."
+        description="Real Reddit recommendations for self-employed mortgage lenders. Bank statement loans, DSCR loans, and no-doc options that actually work. Rates from 5.99%."
         datePublished="2026-01-12T00:00:00Z"
         dateModified="2026-01-12T00:00:00Z"
         author="Capital Bridge Solutions"
@@ -240,7 +240,7 @@ export default function BestLendersSelfEmployedRedditPage() {
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle className="w-5 h-5 text-emerald-400 mt-1 flex-shrink-0" />
-                <span><strong className="text-white">Rates:</strong> 5.5-8% depending on credit, down payment, and loan type</span>
+                <span><strong className="text-white">Rates:</strong> 5.99-8% depending on credit, down payment, and loan type</span>
               </li>
             </ul>
           </div>

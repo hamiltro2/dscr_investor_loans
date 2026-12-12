@@ -263,7 +263,7 @@ export default function Article() {
 
           <h3>Capital Bridge Solutions Section 8 DSCR Loans</h3>
           <ul>
-            <li>Rates from 5.5%</li>
+            <li>Rates from 5.99%</li>
             <li>75-80% LTV (20-25% down)</li>
             <li>1.0+ DSCR minimum</li>
             <li>620+ credit score</li>

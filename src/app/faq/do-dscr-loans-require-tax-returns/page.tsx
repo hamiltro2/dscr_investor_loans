@@ -4,7 +4,7 @@ import { ArrowLeft, XCircle, CheckCircle } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Do DSCR Loans Require Tax Returns? NO! | Capital Bridge Solutions',
-  description: 'No! DSCR loans do NOT require tax returns, W-2s, or income verification. Qualify based on property income only. Perfect for self-employed with 620 credit, 5.5% rates.',
+  description: 'No! DSCR loans do NOT require tax returns, W-2s, or income verification. Qualify based on property income only. Perfect for self-employed with 620 credit, 5.99% rates.',
 };
 
 export default function DoDSCRLoansRequireTaxReturnsPage() {

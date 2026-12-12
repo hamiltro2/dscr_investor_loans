@@ -157,7 +157,7 @@ export default function InlandEmpireDSCRPage() {
                 </p>
 
                 <p className="text-xl text-gray-400 mb-8 max-w-3xl mx-auto">
-                  DSCR ratios of <span className="text-emerald-400 font-semibold">1.30-1.48</span> • Entry from <span className="text-emerald-400 font-semibold">$420K</span> • Rates from <span className="text-primary-400 font-semibold">5.5%</span>
+                  DSCR ratios of <span className="text-emerald-400 font-semibold">1.30-1.48</span> • Entry from <span className="text-emerald-400 font-semibold">$420K</span> • Rates from <span className="text-primary-400 font-semibold">5.99%</span>
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

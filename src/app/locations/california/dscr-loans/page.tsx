@@ -49,7 +49,7 @@ export default function CaliforniaDSCRLoansPage() {
 
                 <p className="text-xl text-gray-400 mb-8 max-w-3xl mx-auto">
                   No tax returns. No W-2s. No pay stubs. Qualify based on rental income alone.
-                  <span className="text-primary-400 font-semibold"> Rates from 5.5%</span> • Close in 10-15 days
+                  <span className="text-primary-400 font-semibold"> Rates from 5.99%</span> • Close in 10-15 days
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
@@ -132,7 +132,7 @@ export default function CaliforniaDSCRLoansPage() {
           <div className="container">
             <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
               <div className="text-center">
-                <div className="text-4xl font-bold text-primary-400 mb-2">5.5%</div>
+                <div className="text-4xl font-bold text-primary-400 mb-2">5.99%</div>
                 <div className="text-gray-400 text-sm">Rates Starting At</div>
               </div>
               <div className="text-center">

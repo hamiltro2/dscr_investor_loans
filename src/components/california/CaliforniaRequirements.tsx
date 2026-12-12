@@ -21,7 +21,7 @@ const requirements = [
     details: [
       '640-679: Higher rates, limited programs',
       '680-719: Good rates, most programs available',
-      '720+: Best rates (5.5-6.75%)',
+      '720+: Best rates (5.99-6.75%)',
       'Recent late payments OK if explained'
     ]
   },

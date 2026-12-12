@@ -38,7 +38,7 @@ export default function FinancialProductSchema() {
             'unitText': 'percent interest rate starting'
           }
         },
-        'feesAndCommissionsSpecification': 'Starting rates from 5.50% interest. Minimum credit score of 620 required, with flexible options down to 500 on refinances. Down payments start at 15-20% on purchases.',
+        'feesAndCommissionsSpecification': 'Starting rates from 5.99% interest. Minimum credit score of 620 required, with flexible options down to 500 on refinances. Down payments start at 15-20% on purchases.',
         'interestRate': {
           '@type': 'QuantitativeValue',
           'minValue': 5.50,

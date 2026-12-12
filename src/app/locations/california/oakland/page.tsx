@@ -34,7 +34,7 @@ export default function OaklandDSCRPage() {
 
             <p className="text-2xl text-gray-300 mb-4">East Bay Value + Bay Area Upside</p>
             <p className="text-xl text-gray-400 mb-8">
-              Median <span className="text-primary-400 font-semibold">$750K</span> • DSCR <span className="text-primary-400 font-semibold">1.15</span> • Rates from <span className="text-primary-400 font-semibold">5.5%</span>
+              Median <span className="text-primary-400 font-semibold">$750K</span> • DSCR <span className="text-primary-400 font-semibold">1.15</span> • Rates from <span className="text-primary-400 font-semibold">5.99%</span>
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

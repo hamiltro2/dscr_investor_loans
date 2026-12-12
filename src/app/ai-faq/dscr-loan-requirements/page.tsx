@@ -127,7 +127,7 @@ export default function DSCRLoanRequirements() {
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-gray-200">740+</span>
-                  <span className="text-primary-400">Best rates (starting 5.5%)</span>
+                  <span className="text-primary-400">Best rates (starting 5.99%)</span>
                 </div>
               </div>
             </div>

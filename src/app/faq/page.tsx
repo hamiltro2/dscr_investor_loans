@@ -109,7 +109,7 @@ export default function FAQIndexPage() {
           {/* Quick Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-12">
             <div className="bg-dark-800/50 rounded-xl p-4 border border-dark-700">
-              <div className="text-3xl font-bold text-primary-400 mb-1">5.5%</div>
+              <div className="text-3xl font-bold text-primary-400 mb-1">5.99%</div>
               <div className="text-sm text-gray-400">Starting Rate</div>
             </div>
             <div className="bg-dark-800/50 rounded-xl p-4 border border-dark-700">
@@ -178,7 +178,7 @@ export default function FAQIndexPage() {
             </h3>
             <p className="text-gray-300 mb-6 max-w-2xl mx-auto">
               Talk to our AI loan companion Cap or speak with a loan specialist.
-              Get pre-approved in 24-48 hours with rates starting at 5.5%.
+              Get pre-approved in 24-48 hours with rates starting at 5.99%.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link

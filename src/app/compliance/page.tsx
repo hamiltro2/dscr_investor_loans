@@ -25,7 +25,7 @@ export default function CompliancePage() {
         <div className="bg-dark-800/50 backdrop-blur-sm rounded-xl p-8 border border-primary-500/20 mb-8">
           <h2 className="text-2xl font-semibold text-white mb-4">Rate Disclosure</h2>
           <p className="text-gray-300 mb-4">
-            *Advertised rates starting at 5.5% APR are based on the following assumptions:
+            *Advertised rates starting at 5.99% APR are based on the following assumptions:
           </p>
           <ul className="list-disc list-inside text-gray-300 space-y-2 ml-4">
             <li>Minimum 760 credit score</li>

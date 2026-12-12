@@ -22,7 +22,7 @@ export default function AboutPage() {
     },
     {
       q: "What are your starting rates, loan amounts, and typical closing times?",
-      a: "Our interest rates start from 5.5% with closing points as low as 0.75% on loans over $450,000 (well below the typical lender fee of 2-3%). Our loan range is the widest in the industry, starting from $75,000 up to $30,000,000. Pre-approvals are completed in 24-48 hours, and we close in an average of 10 days."
+      a: "Our interest rates start from 5.99% with closing points as low as 0.75% on loans over $450,000 (well below the typical lender fee of 2-3%). Our loan range is the widest in the industry, starting from $75,000 up to $30,000,000. Pre-approvals are completed in 24-48 hours, and we close in an average of 10 days."
     }
   ];
 
@@ -100,7 +100,7 @@ export default function AboutPage() {
                 </li>
                 <li className="flex items-start">
                   <span className="text-primary-400 mr-2">✓</span>
-                  Competitive rates - Starting from 5.5%
+                  Competitive rates - Starting from 5.99%
                 </li>
                 <li className="flex items-start">
                   <span className="text-primary-400 mr-2">✓</span>

@@ -181,13 +181,13 @@ export function FAQ() {
 
             <div className="bg-dark-800/50 border border-primary-500/20 rounded-xl p-6">
               <h3 className="text-xl font-bold text-white mb-3">
-                Q: What's the real difference between 5.5% and 7.75% rates?
+                Q: What's the real difference between 5.99% and 7.75% rates?
               </h3>
               <p className="text-gray-300 mb-2">
                 <strong>A:</strong> On a $500K loan:
               </p>
               <ul className="text-gray-300 ml-6 space-y-1">
-                <li>• <strong className="text-emerald-400">5.5%</strong> = $2,992/month</li>
+                <li>• <strong className="text-emerald-400">5.99%</strong> = $2,992/month</li>
                 <li>• <strong>7.75%</strong> = $3,587/month</li>
                 <li>• <strong className="text-emerald-400">Difference: $595/month or $7,140/year</strong></li>
               </ul>

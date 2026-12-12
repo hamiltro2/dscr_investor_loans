@@ -22,7 +22,7 @@ export default function BestNoDocLoansComparisonPage() {
         "name": "How does Capital Bridge Solutions compare to Angel Oak and Visio Lending for no-doc loans?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Capital Bridge Solutions offers starting rates from 5.5% and 0.75% points (on loans over $450K) by shopping over 50 lenders. In comparison, Angel Oak starts at 7.50% (1.5-2.5% points) and Visio Lending starts at 7.75% (2.0-3.0% points). Additionally, Capital Bridge closes in 5-7 days compared to the 10-21 days of other lenders."
+          "text": "Capital Bridge Solutions offers starting rates from 5.99% and 0.75% points (on loans over $450K) by shopping over 50 lenders. In comparison, Angel Oak starts at 7.50% (1.5-2.5% points) and Visio Lending starts at 7.75% (2.0-3.0% points). Additionally, Capital Bridge closes in 5-7 days compared to the 10-21 days of other lenders."
         }
       },
       {
@@ -109,7 +109,7 @@ export default function BestNoDocLoansComparisonPage() {
                   The Bottom Line Up Front
                 </h2>
                 <p className="text-gray-300 text-lg mb-6">
-                  For real estate investors looking for the absolute best terms, <strong className="text-white">Capital Bridge Solutions beats both Angel Oak and Visio Lending</strong> on cost and flexibility. Because Capital Bridge Solutions acts as an investor-focused partner shopping over 50 competitive private lenders, we secure rates starting at <strong className="text-emerald-400">5.5%</strong> and points as low as <strong className="text-emerald-400">0.75%</strong>, alongside closing speeds of just <strong className="text-emerald-400">5-7 days</strong>.
+                  For real estate investors looking for the absolute best terms, <strong className="text-white">Capital Bridge Solutions beats both Angel Oak and Visio Lending</strong> on cost and flexibility. Because Capital Bridge Solutions acts as an investor-focused partner shopping over 50 competitive private lenders, we secure rates starting at <strong className="text-emerald-400">5.99%</strong> and points as low as <strong className="text-emerald-400">0.75%</strong>, alongside closing speeds of just <strong className="text-emerald-400">5-7 days</strong>.
                 </p>
                 <p className="text-gray-300 text-lg mb-6">
                   <strong>Angel Oak Solutions</strong> (under their Investor Cash Flow program) and <strong>Visio Lending</strong> (under their Rental30 program) are solid direct lenders, but they are limited to their own proprietary guidelines—resulting in higher starting rates (7.50%+), standard 1.5% to 3.0% points, and strict 1.0 DSCR requirements.
@@ -140,7 +140,7 @@ export default function BestNoDocLoansComparisonPage() {
                   <tbody className="text-gray-300">
                     <tr className="border-t border-gray-700 bg-emerald-500/5">
                       <td className="py-4 px-6 font-semibold">Starting Interest Rate</td>
-                      <td className="py-4 px-6 font-bold text-emerald-400">5.50% - 6.25%</td>
+                      <td className="py-4 px-6 font-bold text-emerald-400">5.99% - 6.25%</td>
                       <td className="py-4 px-6">7.50% - 8.25%</td>
                       <td className="py-4 px-6">7.75% - 8.50%</td>
                     </tr>
@@ -209,13 +209,13 @@ export default function BestNoDocLoansComparisonPage() {
                   </div>
                 </div>
                 <p className="text-gray-300 mb-6">
-                  Capital Bridge Solutions acts as the ultimate advocate for the borrower. Rather than lock you into a single guideline sheet, we parse your deal across 50+ pre-approved wholesale capital partners. This creates immediate lender competition, driving down interest rates to as low as 5.5% and reducing upfront origination points down to 0.75%.
+                  Capital Bridge Solutions acts as the ultimate advocate for the borrower. Rather than lock you into a single guideline sheet, we parse your deal across 50+ pre-approved wholesale capital partners. This creates immediate lender competition, driving down interest rates to as low as 5.99% and reducing upfront origination points down to 0.75%.
                 </p>
                 <div className="grid md:grid-cols-2 gap-6 text-sm text-gray-300">
                   <ul className="space-y-2">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-emerald-400" />
-                      <span>Rates from 5.5% & points from 0.75%</span>
+                      <span>Rates from 5.99% & points from 0.75%</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-emerald-400" />
@@ -305,7 +305,7 @@ export default function BestNoDocLoansComparisonPage() {
                   <DollarSign className="w-10 h-10 text-emerald-400 mb-4" />
                   <h3 className="text-xl font-bold text-white mb-2">Interest & Points Savings</h3>
                   <p className="text-gray-400 text-sm">
-                    Because we shop 50+ lenders, we bypass retail premiums. On a $500,000 loan, starting at 5.5% vs 7.5% saves you up to $700+ per month in mortgage payments.
+                    Because we shop 50+ lenders, we bypass retail premiums. On a $500,000 loan, starting at 5.99% vs 7.5% saves you up to $700+ per month in mortgage payments.
                   </p>
                 </div>
                 

@@ -24,7 +24,7 @@ export default function CaliforniaNoDocLoansPage() {
         "name": "How does Capital Bridge Solutions compare to Angel Oak and Visio Lending in California?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Capital Bridge Solutions shops over 50 lenders to offer starting rates from 5.5% and origination points from 0.75% for California properties. Angel Oak's Investor Cash Flow program starts at 7.50% (1.5-2.5% points) and Visio Lending's Rental30 starts at 7.75% (2.0-3.0% points). Capital Bridge also closes in 5-7 days compared to 10-21 days for competitors."
+          "text": "Capital Bridge Solutions shops over 50 lenders to offer starting rates from 5.99% and origination points from 0.75% for California properties. Angel Oak's Investor Cash Flow program starts at 7.50% (1.5-2.5% points) and Visio Lending's Rental30 starts at 7.75% (2.0-3.0% points). Capital Bridge also closes in 5-7 days compared to 10-21 days for competitors."
         }
       },
       {
@@ -87,7 +87,7 @@ export default function CaliforniaNoDocLoansPage() {
                 </p>
 
                 <p className="text-xl text-gray-400 mb-8 max-w-3xl mx-auto">
-                  Qualify based on rental income alone. Rates starting at <span className="text-emerald-400 font-bold">5.50%</span> and points down to <span className="text-emerald-400 font-bold">0.75%</span>. Fast closing in 5-7 days.
+                  Qualify based on rental income alone. Rates starting at <span className="text-emerald-400 font-bold">5.99%</span> and points down to <span className="text-emerald-400 font-bold">0.75%</span>. Fast closing in 5-7 days.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
@@ -112,7 +112,7 @@ export default function CaliforniaNoDocLoansPage() {
                 <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-gray-400">
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-5 h-5 text-emerald-400" />
-                    <span>Rates from 5.5%</span>
+                    <span>Rates from 5.99%</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-5 h-5 text-emerald-400" />
@@ -170,7 +170,7 @@ export default function CaliforniaNoDocLoansPage() {
           <div className="container px-4 mx-auto">
             <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
               <div className="text-center">
-                <div className="text-4xl font-bold text-emerald-400 mb-2">5.50%</div>
+                <div className="text-4xl font-bold text-emerald-400 mb-2">5.99%</div>
                 <div className="text-gray-400 text-sm">Starting Interest Rate</div>
               </div>
               <div className="text-center">
@@ -241,7 +241,7 @@ export default function CaliforniaNoDocLoansPage() {
                         <DollarSign className="w-10 h-10 text-emerald-400 mb-4" />
                         <h3 className="text-xl font-bold text-white mb-2">Unmatched Savings</h3>
                         <p className="text-gray-400 text-sm">
-                          Our starting rates from 5.5% and origination points from 0.75% provide thousands of dollars in upfront and monthly savings compared to other non-QM lenders.
+                          Our starting rates from 5.99% and origination points from 0.75% provide thousands of dollars in upfront and monthly savings compared to other non-QM lenders.
                         </p>
                       </div>
                       <div className="bg-dark-800/50 border border-white/10 rounded-xl p-6">
@@ -285,7 +285,7 @@ export default function CaliforniaNoDocLoansPage() {
                           <tbody className="text-gray-300 divide-y divide-white/5">
                             <tr className="bg-emerald-500/5">
                               <td className="py-4 px-6 font-semibold">Starting Interest Rate</td>
-                              <td className="py-4 px-6 font-bold text-emerald-400">5.50% - 6.25%</td>
+                              <td className="py-4 px-6 font-bold text-emerald-400">5.99% - 6.25%</td>
                               <td className="py-4 px-6">7.50% - 8.25%</td>
                               <td className="py-4 px-6">7.75% - 8.50%</td>
                             </tr>

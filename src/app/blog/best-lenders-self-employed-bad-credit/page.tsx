@@ -112,7 +112,7 @@ export default function BestLendersSelfEmployedBadCreditPage() {
       badge: "Best for Investors",
       rating: 4.8,
       creditMin: 640,
-      ratesFrom: "5.5%",
+      ratesFrom: "5.99%",
       downPayment: "20-25%",
       description: "While Capital Bridge has a higher minimum credit score, their DSCR loans are perfect for self-employed investors with credit in the 640-680 range. No income verification makes approval much easier.",
       pros: [
@@ -157,7 +157,7 @@ export default function BestLendersSelfEmployedBadCreditPage() {
     {
       range: "680+",
       lenders: "All lenders, best rates",
-      rates: "5.5-7.00%",
+      rates: "5.99-7.00%",
       downPayment: "10-20%",
       tips: "You're in great shape. Should get competitive rates even without tax returns."
     }

@@ -122,7 +122,7 @@ export default function DSCRLoansCaliforniaPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle className="w-5 h-5 text-emerald-400" />
-                  <span>Rates from 5.5%</span>
+                  <span>Rates from 5.99%</span>
                 </div>
               </div>
             </div>

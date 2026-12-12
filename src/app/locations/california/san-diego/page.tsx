@@ -35,7 +35,7 @@ export default function SanDiegoDSCRPage() {
               </p>
 
               <p className="text-xl text-gray-400 mb-8 max-w-3xl mx-auto">
-                Military housing, vacation rentals, and strong rental demand. <span className="text-primary-400 font-semibold">Rates from 5.5%</span> • Close in 10-15 days
+                Military housing, vacation rentals, and strong rental demand. <span className="text-primary-400 font-semibold">Rates from 5.99%</span> • Close in 10-15 days
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

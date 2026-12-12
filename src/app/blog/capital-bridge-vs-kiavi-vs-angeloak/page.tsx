@@ -18,7 +18,7 @@ export default function CapitalBridgeVsKiaviVsAngelOakPage() {
     <>
       <ArticleSchema
         headline="Capital Bridge Solutions vs Kiavi vs AngelOak: DSCR Loan Comparison 2024"
-        description="Compare Capital Bridge Solutions, Kiavi, and AngelOak DSCR loans. See rates from 5.5%, save $20K-$50K over 5 years on your California investment property."
+        description="Compare Capital Bridge Solutions, Kiavi, and AngelOak DSCR loans. See rates from 5.99%, save $20K-$50K over 5 years on your California investment property."
         datePublished="2024-11-16T00:00:00.000Z"
         dateModified="2024-11-16T00:00:00.000Z"
         author="Capital Bridge Solutions"
@@ -79,7 +79,7 @@ export default function CapitalBridgeVsKiaviVsAngelOakPage() {
                     The Bottom Line Up Front
                   </h2>
                   <p className="text-gray-300 mb-4">
-                    For California investors seeking the <strong className="text-emerald-400">lowest rates</strong> (5.5%+),
+                    For California investors seeking the <strong className="text-emerald-400">lowest rates</strong> (5.99%+),
                     <strong className="text-emerald-400"> lowest points</strong> (0.75%), and <strong className="text-emerald-400">fastest
                       closing</strong> (5-7 days), Capital Bridge Solutions offers the best value. Kiavi and AngelOak are solid national
                     lenders but charge 1.5%+ higher rates and 1-2% more in points.
@@ -114,7 +114,7 @@ export default function CapitalBridgeVsKiaviVsAngelOakPage() {
                   <tbody className="text-gray-300">
                     <tr className="border-t border-gray-700">
                       <td className="py-4 px-6 font-semibold">Starting Rate</td>
-                      <td className="py-4 px-6"><span className="text-emerald-400 font-bold">5.5%</span></td>
+                      <td className="py-4 px-6"><span className="text-emerald-400 font-bold">5.99%</span></td>
                       <td className="py-4 px-6">7.75%</td>
                       <td className="py-4 px-6">7.50%</td>
                     </tr>
@@ -210,7 +210,7 @@ export default function CapitalBridgeVsKiaviVsAngelOakPage() {
                   <p className="text-gray-300 mb-4">
                     California-based private lender specializing in DSCR loans for real estate investors. With 15+ years of experience
                     and $2.5B+ funded, Capital Bridge Solutions focuses on California market expertise, faster closing times (5-7 days),
-                    lower rates (starting at 5.5%), and transparent pricing.
+                    lower rates (starting at 5.99%), and transparent pricing.
                   </p>
 
                   <div className="grid md:grid-cols-2 gap-4">
@@ -219,7 +219,7 @@ export default function CapitalBridgeVsKiaviVsAngelOakPage() {
                       <ul className="space-y-1 text-gray-300 text-sm">
                         <li className="flex items-start gap-2">
                           <CheckCircle className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                          <span>Lowest rates (5.5%)</span>
+                          <span>Lowest rates (5.99%)</span>
                         </li>
                         <li className="flex items-start gap-2">
                           <CheckCircle className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />

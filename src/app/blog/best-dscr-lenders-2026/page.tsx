@@ -57,7 +57,7 @@ export default function BestDSCRLenders2026Page() {
                 <p className="text-lg text-gray-300">
                   We analyzed the <strong className="text-emerald-400">top 7 DSCR lenders</strong> for 2026 based on rates,
                   fees, closing times, and customer reviews. Our #1 pick for California investors:
-                  <strong className="text-emerald-400"> Capital Bridge Solutions</strong> with rates from 5.5% and 5-7 day closings.
+                  <strong className="text-emerald-400"> Capital Bridge Solutions</strong> with rates from 5.99% and 5-7 day closings.
                 </p>
               </div>
             </div>
@@ -85,7 +85,7 @@ export default function BestDSCRLenders2026Page() {
                         </div>
                         <p className="text-gray-300 mb-3">California's premier DSCR lender with lowest rates and fastest closing</p>
                         <div className="flex flex-wrap gap-4 text-sm">
-                          <span className="text-emerald-400 font-semibold">⭐ 5.5% starting rate</span>
+                          <span className="text-emerald-400 font-semibold">⭐ 5.99% starting rate</span>
                           <span className="text-gray-400">• 0.75% points</span>
                           <span className="text-gray-400">• 5-7 day close</span>
                           <span className="text-gray-400">• 640+ credit</span>
@@ -273,7 +273,7 @@ export default function BestDSCRLenders2026Page() {
                   <tbody className="text-gray-300">
                     <tr className="border-t border-gray-700 bg-emerald-500/5">
                       <td className="py-4 px-4 font-bold text-emerald-400">Capital Bridge</td>
-                      <td className="py-4 px-4"><span className="text-emerald-400 font-bold">5.5%</span></td>
+                      <td className="py-4 px-4"><span className="text-emerald-400 font-bold">5.99%</span></td>
                       <td className="py-4 px-4"><span className="text-emerald-400 font-bold">0.75%</span></td>
                       <td className="py-4 px-4">640</td>
                       <td className="py-4 px-4"><span className="text-emerald-400 font-bold">0.75</span></td>
@@ -343,7 +343,7 @@ export default function BestDSCRLenders2026Page() {
                   <DollarSign className="w-8 h-8 text-emerald-400 mb-3" />
                   <h3 className="text-lg font-bold text-white mb-2">Lowest Cost</h3>
                   <p className="text-gray-300 text-sm">
-                    Capital Bridge Solutions offers the lowest combined cost with 5.5% rates and 0.75% points -
+                    Capital Bridge Solutions offers the lowest combined cost with 5.99% rates and 0.75% points -
                     saving $20K-$50K over 5 years.
                   </p>
                 </div>

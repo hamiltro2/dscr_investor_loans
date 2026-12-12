@@ -10,7 +10,7 @@ export default function DSCRLoansArizonaPage() {
     <>
       <ArticleSchema
         headline="DSCR Loans Arizona: Phoenix & Scottsdale Investment Guide 2026"
-        description="Get DSCR loans in Arizona for vacation rentals and investment properties. Phoenix, Scottsdale, Tucson markets. No income verification, rates from 5.5%."
+        description="Get DSCR loans in Arizona for vacation rentals and investment properties. Phoenix, Scottsdale, Tucson markets. No income verification, rates from 5.99%."
         datePublished="2024-10-04T00:00:00.000Z"
         dateModified="2026-01-05T00:00:00.000Z"
         author="Capital Bridge Solutions"

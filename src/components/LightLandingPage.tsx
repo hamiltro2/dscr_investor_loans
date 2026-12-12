@@ -27,7 +27,7 @@ export function LightLandingPage() {
     },
     {
       q: "What are the starting rates and upfront points?",
-      a: "Our DSCR rates start as low as 5.5% for well-qualified borrowers. Additionally, for loans over $450,000, our upfront points are only 0.75%, helping real estate investors save thousands on transaction fees compared to typical lenders who charge 2-3% in points."
+      a: "Our DSCR rates start as low as 5.99% for well-qualified borrowers. Additionally, for loans over $450,000, our upfront points are only 0.75%, helping real estate investors save thousands on transaction fees compared to typical lenders who charge 2-3% in points."
     },
     {
       q: "Is personal income verification required?",

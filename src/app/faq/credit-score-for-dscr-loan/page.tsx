@@ -5,7 +5,7 @@ import PhoneButton from '@/components/PhoneButton';
 
 export const metadata: Metadata = {
   title: 'What Credit Score for DSCR Loan? 620 Minimum | Capital Bridge',
-  description: '620 minimum credit score for DSCR loans. 640+ for better rates, 700+ for best rates (5.5%). Learn how credit score affects rates, approval odds, and down payment.',
+  description: '620 minimum credit score for DSCR loans. 640+ for better rates, 700+ for best rates (5.99%). Learn how credit score affects rates, approval odds, and down payment.',
 };
 
 export default function CreditScoreForDSCRLoanPage() {
@@ -25,7 +25,7 @@ export default function CreditScoreForDSCRLoanPage() {
           <h2 className="text-lg font-semibold text-primary-300 mb-3">Quick Answer</h2>
           <p className="text-white text-lg leading-relaxed">
             <strong>Minimum 620 credit score</strong> for DSCR loans. 640-679 gets good rates (7.0-8.0%).
-            680-699 gets great rates (6.5-7.5%). <strong>700+ gets best rates starting at 5.5%.</strong>
+            680-699 gets great rates (6.5-7.5%). <strong>700+ gets best rates starting at 5.99%.</strong>
             Lower scores require larger down payments (25-30%) but approval is still possible.
             Some lenders accept 600-619 with compensating factors.
           </p>
@@ -43,7 +43,7 @@ export default function CreditScoreForDSCRLoanPage() {
                 {
                   range: '740+',
                   label: 'Excellent',
-                  rate: '5.5% - 6.49%',
+                  rate: '5.99% - 6.49%',
                   down: '20%',
                   approval: '95%+',
                   color: 'green',
@@ -304,7 +304,7 @@ export default function CreditScoreForDSCRLoanPage() {
               name: 'What credit score do I need for a DSCR loan?',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'Minimum 620 credit score for DSCR loans. 640-679 gets good rates (7.0-8.0%). 680-699 gets great rates (6.5-7.5%). 700+ gets best rates starting at 5.5%. 740+ gets absolute best terms with 20% down. Lower scores require larger down payments (25-30%) but approval is still possible. Some lenders accept 600-619 with strong compensating factors like 35% down and 1.25+ DSCR.'
+                text: 'Minimum 620 credit score for DSCR loans. 640-679 gets good rates (7.0-8.0%). 680-699 gets great rates (6.5-7.5%). 700+ gets best rates starting at 5.99%. 740+ gets absolute best terms with 20% down. Lower scores require larger down payments (25-30%) but approval is still possible. Some lenders accept 600-619 with strong compensating factors like 35% down and 1.25+ DSCR.'
               }
             }
           })

@@ -10,7 +10,7 @@ export default function DSCRLoansTexasPage() {
     <>
       <ArticleSchema
         headline="DSCR Loans Texas: Investment Property Financing Guide 2026"
-        description="Complete guide to DSCR loans in Texas. No income verification, rates from 5.5%, covering Dallas, Houston, Austin, San Antonio markets. Get approved in 48 hours."
+        description="Complete guide to DSCR loans in Texas. No income verification, rates from 5.99%, covering Dallas, Houston, Austin, San Antonio markets. Get approved in 48 hours."
         datePublished="2024-10-04T00:00:00.000Z"
         dateModified="2026-01-05T00:00:00.000Z"
         author="Capital Bridge Solutions"

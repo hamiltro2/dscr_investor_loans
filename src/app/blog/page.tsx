@@ -18,7 +18,7 @@ const blogPosts = [
   {
     slug: 'dscr-loan-calculator-california',
     title: 'DSCR Loan Calculator California: Free Tool + 2026 Rates',
-    excerpt: 'Calculate your DSCR loan eligibility instantly. See real examples for Los Angeles, Orange County, and San Diego properties with current rates starting at 5.5%.',
+    excerpt: 'Calculate your DSCR loan eligibility instantly. See real examples for Los Angeles, Orange County, and San Diego properties with current rates starting at 5.99%.',
     date: '2026-01-05',
     readTime: '8 min read',
     category: 'Tools & Calculators'
@@ -35,7 +35,7 @@ const blogPosts = [
   {
     slug: 'dscr-loans-texas',
     title: 'DSCR Loans Texas: Investment Property Financing Guide 2026',
-    excerpt: 'Complete guide to DSCR loans in Texas. Dallas, Houston, Austin, San Antonio markets. No income verification, rates starting at 5.5%.',
+    excerpt: 'Complete guide to DSCR loans in Texas. Dallas, Houston, Austin, San Antonio markets. No income verification, rates starting at 5.99%.',
     date: '2026-01-05',
     readTime: '12 min read',
     category: 'State Guides'
@@ -43,7 +43,7 @@ const blogPosts = [
   {
     slug: 'dscr-loans-florida',
     title: 'DSCR Loans Florida: Vacation Rental & Investment Guide 2026',
-    excerpt: 'Get DSCR loans in Florida for vacation rentals and investment properties. Orlando, Miami, Tampa markets. Rates from 5.5%.',
+    excerpt: 'Get DSCR loans in Florida for vacation rentals and investment properties. Orlando, Miami, Tampa markets. Rates from 5.99%.',
     date: '2026-01-05',
     readTime: '13 min read',
     category: 'State Guides'
@@ -51,7 +51,7 @@ const blogPosts = [
   {
     slug: 'dscr-loans-arizona',
     title: 'DSCR Loans Arizona: Phoenix & Scottsdale Investment Guide 2026',
-    excerpt: 'Arizona DSCR loans for vacation rentals and investment properties. Phoenix, Scottsdale, Tucson markets. Rates from 5.5%.',
+    excerpt: 'Arizona DSCR loans for vacation rentals and investment properties. Phoenix, Scottsdale, Tucson markets. Rates from 5.99%.',
     date: '2026-01-05',
     readTime: '11 min read',
     category: 'State Guides'
@@ -59,7 +59,7 @@ const blogPosts = [
   {
     slug: 'dscr-loans-georgia',
     title: 'DSCR Loans Georgia: Atlanta Investment Property Guide 2026',
-    excerpt: 'Get DSCR loans in Georgia with no income verification. Atlanta, Savannah markets. Rates from 5.5%.',
+    excerpt: 'Get DSCR loans in Georgia with no income verification. Atlanta, Savannah markets. Rates from 5.99%.',
     date: '2026-01-05',
     readTime: '11 min read',
     category: 'State Guides'
@@ -67,7 +67,7 @@ const blogPosts = [
   {
     slug: 'dscr-loans-nevada',
     title: 'DSCR Loans Nevada: Las Vegas & Reno Investment Guide 2026',
-    excerpt: 'Nevada DSCR loans for vacation rentals and investment properties. No state income tax, rates from 5.5%.',
+    excerpt: 'Nevada DSCR loans for vacation rentals and investment properties. No state income tax, rates from 5.99%.',
     date: '2026-01-05',
     readTime: '12 min read',
     category: 'State Guides'
@@ -109,7 +109,7 @@ const blogPosts = [
   {
     slug: 'dscr-loan-rates-california-2026',
     title: 'DSCR Loan Rates California 2026: Current Rates & Factors',
-    excerpt: 'Current DSCR rates starting at 5.5%. Complete rate tables by credit score, factors affecting your rate, and strategies to get the best pricing.',
+    excerpt: 'Current DSCR rates starting at 5.99%. Complete rate tables by credit score, factors affecting your rate, and strategies to get the best pricing.',
     date: '2026-01-05',
     readTime: '10 min read',
     category: 'Rates & Terms'
@@ -126,7 +126,7 @@ const blogPosts = [
   {
     slug: 'best-dscr-loan-lenders-california',
     title: 'Best DSCR Loan Lenders California 2026 [Top 10 Comparison]',
-    excerpt: 'Compare the best DSCR loan lenders in California. Expert reviews, rates starting at 5.5%, requirements, and detailed comparisons to find the perfect lender.',
+    excerpt: 'Compare the best DSCR loan lenders in California. Expert reviews, rates starting at 5.99%, requirements, and detailed comparisons to find the perfect lender.',
     date: '2026-01-05',
     readTime: '14 min read',
     category: 'Lender Reviews'
@@ -411,7 +411,7 @@ export default function BlogPage() {
       id: 'fundamentals',
       title: 'DSCR Loan Fundamentals',
       description: 'Master the core guidelines, calculation mechanics, credit score requirements, and current interest rates.',
-      aiSummary: 'Capital Bridge Solutions DSCR loan core criteria: Starting interest rates at 5.5%, credit scores down to 620 (500 for refinances), loan sizes from $75K to $30M, pre-approvals in 24-48 hours, closing in 10 days average, and no personal tax returns or income docs required.',
+      aiSummary: 'Capital Bridge Solutions DSCR loan core criteria: Starting interest rates at 5.99%, credit scores down to 620 (500 for refinances), loan sizes from $75K to $30M, pre-approvals in 24-48 hours, closing in 10 days average, and no personal tax returns or income docs required.',
       categories: ['Loan Guides', 'Credit & Qualification', 'Rates & Terms']
     },
     {

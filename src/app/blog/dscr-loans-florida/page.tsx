@@ -10,7 +10,7 @@ export default function DSCRLoansFloridaPage() {
     <>
       <ArticleSchema
         headline="DSCR Loans Florida: Vacation Rental & Investment Property Guide 2026"
-        description="Complete guide to DSCR loans in Florida. Perfect for vacation rentals, Airbnb properties, and long-term investments. Miami, Tampa, Orlando markets. Rates from 5.5%."
+        description="Complete guide to DSCR loans in Florida. Perfect for vacation rentals, Airbnb properties, and long-term investments. Miami, Tampa, Orlando markets. Rates from 5.99%."
         datePublished="2024-10-04T00:00:00.000Z"
         dateModified="2026-01-05T00:00:00.000Z"
         author="Capital Bridge Solutions"

@@ -48,7 +48,7 @@ export default function DSCRLoanBadCreditPage() {
                 </thead>
                 <tbody className="divide-y divide-dark-700">
                   {[
-                    { score: '700+', status: '✓ Excellent', down: '20-25%', rate: '5.5-7.0%' },
+                    { score: '700+', status: '✓ Excellent', down: '20-25%', rate: '5.99-7.0%' },
                     { score: '680-699', status: '✓ Very Good', down: '25%', rate: '6.75-7.5%' },
                     { score: '660-679', status: '✓ Good', down: '25%', rate: '7.25-8.0%' },
                     { score: '640-659', status: '✓ Fair', down: '25-30%', rate: '7.75-8.5%' },

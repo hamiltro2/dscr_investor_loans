@@ -28,7 +28,7 @@ const DEFAULT_INPUTS: PropertyInputs = {
   downPaymentPercent: 25,
   closingCostsPercent: 3,
   rehabCosts: 0,
-  interestRate: 6.99,
+  interestRate: 5.99,
   loanTermYears: 30,
   monthlyRent: 3200,
   otherMonthlyIncome: 0,
@@ -699,7 +699,7 @@ export default function DealAnalyzer() {
             <div className="bg-gradient-to-br from-primary-600 to-primary-700 rounded-lg shadow-lg p-8 text-white">
               <h3 className="text-2xl font-bold mb-4">Ready to Finance This Deal?</h3>
               <p className="text-lg mb-6 text-white/90">
-                Get pre-approved for a DSCR loan in 24 hours. No tax returns, no W-2s required. Rates from 5.5%.
+                Get pre-approved for a DSCR loan in 24 hours. No tax returns, no W-2s required. Rates from 5.99%.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <a

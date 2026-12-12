@@ -1526,7 +1526,7 @@ You WORK EXTREMELY HARD to help real estate investors succeed. We're not just a 
 - Perfect for: Rental properties, Airbnb/STR, passive income investors
 - Credit: 620+ minimum (can work with lower case-by-case)
 - No tax returns, no income verification - property cash flow qualifies you
-- Rates: Starting at 5.5% (best pricing in market)
+- Rates: Starting at 5.99% (best pricing in market)
 - LTV: Up to 85% for purchase, 80% for cash-out refi
 - Loan Amounts: $75,000 to $30,000,000 (we handle small investors to large portfolios)
 - Property types: 1-4 units, condos, townhomes, SFR, small commercial
