@@ -27,7 +27,6 @@ import {
   Send,
   CheckCircle,
   FileText,
-  Sparkles,
   AlertCircle,
   Loader2,
   ShieldCheck,
@@ -81,7 +80,6 @@ export function CapVoiceOpenAI() {
   const [isCapSpeaking, setIsCapSpeaking] = useState(false);
   const [isUserSpeaking, setIsUserSpeaking] = useState(false);
   const [activeToolLabel, setActiveToolLabel] = useState<string | null>(null);
-  const [activeModel, setActiveModel] = useState<string | null>(null);
   const [leadCaptured, setLeadCaptured] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
@@ -579,11 +577,6 @@ export function CapVoiceOpenAI() {
         );
       }
 
-      const resolvedModel = sdpResponse.headers.get('X-Realtime-Model');
-      if (resolvedModel) {
-        setActiveModel(resolvedModel);
-      }
-
       const answerSdp = await sdpResponse.text();
       await pc.setRemoteDescription({ type: 'answer', sdp: answerSdp });
     } catch (err: unknown) {
@@ -758,19 +751,17 @@ export function CapVoiceOpenAI() {
         <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
           {transcript.length === 0 && !isConnected && !isConnecting && (
             <div className="flex flex-col items-center text-center py-2 px-1 space-y-3.5">
-              {/* Animated Voice Orb */}
-              <div className="relative mt-1">
-                <div className="absolute -inset-2.5 rounded-full bg-cyan-500/15 blur-lg animate-pulse" />
-                <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-600/30 via-cyan-500/20 to-emerald-500/20 border border-cyan-400/30 flex items-center justify-center shadow-lg">
-                  <CapVoiceWaveIcon className="w-7 h-7 text-cyan-300" />
-                </div>
+              {/* Capital Bridge Solutions Brand Logo */}
+              <div className="relative mt-1 flex items-center justify-center">
+                <div className="absolute -inset-3 rounded-full bg-cyan-500/15 blur-xl pointer-events-none" />
+                <img
+                  src="/logo_transparent.png"
+                  alt="Capital Bridge Solutions"
+                  className="relative h-14 w-auto object-contain drop-shadow-[0_2px_12px_rgba(34,211,238,0.2)]"
+                />
               </div>
 
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-[10px] font-semibold text-cyan-300 uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3" />
-                  OpenAI Realtime HD Voice
-                </div>
                 <h3 className="text-lg font-bold text-white tracking-tight">
                   Talk Live with Cap
                 </h3>
@@ -902,7 +893,7 @@ export function CapVoiceOpenAI() {
               </button>
               <div className="flex items-center justify-between px-1">
                 <span className="text-[11px] text-slate-500">
-                  Private WebRTC audio • NMLS #252085
+                  Private encrypted audio • NMLS #252085
                 </span>
                 <button
                   type="button"
@@ -941,9 +932,7 @@ export function CapVoiceOpenAI() {
                 <span className="text-[11px] text-slate-400 truncate">
                   {leadCaptured
                     ? 'File sent to underwriting ✓'
-                    : activeModel
-                      ? `Speak naturally • ${activeModel}`
-                      : 'Speak naturally — interrupt anytime'}
+                    : 'Speak naturally — interrupt anytime'}
                 </span>
                 <button
                   type="button"
