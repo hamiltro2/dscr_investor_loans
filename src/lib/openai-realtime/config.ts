@@ -187,9 +187,9 @@ export function buildCapRealtimeSessionConfig(model: string, voice: string = CAP
         },
         turn_detection: {
           type: 'server_vad' as const,
-          threshold: 0.55,
+          threshold: 0.6,
           prefix_padding_ms: 300,
-          silence_duration_ms: 550,
+          silence_duration_ms: 600,
           create_response: true,
           interrupt_response: true,
         },
