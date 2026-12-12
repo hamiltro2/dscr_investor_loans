@@ -60,11 +60,14 @@ function getEmailContent(formType: string, data: any): string {
       return `
         <h2>New Loan Application</h2>
         ${baseContent}
-        <p><strong>Loan Type:</strong> ${data.loanType}</p>
-        <p><strong>Credit Score:</strong> ${data.creditScore}</p>
+        <p><strong>Loan Type:</strong> ${data.loanType || 'Not specified'}</p>
+        ${data.creditScore ? `<p><strong>Credit Score:</strong> ${data.creditScore}</p>` : ''}
+        ${data.propertyAddress || data.address ? `<p><strong>Property Address:</strong> ${data.propertyAddress || data.address}</p>` : ''}
         ${data.propertyType ? `<p><strong>Property Type:</strong> ${data.propertyType}</p>` : ''}
         ${data.employmentType ? `<p><strong>Employment Type:</strong> ${data.employmentType}</p>` : ''}
         ${data.loanAmount ? `<p><strong>Loan Amount:</strong> ${data.loanAmount}</p>` : ''}
+        ${data.source ? `<p><strong>Source:</strong> ${data.source}</p>` : ''}
+        ${data.message ? `<p><strong>Scenario / Notes:</strong><br/>${String(data.message).replace(/\n/g, '<br/>')}</p>` : ''}
       `;
     
     case 'dscr':
@@ -132,7 +135,16 @@ function mapToProductType(loanType?: string): string {
   const normalized = loanType.toLowerCase();
   if (normalized.includes('dscr')) return 'dscr';
   if (normalized.includes('fix') || normalized.includes('flip')) return 'fix_flip';
-  if (normalized.includes('refi') || normalized.includes('refinance')) return 'balloon_refi';
+  if (
+    normalized.includes('refi') ||
+    normalized.includes('refinance') ||
+    normalized.includes('rescue') ||
+    normalized.includes('default') ||
+    normalized.includes('nod') ||
+    normalized.includes('second')
+  ) {
+    return 'balloon_refi';
+  }
   if (normalized.includes('note')) return 'note_finance';
   return 'hard_money';
 }
@@ -151,9 +163,10 @@ function getLeadData(formType: string, data: any) {
       return {
         ...baseData,
         productType: mapToProductType(data.loanType),
+        address: data.propertyAddress || data.address || null,
         propertyType: data.propertyType || null,
         loanAmountRequested: loanAmount ? Number(loanAmount) : null,
-        notes: `Loan Application. Credit Score: ${data.creditScore || 'N/A'}. Employment Type: ${data.employmentType || 'N/A'}.${data.message ? ` Message: ${data.message}` : ''}`,
+        notes: `Loan Application (${data.loanType || 'General'}). Credit Score: ${data.creditScore || 'N/A'}.${data.source ? ` Source: ${data.source}.` : ''}${data.message ? ` Message: ${data.message}` : ''}`,
       };
     }
     case 'dscr': {
@@ -213,7 +226,9 @@ function getLeadData(formType: string, data: any) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { formType, data } = body;
+    const formType: string = body?.formType || 'general';
+    const data: Record<string, any> =
+      body?.data && typeof body.data === 'object' ? body.data : body || {};
     const recipients = process.env.SMTP_TO?.split(',') || [];
     const htmlContent = getEmailContent(formType, data);
     const subject = getEmailSubject(formType, data);
@@ -224,9 +239,13 @@ export async function POST(request: Request) {
       let leadId = null;
       let existingLead = null;
 
-      if (leadData.email || leadData.phone) {
+      const isPlaceholderEmail =
+        !leadData.email ||
+        /pending-contact@|voice-pending@|unknown@example\.com/i.test(String(leadData.email));
+
+      if (!isPlaceholderEmail || leadData.phone) {
         const orConditions = [];
-        if (leadData.email) orConditions.push(`email.eq.${leadData.email}`);
+        if (!isPlaceholderEmail) orConditions.push(`email.eq.${leadData.email}`);
         if (leadData.phone) orConditions.push(`phone.eq.${leadData.phone}`);
 
         const { data: existingLeads, error: selectError } = await supabase
@@ -308,6 +327,41 @@ export async function POST(request: Request) {
       }
     } catch (dossierErr) {
       console.warn('[send-email] Optional dossier match error:', dossierErr);
+    }
+
+    // Send instant Telegram alert for website form submissions (unless already sent by rescue/scan)
+    try {
+      const msgStr = String(data.message || '');
+      const botToken = process.env.TELEGRAM_BOT_TOKEN;
+      const chatId = process.env.TELEGRAM_CHAT_ID;
+      if (botToken && chatId && !msgStr.includes('[NOD PRIVATE DEAL]')) {
+        const tgLines = [
+          `🌐 *NEW WEBSITE FORM LEAD (${String(data.loanType || formType).toUpperCase()})*`,
+          ``,
+          `👤 *Name:* ${data.name || 'N/A'}`,
+          `📞 *Phone:* \`${data.phone || 'Not provided'}\``,
+          `✉️ *Email:* \`${data.email || 'Not provided'}\``,
+          ...(data.propertyAddress || data.address
+            ? [`🏠 *Property:* ${data.propertyAddress || data.address}`]
+            : []),
+          ...(data.loanAmount ? [`💰 *Amount:* ${data.loanAmount}`] : []),
+          ...(data.source ? [`📍 *Source:* ${data.source}`] : []),
+          ...(msgStr ? [`📝 *Details:* ${msgStr.slice(0, 400)}`] : []),
+        ].join('\n');
+
+        await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: tgLines,
+            parse_mode: 'Markdown',
+            disable_web_page_preview: true,
+          }),
+        });
+      }
+    } catch (tgErr) {
+      console.warn('[send-email] Optional Telegram alert error:', tgErr);
     }
 
     // Send email and wait for confirmation

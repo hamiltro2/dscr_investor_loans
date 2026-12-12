@@ -134,14 +134,21 @@ export function EquityRescueSimulator({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           formType: 'loan',
-          name: name.trim(),
-          phone: phone.trim(),
-          email: email.trim() || 'pending-contact@capitalbridgesolutions.com',
-          loanType: 'Equity Rescue / Notice of Default',
-          loanAmount: String(selectedOption === 'second_lien' ? math.totalSecondWithReserve : firstBalance + cashNeeded),
-          propertyAddress: address.trim() || undefined,
-          creditScore: 'Not Required (Equity-Based)',
-          message: summaryNote,
+          data: {
+            name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim() || 'pending-contact@capitalbridgesolutions.com',
+            loanType: 'Equity Rescue / Notice of Default',
+            loanAmount: String(
+              selectedOption === 'second_lien'
+                ? math.totalSecondWithReserve
+                : firstBalance + cashNeeded
+            ),
+            propertyAddress: address.trim() || undefined,
+            creditScore: 'Not Required (Equity-Based)',
+            source: scenarioTag,
+            message: summaryNote,
+          },
         }),
       });
 

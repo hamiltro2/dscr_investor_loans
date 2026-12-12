@@ -12,7 +12,9 @@ import { perplexitySearch } from '@/lib/perplexity';
 import { scoreLead as scoreLeadFn } from '@/lib/scoring';
 import { analyzeDeal, PropertyInputs } from '@/lib/dealAnalyzer';
 import { prisma } from '@/lib/db';
+import { createClient } from '@supabase/supabase-js';
 import { sendCapLeadNotification } from '@/lib/email';
+import { matchDossierFromPayload, dispatchErolDossier } from '@/lib/rescueDossier';
 import {
   LeadInputSchema,
   PerplexityQuerySchema,
@@ -329,19 +331,55 @@ export async function POST(req: Request) {
             });
           } catch (dbError) {
             console.warn(
-              '[Database offline fallback] Failed to save lead in database for web_chat, using memory fallback:',
+              '[Database offline fallback] Prisma failed for web_chat, trying Supabase REST:',
               dbError
             );
-            lead = {
-              id: `fallback-lead-${Date.now()}`,
-              ...validated,
-              notes: enrichedNotes,
-              channel: 'web_chat',
-              consentAt: validated.consentGiven ? new Date() : undefined,
-              createdAt: new Date(),
-              updatedAt: new Date(),
-            };
-            isNewLead = true;
+            const supaUrl =
+              process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://jubvoulgtndbgsipyfgt.supabase.co';
+            const supaKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+            if (supaKey && supaKey !== 'dummy-key-for-build-stage') {
+              try {
+                const supa = createClient(supaUrl, supaKey);
+                const nowIso = new Date().toISOString();
+                const newId = `chat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+                const { data: inserted } = await supa
+                  .from('Lead')
+                  .insert([
+                    {
+                      id: newId,
+                      ...validated,
+                      notes: enrichedNotes,
+                      channel: 'web_chat',
+                      status: 'qualified',
+                      score: 88,
+                      consentAt: validated.consentGiven ? nowIso : null,
+                      createdAt: nowIso,
+                      updatedAt: nowIso,
+                    },
+                  ])
+                  .select('*')
+                  .single();
+                if (inserted) {
+                  lead = inserted;
+                  isNewLead = true;
+                }
+              } catch (supaErr) {
+                console.warn('[saveLead] Supabase REST fallback error:', supaErr);
+              }
+            }
+
+            if (!lead) {
+              lead = {
+                id: `fallback-lead-${Date.now()}`,
+                ...validated,
+                notes: enrichedNotes,
+                channel: 'web_chat',
+                consentAt: validated.consentGiven ? new Date() : undefined,
+                createdAt: new Date(),
+                updatedAt: new Date(),
+              };
+              isNewLead = true;
+            }
           }
 
           inMemoryLeads.set(lead.id, lead);
@@ -351,6 +389,28 @@ export async function POST(req: Request) {
             console.log('[saveLead] Email + Telegram notification sent for:', lead.name);
           } catch (emailError) {
             console.error('[saveLead] Failed to send notification:', emailError);
+          }
+
+          // Auto-match against 958 private dossiers for text-chat leads too
+          try {
+            const matched = matchDossierFromPayload({
+              address: validated.address || '',
+              name: validated.name || '',
+              phone: validated.phone || '',
+              text: `${validated.notes || ''} ${transcriptSummary || ''}`,
+            });
+            if (matched) {
+              await dispatchErolDossier(matched, {
+                channel: 'TEXT CHAT AI (CAP)',
+                callerName: validated.name,
+                callerPhone: validated.phone,
+                callerEmail: validated.email,
+                inboundNotes: validated.notes || transcriptSummary?.slice(0, 400),
+                sendTelegram: true,
+              });
+            }
+          } catch (dossierErr) {
+            console.warn('[saveLead] Optional dossier match error:', dossierErr);
           }
 
           return SaveLeadResponseSchema.parse({

@@ -1,10 +1,28 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { sendCapLeadNotification } from '@/lib/email';
 
-export async function GET() {
+function isAuthorized(req: NextRequest): boolean {
+  const authHeader = req.headers.get('authorization');
+  const adminKey = req.headers.get('x-admin-key');
+  const validSecrets = [
+    process.env.ADMIN_API_KEY,
+    process.env.CRON_SECRET,
+    process.env.MARKETING_APPROVAL_SECRET,
+  ].filter(Boolean) as string[];
+
+  if (validSecrets.length === 0) return false;
+  return validSecrets.some(
+    (secret) => adminKey === secret || authHeader === `Bearer ${secret}`
+  );
+}
+
+export async function GET(req: NextRequest) {
+  if (!isAuthorized(req)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
-    // Test SMTP configuration
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT),
@@ -13,77 +31,40 @@ export async function GET() {
         user: process.env.SMTP_USER,
         pass: process.env.SMTP_PASSWORD,
       },
-      tls: {
-        rejectUnauthorized: false
-      },
-      debug: true, // Enable debug output
-      logger: true // Enable logger
     });
 
-    // Verify connection
     await transporter.verify();
-    
-    // Send test email
+
     const info = await transporter.sendMail({
       from: `Capital Bridge Solutions <${process.env.SMTP_FROM}>`,
-      to: process.env.SMTP_TO?.split(',')[0] || 'test@example.com',
-      subject: 'Test Email from Capital Bridge Solutions',
+      to: process.env.SMTP_TO?.split(',')[0] || 'info@capitalbridgesolutions.com',
+      subject: '[ADMIN DIAGNOSTIC] Test Email from Capital Bridge Solutions',
       html: `
-        <h2>Test Email</h2>
-        <p>This is a test email to verify SMTP configuration.</p>
+        <h2>SMTP Diagnostic Passed</h2>
         <p>Timestamp: ${new Date().toISOString()}</p>
-        <hr>
-        <p>Configuration:</p>
-        <ul>
-          <li>Host: ${process.env.SMTP_HOST}</li>
-          <li>Port: ${process.env.SMTP_PORT}</li>
-          <li>User: ${process.env.SMTP_USER}</li>
-          <li>From: ${process.env.SMTP_FROM}</li>
-          <li>To: ${process.env.SMTP_TO}</li>
-        </ul>
       `,
     });
 
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       message: 'Test email sent successfully',
       messageId: info.messageId,
-      accepted: info.accepted,
-      config: {
-        host: process.env.SMTP_HOST,
-        port: process.env.SMTP_PORT,
-        user: process.env.SMTP_USER,
-        from: process.env.SMTP_FROM,
-        to: process.env.SMTP_TO
-      }
     });
-  } catch (error: any) {
-    console.error('Email test failed:', error);
-    return NextResponse.json({ 
-      success: false, 
-      error: error.message,
-      code: error.code,
-      command: error.command,
-      config: {
-        host: process.env.SMTP_HOST,
-        port: process.env.SMTP_PORT,
-        user: process.env.SMTP_USER,
-        from: process.env.SMTP_FROM,
-        to: process.env.SMTP_TO
-      }
-    }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'SMTP verification failed';
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }
 
-/**
- * POST endpoint to test Cap's lead notification email
- */
-export async function POST() {
+export async function POST(req: NextRequest) {
+  if (!isAuthorized(req)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
-    // Create a sample lead (like what Cap would create)
     const sampleLead = {
       id: 'test-lead-' + Date.now(),
-      name: 'Ricardo Hamilton (TEST)',
+      name: 'Diagnostic Test Lead',
       email: 'test@example.com',
       phone: '(949) 339-3555',
       productType: 'dscr',
@@ -95,50 +76,21 @@ export async function POST() {
       zip: '92660',
       propertyType: 'Multi-family',
       rentalIncome: 6500,
-      dscrInputs: {
-        monthlyRent: 6500,
-        taxes: 800,
-        insurance: 300,
-        hoa: 200
-      },
-      notes: 'This is a TEST lead notification from Cap',
-      consentGiven: true,
-    };
-
-    // Create a sample preliminary offer
-    const sampleOffer = {
-      disposition: 'qualified',
       score: 85,
-      preliminaryOffer: {
-        rateRange: '6.5% - 7.25%',
-        term: '30 years, interest-only for 10 years',
-        ltv: '75%',
-        monthlyPayment: '$2,708 - $3,021'
-      },
-      reasoning: 'Strong DSCR ratio of 1.44, good property location, adequate rental income coverage'
+      status: 'qualified',
+      consentGiven: true,
+      notes: 'Admin diagnostic test notification',
     };
 
-    // Send Cap's lead notification
-    const result = await sendCapLeadNotification(sampleLead, sampleOffer);
+    await sendCapLeadNotification(sampleLead);
 
-    if (result.success) {
-      return NextResponse.json({ 
-        success: true, 
-        message: 'Cap lead notification sent successfully!',
-        recipients: process.env.SMTP_TO?.split(','),
-        leadSample: sampleLead
-      });
-    } else {
-      return NextResponse.json({ 
-        success: false, 
-        error: 'Failed to send Cap lead notification'
-      }, { status: 500 });
-    }
-  } catch (error: any) {
-    console.error('Cap lead notification test failed:', error);
-    return NextResponse.json({ 
-      success: false, 
-      error: error.message
-    }, { status: 500 });
+    return NextResponse.json({
+      success: true,
+      message: 'Diagnostic notification sent successfully',
+      leadId: sampleLead.id,
+    });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Notification diagnostic failed';
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }
