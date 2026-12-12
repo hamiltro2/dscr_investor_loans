@@ -58,6 +58,19 @@ const CLOUD_CRAWLER_IP_PREFIXES = [
   '52.167.',
 ];
 
+const INTERNAL_TEAM_IPS = new Set<string>([
+  '24.130.181.96',
+  ...(process.env.INTERNAL_IGNORE_IPS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+]);
+
+function isInternalTeamPreview(ipRaw: string, eventType?: string): boolean {
+  if (!ipRaw || eventType === 'term_sheet_request') return false;
+  return INTERNAL_TEAM_IPS.has(ipRaw);
+}
+
 function isAutomatedBot(ua: string, ipRaw: string, screenSize?: string, eventType?: string): boolean {
   if (eventType === 'interaction' || eventType === 'term_sheet_request') return false;
   if (!ua || BOT_UA_REGEX.test(ua)) return true;
@@ -294,6 +307,10 @@ export async function POST(request: NextRequest) {
 
     if (isAutomatedBot(ua, ipRaw, screenSize, eventType)) {
       return NextResponse.json({ ok: true, filtered: 'bot' });
+    }
+
+    if (isInternalTeamPreview(ipRaw, eventType)) {
+      return NextResponse.json({ ok: true, filtered: 'internal_team' });
     }
 
     const leads = getLeads();
