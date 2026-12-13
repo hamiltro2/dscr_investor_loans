@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EquityRescueSimulator } from '@/components/EquityRescueSimulator';
+import { AppleBrandFilmSection } from '@/components/AppleBrandFilmSection';
 import {
   BalloonRescueEmblem,
   RefinanceBridgeEmblem,
@@ -226,6 +227,9 @@ export default function EquityRescueHubPage() {
           </div>
         </div>
       </section>
+
+      {/* Band 2.5: Apple-Style Brand Film Showcase */}
+      <AppleBrandFilmSection variant="equity-rescue" />
 
       {/* Band 3: Obsidian — Deep-Dive California Guides */}
       <section className="bg-[#060B16] text-white py-20">

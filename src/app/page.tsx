@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Phone, ShieldCheck, X } from '@/components/icons';
 import { DynamicHeroHeadline } from '@/components/DynamicHeroHeadline';
 import { HeroLeadForm } from '@/components/HeroLeadForm';
+import { AppleBrandFilmSection } from '@/components/AppleBrandFilmSection';
 import { LiveDSCRStrip } from '@/components/LiveDSCRStrip';
 import {
   DSCRFlowExplainer,
@@ -308,6 +309,11 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* =====================================================================
+          BAND 1.75: APPLE-STYLE CINEMA BRAND FILM ("WHAT YOU'VE BUILT")
+         ===================================================================== */}
+      <AppleBrandFilmSection variant="home" includeSchema={true} />
 
       {/* =====================================================================
           BAND 2: INTERACTIVE 5-SECOND LIVE DSCR SIMULATOR

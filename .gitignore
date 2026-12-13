@@ -75,3 +75,6 @@ google-indexing-key.json
 .env.production
 .env.vercel
 .env.vercel.pulled
+
+# Local archival high-bitrate video masters (keep web-optimized streaming MP4 in git)
+public/videos/capital-bridge-integrity-*.mp4
