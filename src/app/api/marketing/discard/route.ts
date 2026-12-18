@@ -1,68 +1,60 @@
+/**
+ * 1-Click Social Draft Discard Endpoint (Supabase-backed — zero filesystem writes)
+ */
+
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
-import crypto from 'crypto';
+import {
+  verifyMarketingToken,
+  getSocialDraft,
+  updateSocialDraft,
+} from '@/lib/socialDraftEngine';
 
-/**
- * Verification token helper
- */
-function verifyToken(id: string, token: string): boolean {
-  const secret = process.env.MARKETING_APPROVAL_SECRET || 'fallback-secret';
-  const expectedToken = crypto.createHmac('sha256', secret).update(id).digest('hex');
-  return token === expectedToken;
-}
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-/**
- * GET route triggered by the Telegram "Discard" button
- */
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const id = searchParams.get('id');
-  const token = searchParams.get('token');
+  const id = searchParams.get('id') || '';
+  const token = searchParams.get('token') || '';
 
   if (!id || !token) {
-    return new NextResponse('Error: Missing ID or Token', { status: 400 });
+    return new NextResponse('Missing ID or token.', { status: 400 });
   }
 
-  // 1. Verify authorization
-  if (!verifyToken(id, token)) {
-    return new NextResponse('Unauthorized: Invalid or expired approval token.', { status: 401 });
+  if (!verifyMarketingToken(id, token)) {
+    return new NextResponse('Unauthorized: Invalid approval token.', { status: 401 });
   }
 
-  // 2. Load lead data
-  const leadsPath = path.join(process.cwd(), 'config', 'leads.json');
-  if (!fs.existsSync(leadsPath)) {
-    return new NextResponse('Error: leads.json data file not found.', { status: 500 });
+  const draft = await getSocialDraft(id);
+  if (!draft) {
+    return new NextResponse('Draft not found.', { status: 404 });
   }
 
-  let leads = [];
-  try {
-    leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8'));
-  } catch (err) {
-    return new NextResponse('Error parsing leads file.', { status: 500 });
-  }
-
-  const leadIndex = leads.findIndex((l: any) => l.id === id);
-  if (leadIndex === -1) {
-    return new NextResponse('Error: Target lead not found.', { status: 404 });
-  }
-
-  // 3. Update lead status to 'discarded'
-  leads[leadIndex].status = 'discarded';
-  leads[leadIndex].discardedAt = new Date().toISOString();
-  fs.writeFileSync(leadsPath, JSON.stringify(leads, null, 2));
+  await updateSocialDraft(id, {
+    status: 'discarded',
+    discardedAt: new Date().toISOString(),
+  });
 
   return new NextResponse(
-    `<html>
-      <head><meta charset="utf-8"></head>
-      <body style="font-family: sans-serif; text-align: center; padding: 50px; background: #0f172a; color: white;">
-        <h2 style="color: #94a3b8;">🗑️ Lead Discarded</h2>
-        <p>This property has been removed from the active outreach queue.</p>
-        <div style="margin: 30px 0;">
-          <a href="/" style="background: #334155; color: white; padding: 12px 24px; text-decoration: none; border-radius: 30px; font-weight: bold;">Return Home</a>
-        </div>
-      </body>
-    </html>`,
-    { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Draft Discarded — Capital Bridge Solutions</title>
+</head>
+<body style="margin:0;min-height:100vh;background:#060B16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;">
+  <div style="max-width:480px;width:100%;background:#0d1527;border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:32px;text-align:center;">
+    <h1 style="margin:0 0 10px 0;font-size:22px;color:#94a3b8;">Draft Discarded</h1>
+    <p style="margin:0 0 22px 0;color:#cbd5e1;font-size:14px;line-height:1.5;">
+      Removed cleanly from your publishing queue. Nothing was posted to X.com.
+    </p>
+    <a href="https://www.capitalbridgesolutions.com/admin/leads" style="display:inline-block;background:rgba(255,255,255,0.1);color:#fff;padding:11px 22px;border-radius:999px;font-weight:600;text-decoration:none;font-size:14px;">
+      Open Admin Leads CRM
+    </a>
+  </div>
+</body>
+</html>`,
+    { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   );
 }

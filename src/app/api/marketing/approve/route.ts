@@ -1,249 +1,215 @@
+/**
+ * 1-Click Social Approval & Live X.com Publisher (`@capitalbridgesol`)
+ *
+ * - GET  /api/marketing/approve?id=<draftId>&token=<hmac>  -> publishes draft directly from Telegram
+ * - POST /api/marketing/approve (form or JSON)             -> publishes edited text from /api/marketing/preview
+ *
+ * Persists status cleanly in Supabase `SocialPostDraft` (zero read-only filesystem errors)
+ * and guards against accidental duplicate publishing.
+ */
+
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
-import crypto from 'crypto';
+import {
+  verifyMarketingToken,
+  getSocialDraft,
+  updateSocialDraft,
+  postTweetToCBS,
+} from '@/lib/socialDraftEngine';
 
-interface OAuthParams {
-  consumerKey: string;
-  consumerSecret: string;
-  accessToken: string;
-  tokenSecret: string;
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
-/**
- * Generate standard Authorization header for OAuth 1.0a
- * Note: For application/json POST requests, body params are not signed.
- */
-function generateOAuthHeader(
-  method: string,
-  url: string,
-  params: OAuthParams
-): string {
-  const oauthParams: Record<string, string> = {
-    oauth_consumer_key: params.consumerKey,
-    oauth_nonce: crypto.randomBytes(16).toString('hex'),
-    oauth_signature_method: 'HMAC-SHA1',
-    oauth_timestamp: Math.floor(Date.now() / 1000).toString(),
-    oauth_token: params.accessToken,
-    oauth_version: '1.0',
-  };
+function renderStatusHtml(params: {
+  title: string;
+  accent: string;
+  message: string;
+  tweetText?: string;
+  tweetId?: string | null;
+  targetUrl?: string;
+  errorDetail?: string;
+}) {
+  const tweetLink = params.tweetId
+    ? `<a href="https://x.com/capitalbridgesol/status/${encodeURIComponent(
+        params.tweetId
+      )}" target="_blank" style="display:inline-block;background:#0ea5e9;color:#03060e;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none;margin:6px;">View Live Post on X &rarr;</a>`
+    : '';
+  const targetLink = params.targetUrl
+    ? `<a href="${escapeHtml(
+        params.targetUrl
+      )}" target="_blank" style="display:inline-block;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.18);padding:12px 22px;border-radius:999px;font-weight:600;text-decoration:none;margin:6px;">Open Landing Page</a>`
+    : '';
 
-  // Sort and stringify parameters for signature base string
-  const sortedKeys = Object.keys(oauthParams).sort();
-  const parameterString = sortedKeys
-    .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(oauthParams[key])}`)
-    .join('&');
-
-  const signatureBaseString = [
-    method.toUpperCase(),
-    encodeURIComponent(url),
-    encodeURIComponent(parameterString),
-  ].join('&');
-
-  const signingKey = [
-    encodeURIComponent(params.consumerSecret),
-    encodeURIComponent(params.tokenSecret),
-  ].join('&');
-
-  const signature = crypto
-    .createHmac('sha1', signingKey)
-    .update(signatureBaseString)
-    .digest('base64');
-
-  oauthParams.oauth_signature = signature;
-
-  const headerKeys = Object.keys(oauthParams).sort();
-  const headerString = headerKeys
-    .map((key) => `${encodeURIComponent(key)}="${encodeURIComponent(oauthParams[key])}"`)
-    .join(', ');
-
-  return `OAuth ${headerString}`;
-}
-
-/**
- * Post tweet using dedicated X API user context credentials
- */
-async function postTweet(text: string): Promise<{ success: boolean; data?: any; error?: string }> {
-  const consumerKey = process.env.CBS_X_API_KEY;
-  const consumerSecret = process.env.CBS_X_API_SECRET;
-  const accessToken = process.env.CBS_X_ACCESS_TOKEN;
-  const tokenSecret = process.env.CBS_X_ACCESS_SECRET;
-
-  if (!consumerKey || !consumerSecret || !accessToken || !tokenSecret) {
-    return { 
-      success: false, 
-      error: 'Missing CBS_X_* developer environment variables. Please configure the brand account credentials.' 
-    };
-  }
-
-  const url = 'https://api.twitter.com/2/tweets';
-  const method = 'POST';
-
-  try {
-    const authHeader = generateOAuthHeader(method, url, {
-      consumerKey,
-      consumerSecret,
-      accessToken,
-      tokenSecret,
-    });
-
-    const response = await fetch(url, {
-      method,
-      headers: {
-        'Authorization': authHeader,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ text }),
-    });
-
-    const data = await response.json();
-
-    if (response.ok) {
-      return { success: true, data };
-    } else {
-      return { 
-        success: false, 
-        error: `X.com API Error: ${data.detail || JSON.stringify(data)}` 
-      };
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${escapeHtml(params.title)} — Capital Bridge Solutions</title>
+</head>
+<body style="margin:0;min-height:100vh;background:#060B16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;">
+  <div style="max-width:560px;width:100%;background:#0d1527;border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:32px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.5);">
+    <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;">Capital Bridge Solutions &bull; @capitalbridgesol</div>
+    <h1 style="margin:0 0 12px 0;font-size:24px;color:${params.accent};">${escapeHtml(params.title)}</h1>
+    <p style="margin:0 0 18px 0;color:#cbd5e1;font-size:15px;line-height:1.55;">${escapeHtml(params.message)}</p>
+    ${
+      params.tweetText
+        ? `<div style="text-align:left;background:#060B16;border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:16px;margin:16px 0;font-size:14px;line-height:1.55;white-space:pre-wrap;color:#e2e8f0;">${escapeHtml(
+            params.tweetText
+          )}</div>`
+        : ''
     }
-  } catch (err: any) {
-    return { success: false, error: err.message || 'Unknown network error' };
+    ${
+      params.errorDetail
+        ? `<div style="text-align:left;background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.35);border-radius:12px;padding:14px;margin:16px 0;font-size:12px;font-family:monospace;color:#fda4af;word-break:break-word;">${escapeHtml(
+            params.errorDetail
+          )}</div>`
+        : ''
+    }
+    <div style="margin-top:20px;">${tweetLink}${targetLink}</div>
+  </div>
+</body>
+</html>`;
+}
+
+async function publishDraft(id: string, token: string, overrideText?: string) {
+  if (!id || !token) {
+    return new NextResponse(
+      renderStatusHtml({
+        title: 'Missing Parameters',
+        accent: '#f43f5e',
+        message: 'Approval link is missing draft ID or verification token.',
+      }),
+      { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
   }
+
+  if (!verifyMarketingToken(id, token)) {
+    return new NextResponse(
+      renderStatusHtml({
+        title: 'Unauthorized Link',
+        accent: '#f43f5e',
+        message: 'This approval token is invalid or expired.',
+      }),
+      { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+
+  const draft = await getSocialDraft(id);
+  if (!draft) {
+    return new NextResponse(
+      renderStatusHtml({
+        title: 'Draft Not Found',
+        accent: '#f59e0b',
+        message: 'This social draft could not be found in Supabase.',
+      }),
+      { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+
+  if (draft.status === 'posted') {
+    return new NextResponse(
+      renderStatusHtml({
+        title: 'Already Published',
+        accent: '#10b981',
+        message: 'This draft was already posted to @capitalbridgesol (duplicate prevented).',
+        tweetText: draft.xText,
+        tweetId: draft.tweetId,
+        targetUrl: draft.targetUrl,
+      }),
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+
+  const finalTweetText = (overrideText?.trim() || draft.xText || '').trim();
+  if (!finalTweetText) {
+    return new NextResponse(
+      renderStatusHtml({
+        title: 'Empty Post',
+        accent: '#f43f5e',
+        message: 'Cannot publish an empty post to X.com.',
+      }),
+      { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+
+  const xResult = await postTweetToCBS(finalTweetText);
+  if (!xResult.success) {
+    return new NextResponse(
+      renderStatusHtml({
+        title: 'X.com Publish Failed',
+        accent: '#f43f5e',
+        message: 'Could not publish this post to @capitalbridgesol.',
+        tweetText: finalTweetText,
+        errorDetail: xResult.error || 'Unknown X API error',
+        targetUrl: draft.targetUrl,
+      }),
+      { status: 502, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+
+  await updateSocialDraft(id, {
+    status: 'posted',
+    xText: finalTweetText,
+    tweetId: xResult.tweetId || null,
+    postedAt: new Date().toISOString(),
+  });
+
+  // Brief Telegram confirmation
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (botToken && chatId) {
+    const liveUrl = xResult.tweetId
+      ? `https://x.com/capitalbridgesol/status/${xResult.tweetId}`
+      : 'https://x.com/capitalbridgesol';
+    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: `✅ *Published to @capitalbridgesol!*\n\n*Topic:* ${draft.title}\n🔗 [View Live Post on X](${liveUrl})`,
+        parse_mode: 'Markdown',
+        disable_web_page_preview: true,
+      }),
+    }).catch(() => {});
+  }
+
+  return new NextResponse(
+    renderStatusHtml({
+      title: 'Published to @capitalbridgesol!',
+      accent: '#10b981',
+      message: 'Your Capital Bridge Solutions post is now live on X.com.',
+      tweetText: finalTweetText,
+      tweetId: xResult.tweetId,
+      targetUrl: draft.targetUrl,
+    }),
+    { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+  );
 }
 
-/**
- * Verification token helper
- */
-function verifyToken(id: string, token: string): boolean {
-  const secret = process.env.MARKETING_APPROVAL_SECRET || 'fallback-secret';
-  const expectedToken = crypto.createHmac('sha256', secret).update(id).digest('hex');
-  return token === expectedToken;
-}
-
-/**
- * GET route triggered by the email approve link
- */
 export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-    const token = searchParams.get('token');
+  const { searchParams } = new URL(request.url);
+  return publishDraft(searchParams.get('id') || '', searchParams.get('token') || '');
+}
 
-    if (!id || !token) {
-      return new NextResponse('Error: Missing ID or Token', { status: 400 });
-    }
-
-    // 1. Verify authorization
-    if (!verifyToken(id, token)) {
-      return new NextResponse('Unauthorized: Invalid or expired approval token.', { status: 401 });
-    }
-
-    // 2. Load lead data
-    const leadsPath = path.join(process.cwd(), 'config', 'leads.json');
-    let leads = [];
-    
-    if (fs.existsSync(leadsPath)) {
-      try {
-        leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8'));
-      } catch (err) {
-        console.error('Error parsing leads file:', err);
-      }
-    }
-
-    const lead = leads.find((l: any) => l.id === id);
-    if (!lead) {
-      // Fallback: If we can't find the lead in the file (common on Vercel temp builds),
-      // we can still attempt to post if we have the ID, but for security we usually want the lead data.
-      return new NextResponse('Error: Target lead not found in current deployment state.', { status: 404 });
-    }
-
-    // 3. Reconstruct tweet text
-    const price = lead.purchase_price;
-    const rent = lead.estimated_rent;
-    const TAX_RATE = lead.is_ca ? 0.0125 : 0.011;
-    const INS_RATE = lead.is_ca ? 0.002 : 0.0015;
-
-    const loanAmount = price * 0.8;
-    const interestRate = 0.0599;
-    
-    const monthlyRate = interestRate / 12;
-    const termMonths = 360;
-    const pi = (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, termMonths)) / (Math.pow(1 + monthlyRate, termMonths) - 1);
-    const monthlyTaxes = (price * TAX_RATE) / 12;
-    const monthlyInsurance = (price * INS_RATE) / 12;
-    const pitia = pi + monthlyTaxes + monthlyInsurance;
-    const dscr = rent / pitia;
-
-    let tweetText = '';
-    if (lead.type === 'agent') {
-      tweetText = `Hey ${lead.handle}, audited your listing at ${lead.address.split(',')[0]}. It qualifies for a ${dscr.toFixed(2)}x DSCR investor loan (zero tax returns required for the buyer). We drafted a custom buyer financing flyer to help you sell this faster: https://www.capitalbridgesolutions.com/audits/${lead.id} @capitalbridgesol`;
-    } else {
-      tweetText = `Hey ${lead.handle}, ran the DSCR numbers on that ${lead.market} deal. At 5.99% interest, it hits an estimated ${dscr.toFixed(2)}x DSCR with 20% down. Perfect fit for a no-doc investor loan. Full cash-flow audit sheet here: https://www.capitalbridgesolutions.com/audits/${lead.id} #DSCR`;
-    }
-
-    // 4. Post to X.com
-    const xResult = await postTweet(tweetText);
-
-    if (!xResult.success) {
-      return new NextResponse(
-        `<html>
-          <head><meta charset="utf-8"></head>
-          <body style="font-family: sans-serif; text-align: center; padding: 50px; background: #0f172a; color: white;">
-            <h2 style="color: #dc3545;">❌ Posting Failed</h2>
-            <p>Could not post audit to X.com.</p>
-            <div style="background: #1e293b; padding: 20px; text-align: left; border-radius: 8px; max-width: 600px; margin: 20px auto; overflow-x: auto; border: 1px solid #dc3545;">
-              <code>${xResult.error}</code>
-            </div>
-            <p style="color: #94a3b8; font-size: 14px;">Please check that your CBS_X_* developer keys are set up correctly in Vercel environment variables.</p>
-            <a href="/audits/${id}" style="color: #38bdf8; text-decoration: none;">Go back to Audit Preview</a>
-          </body>
-        </html>`,
-        { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-      );
-    }
-
-    // 5. Attempt to update lead status (will likely fail on Vercel, which is okay)
-    try {
-      const leadIndex = leads.findIndex((l: any) => l.id === id);
-      if (leadIndex !== -1) {
-        leads[leadIndex].status = 'posted';
-        leads[leadIndex].postedAt = new Date().toISOString();
-        leads[leadIndex].tweetId = xResult.data?.data?.id || 'unknown';
-        fs.writeFileSync(leadsPath, JSON.stringify(leads, null, 2));
-      }
-    } catch (writeErr) {
-      console.warn('Status sync failed (Expected on Vercel):', writeErr);
-    }
-
-    return new NextResponse(
-      `<html>
-        <head><meta charset="utf-8"></head>
-        <body style="font-family: sans-serif; text-align: center; padding: 50px; background: #0f172a; color: white;">
-          <h2 style="color: #10b981;">✅ Successfully Posted!</h2>
-          <p>The DSCR cash flow audit has been published to the brand X.com account.</p>
-          <p><strong>Published Tweet ID:</strong> <code>${xResult.data?.data?.id || 'N/A'}</code></p>
-          <div style="margin: 30px 0;">
-            <a href="https://twitter.com/any/status/${xResult.data?.data?.id}" target="_blank" style="background: #1d9bf0; color: white; padding: 12px 24px; text-decoration: none; border-radius: 30px; font-weight: bold; margin-right: 15px;">View Tweet on X</a>
-            <a href="https://www.capitalbridgesolutions.com/audits/${id}" style="background: #334155; color: white; padding: 12px 24px; text-decoration: none; border-radius: 30px; font-weight: bold;">View Audit Webpage</a>
-          </div>
-        </body>
-      </html>`,
-      { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-    );
-  } catch (fatalErr: any) {
-    return new NextResponse(
-      `<html>
-        <head><meta charset="utf-8"></head>
-        <body style="font-family: sans-serif; text-align: center; padding: 50px; background: #0f172a; color: white;">
-          <h2 style="color: #dc3545;">❌ Critical Server Error</h2>
-          <p>The approval system encountered an unexpected error.</p>
-          <div style="background: #1e293b; padding: 20px; text-align: left; border-radius: 8px; max-width: 600px; margin: 20px auto; overflow-x: auto; border: 1px solid #dc3545;">
-            <code>${fatalErr.message}</code>
-          </div>
-          <a href="/" style="color: #38bdf8; text-decoration: none;">Return to Home</a>
-        </body>
-      </html>`,
-      { headers: { 'Content-Type': 'text/html; charset=utf-8' }, status: 500 }
-    );
+export async function POST(request: NextRequest) {
+  const contentType = request.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    return publishDraft(String(body.id || ''), String(body.token || ''), String(body.xText || ''));
   }
+
+  const form = await request.formData();
+  return publishDraft(
+    String(form.get('id') || ''),
+    String(form.get('token') || ''),
+    String(form.get('xText') || '')
+  );
 }

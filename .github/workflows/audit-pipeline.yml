@@ -1,9 +1,10 @@
-name: CBS Audit Pipeline
+name: CBS Audit Pipeline (Legacy - Manual Only)
 
+# NOTE: Hourly cron schedule disabled Dec 2026 (used 18 static demo listings).
+# Replaced by Vercel 3x/week real CBS Social Content & Video Engine:
+#   /api/cron/social-content-draft (Mon/Wed/Fri 9 AM PT -> Telegram approval -> @capitalbridgesol)
 on:
-  schedule:
-    - cron: '0 * * * *' # Runs every hour
-  workflow_dispatch: # Allows manual trigger from GitHub UI
+  workflow_dispatch: # Manual trigger only if ever needed
 
 permissions:
   contents: write

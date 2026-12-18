@@ -1,0 +1,556 @@
+import crypto from 'crypto';
+import { createClient } from '@supabase/supabase-js';
+
+export type SocialPillar =
+  | 'equity_rescue_county'
+  | 'dscr_investor'
+  | 'hea_buyout'
+  | 'integrity_film';
+
+export interface SocialPostDraft {
+  id: string;
+  createdAt?: string;
+  updatedAt?: string;
+  pillar: SocialPillar;
+  title: string;
+  targetUrl: string;
+  xText: string;
+  socialCaption: string;
+  mediaUrl?: string | null;
+  modelUsed?: string | null;
+  status: 'pending' | 'posted' | 'discarded';
+  tweetId?: string | null;
+  postedAt?: string | null;
+  discardedAt?: string | null;
+}
+
+const SITE_ORIGIN = 'https://www.capitalbridgesolutions.com';
+const supabaseUrl =
+  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://jubvoulgtndbgsipyfgt.supabase.co';
+
+function getSupabase() {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!key || key === 'dummy-key-for-build-stage') return null;
+  return createClient(supabaseUrl, key);
+}
+
+// ============================================================================
+// Security: HMAC Approval Tokens
+// ============================================================================
+
+export function generateMarketingToken(id: string): string {
+  const secret =
+    process.env.MARKETING_APPROVAL_SECRET ||
+    process.env.ADMIN_API_KEY ||
+    'fallback-secret';
+  return crypto.createHmac('sha256', secret).update(id).digest('hex');
+}
+
+export function verifyMarketingToken(id: string, token: string): boolean {
+  if (!id || !token) return false;
+  const expected = generateMarketingToken(id);
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(token, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+// ============================================================================
+// Supabase Storage (`SocialPostDraft`)
+// ============================================================================
+
+export async function saveSocialDraft(draft: SocialPostDraft): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  const nowIso = new Date().toISOString();
+  const { error } = await supabase.from('SocialPostDraft').upsert(
+    [
+      {
+        id: draft.id,
+        createdAt: draft.createdAt || nowIso,
+        updatedAt: nowIso,
+        pillar: draft.pillar,
+        title: draft.title,
+        targetUrl: draft.targetUrl,
+        xText: draft.xText,
+        socialCaption: draft.socialCaption,
+        mediaUrl: draft.mediaUrl || null,
+        modelUsed: draft.modelUsed || null,
+        status: draft.status,
+        tweetId: draft.tweetId || null,
+        postedAt: draft.postedAt || null,
+        discardedAt: draft.discardedAt || null,
+      },
+    ],
+    { onConflict: 'id' }
+  );
+  if (error) {
+    console.error('[SocialDraft] Supabase upsert failed:', error.message);
+    return false;
+  }
+  return true;
+}
+
+export async function getSocialDraft(id: string): Promise<SocialPostDraft | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('SocialPostDraft')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as SocialPostDraft;
+}
+
+export async function updateSocialDraft(
+  id: string,
+  patch: Partial<SocialPostDraft>
+): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  const { error } = await supabase
+    .from('SocialPostDraft')
+    .update({
+      ...patch,
+      updatedAt: new Date().toISOString(),
+    })
+    .eq('id', id);
+  if (error) {
+    console.error('[SocialDraft] Supabase update failed:', error.message);
+    return false;
+  }
+  return true;
+}
+
+export async function getRecentSocialDrafts(limit = 10): Promise<SocialPostDraft[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from('SocialPostDraft')
+    .select('*')
+    .order('createdAt', { ascending: false })
+    .limit(limit);
+  return (data || []) as SocialPostDraft[];
+}
+
+// ============================================================================
+// X.com API v2 OAuth 1.0a Publisher (`@capitalbridgesol`)
+// ============================================================================
+
+function generateOAuthHeader(
+  method: string,
+  url: string,
+  params: {
+    consumerKey: string;
+    consumerSecret: string;
+    accessToken: string;
+    tokenSecret: string;
+  }
+): string {
+  const oauthParams: Record<string, string> = {
+    oauth_consumer_key: params.consumerKey,
+    oauth_nonce: crypto.randomBytes(16).toString('hex'),
+    oauth_signature_method: 'HMAC-SHA1',
+    oauth_timestamp: Math.floor(Date.now() / 1000).toString(),
+    oauth_token: params.accessToken,
+    oauth_version: '1.0',
+  };
+
+  const sortedKeys = Object.keys(oauthParams).sort();
+  const parameterString = sortedKeys
+    .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(oauthParams[k])}`)
+    .join('&');
+
+  const signatureBaseString = [
+    method.toUpperCase(),
+    encodeURIComponent(url),
+    encodeURIComponent(parameterString),
+  ].join('&');
+
+  const signingKey = [
+    encodeURIComponent(params.consumerSecret),
+    encodeURIComponent(params.tokenSecret),
+  ].join('&');
+
+  oauthParams.oauth_signature = crypto
+    .createHmac('sha1', signingKey)
+    .update(signatureBaseString)
+    .digest('base64');
+
+  const headerString = Object.keys(oauthParams)
+    .sort()
+    .map((k) => `${encodeURIComponent(k)}="${encodeURIComponent(oauthParams[k])}"`)
+    .join(', ');
+
+  return `OAuth ${headerString}`;
+}
+
+export async function postTweetToCBS(
+  text: string
+): Promise<{ success: boolean; tweetId?: string; data?: any; error?: string }> {
+  const consumerKey = process.env.CBS_X_API_KEY?.trim();
+  const consumerSecret = process.env.CBS_X_API_SECRET?.trim();
+  const accessToken = process.env.CBS_X_ACCESS_TOKEN?.trim();
+  const tokenSecret = process.env.CBS_X_ACCESS_SECRET?.trim();
+
+  if (!consumerKey || !consumerSecret || !accessToken || !tokenSecret) {
+    return {
+      success: false,
+      error: 'Missing CBS_X_* environment variables in Vercel Production.',
+    };
+  }
+
+  const url = 'https://api.twitter.com/2/tweets';
+  const trimmed = text.trim();
+
+  try {
+    const authHeader = generateOAuthHeader('POST', url, {
+      consumerKey,
+      consumerSecret,
+      accessToken,
+      tokenSecret,
+    });
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: authHeader,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ text: trimmed }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      return {
+        success: true,
+        tweetId: data?.data?.id,
+        data,
+      };
+    }
+
+    return {
+      success: false,
+      error: `X.com API Error (${response.status}): ${data?.detail || JSON.stringify(data)}`,
+    };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Network error posting to X.com',
+    };
+  }
+}
+
+// ============================================================================
+// 4 High-Trust CBS Content Pillars (Real Tools, Zero Fake Listings)
+// ============================================================================
+
+interface TopicSeed {
+  pillar: SocialPillar;
+  title: string;
+  targetUrl: string;
+  mediaUrl?: string;
+  angle: string;
+  fallbackX: string;
+  fallbackSocial: string;
+}
+
+const TOPIC_LIBRARY: TopicSeed[] = [
+  {
+    pillar: 'integrity_film',
+    title: '38-Sec Brand Film — "What You\'ve Built."',
+    targetUrl: `${SITE_ORIGIN}/#our-film`,
+    mediaUrl: `${SITE_ORIGIN}/videos/cbs-integrity-film.mp4`,
+    angle:
+      'Share our 38-second live-action film "What You\'ve Built." Emphasize that Capital Bridge Solutions starts by listening, shops 50+ lending partners, protects California equity & low-rate 1st mortgages when possible, and helps with integrity.',
+    fallbackX:
+      `You spent years building equity. When a bank says no, you still have real options.\n\nWe start by listening and shop 50+ lending partners to help protect what you've built—with integrity.\n\nWatch our 38-sec film: ${SITE_ORIGIN}/#our-film`,
+    fallbackSocial:
+      `You spent years building equity in your home or rental property. When a traditional bank says no, it shouldn't mean giving up what you worked so hard to build.\n\nAt Capital Bridge Solutions (NMLS #252085), we start by listening. We shop 50+ lending partners across California & nationwide to help protect your equity—and keep your low-rate 1st mortgage intact whenever possible.\n\nWatch the full 38-second film or run your private numbers (zero credit pull) at capitalbridgesolutions.com\nDirect desk: (949) 339-3555\n\n#CaliforniaRealEstate #HomeEquity #DSCRLoans #RealEstateInvesting #CapitalBridgeSolutions`,
+  },
+  {
+    pillar: 'equity_rescue_county',
+    title: 'Orange County — Keep Your 3% Mortgage While Tapping Equity',
+    targetUrl: `${SITE_ORIGIN}/equity-rescue/orange-county-equity-rescue`,
+    angle:
+      'Highlight Orange County homeowners holding $500K–$1.5M+ equity alongside a 2.75%–4% 1st mortgage. Replacing a $500K 3.1% loan at today\'s rates costs ~$1,000/mo extra vs. a standalone 2nd-position option with optional 12-month $0 reserve. Invite them to test their numbers anonymously (no login or credit pull).',
+    fallbackX:
+      `Orange County homeowners: refinancing a 3.1% first mortgage just to access $100K can cost $1,000+/mo more in interest.\n\nA standalone 2nd-position option keeps your low 1st intact.\n\nRun OC numbers free (no credit pull): ${SITE_ORIGIN}/equity-rescue/orange-county-equity-rescue`,
+    fallbackSocial:
+      `Orange County homeowners built $500K–$1.5M+ in equity alongside historic 2.75%–4% first mortgages. Giving up that 1st mortgage just to unlock capital or catch up can cost over $1,000/month in extra interest.\n\nOur local 949 desk arranges standalone 2nd-position equity solutions (with an optional 12-month $0 out-of-pocket reserve) that close in 7–10 business days—leaving your low-rate 1st untouched.\n\nRun your Orange County numbers anonymously in 60 seconds (zero credit pull): capitalbridgesolutions.com/equity-rescue/orange-county-equity-rescue\nErol Senel, Mortgage Broker • NMLS #252085 • (949) 339-3555\n\n#OrangeCountyRealEstate #IrvineHomes #HomeEquity #MortgageStrategy #CaliforniaHomeowners`,
+  },
+  {
+    pillar: 'dscr_investor',
+    title: 'Self-Employed Investors — 5.99% DSCR Loans (0 Tax Returns)',
+    targetUrl: `${SITE_ORIGIN}/calculators/dscr`,
+    angle:
+      'Speak directly to self-employed real estate investors & LLC buyers who write off income on tax returns. Explain DSCR qualification strictly on property rent, rates starting at 5.99%, 0.75% points on loans over $450K, 50+ lenders shopped, and our free DSCR calculator that emails a clean breakdown.',
+    fallbackX:
+      `Self-employed real estate investors: your tax write-offs shouldn't block your next rental.\n\nDSCR loans qualify on property rent—0 tax returns, rates from 5.99%, 0.75% pts over $450K, 50+ lenders shopped.\n\nTest your deal free: ${SITE_ORIGIN}/calculators/dscr`,
+    fallbackSocial:
+      `Smart business owners write off expenses legally—then traditional banks punish them when they try to buy or refinance a rental property.\n\nWith a DSCR investor loan from Capital Bridge Solutions, you qualify on the property's rental income—not your personal W-2s or tax returns:\n• Rates starting at 5.99%\n• 0.75% origination points on loans over $450K\n• 50+ lenders shopped for the cleanest terms\n• Close in 7–10 business days\n\nTest any rental property in 10 seconds and email yourself the exact breakdown: capitalbridgesolutions.com/calculators/dscr\nErol Senel • NMLS #252085 • (949) 339-3555\n\n#DSCRLoans #RealEstateInvestor #RentalProperty #SelfEmployedInvestor #CaliforniaInvesting`,
+  },
+  {
+    pillar: 'hea_buyout',
+    title: 'California HEA Buyouts — Exit Unlock, Hometap & Point Cleanly',
+    targetUrl: `${SITE_ORIGIN}/equity-rescue/home-equity-agreement-buyout`,
+    angle:
+      'Educate California homeowners who took a shared-appreciation Home Equity Agreement (Unlock, Hometap, Point, Unison). As CA home prices climb, HEAs quietly claim 20%–35%+ of future appreciation. Explain how to buy out an HEA cleanly into a fixed structure without losing a low-rate 1st mortgage.',
+    fallbackX:
+      `California homeowners with an Unlock, Hometap, or Point Home Equity Agreement: every year your home appreciates, your buyout climbs.\n\nSee how a clean fixed buyout protects 100% of your future upside (no credit pull): ${SITE_ORIGIN}/equity-rescue/home-equity-agreement-buyout`,
+    fallbackSocial:
+      `Many California homeowners signed a shared-appreciation Home Equity Agreement (Unlock, Hometap, Point, or Unison) for quick cash—only to realize it claims 20%–35%+ of their future home appreciation.\n\nYou don't have to sell your house just to exit an HEA. Capital Bridge Solutions orders your exact payoff statement and structures either a standalone 2nd-lien buyout (keeping your low-rate 1st mortgage intact) or a clean 30-year fixed consolidation.\n\nRun your buyout numbers privately: capitalbridgesolutions.com/equity-rescue/home-equity-agreement-buyout\nErol Senel, Mortgage Broker • NMLS #252085 • (949) 339-3555\n\n#HomeEquityAgreement #CaliforniaHomeowners #UnlockBuyout #Hometap #ProtectYourEquity`,
+  },
+  {
+    pillar: 'equity_rescue_county',
+    title: 'Bay Area Jumbo Equity — Bridge Cashflow Without Selling Your Home',
+    targetUrl: `${SITE_ORIGIN}/equity-rescue/bay-area-equity-rescue`,
+    angle:
+      'Speak to Silicon Valley & East Bay homeowners (Santa Clara, Alameda, Contra Costa) sitting on $600K–$2.5M+ equity facing a tech layoff, RSU liquidity gap, or self-employed crunch while holding a 3% jumbo 1st mortgage. Highlight 7–10 business day 2nd-position bridging + 12-month $0 reserve.',
+    fallbackX:
+      `Bay Area homeowners sitting on $600K–$2M+ equity shouldn't lose a 3% jumbo mortgage over a temporary income or RSU gap.\n\nStandalone 2nd-position options + optional 12-mo $0 reserve close in 7–10 days.\n\nRun Bay Area numbers: ${SITE_ORIGIN}/equity-rescue/bay-area-equity-rescue`,
+    fallbackSocial:
+      `Across Santa Clara, Alameda, and Contra Costa Counties, homeowners built $600K to $2.5M+ in home equity alongside irreplaceable 2.75%–4% jumbo first mortgages.\n\nWhen a tech layoff, delayed RSU liquidity, or business slowdown hits, traditional banks say no immediately. Capital Bridge Solutions underwrites on equity and exit strategy—with 7–10 business day closings and an optional 12-month $0 out-of-pocket reserve.\n\nTest your Bay Area numbers privately (zero credit pull): capitalbridgesolutions.com/equity-rescue/bay-area-equity-rescue\nErol Senel, Mortgage Broker • NMLS #252085 • (949) 339-3555\n\n#BayAreaRealEstate #SiliconValleyHomes #EastBayRealEstate #HomeEquity #CapitalBridgeSolutions`,
+  },
+  {
+    pillar: 'equity_rescue_county',
+    title: 'Los Angeles & San Diego — Protect Your Equity From Lowball Offers',
+    targetUrl: `${SITE_ORIGIN}/equity-rescue/los-angeles-foreclosure-bailout`,
+    angle:
+      'Contrast predatory cash-buyer postcards offering 65 cents on the dollar against a licensed California mortgage brokerage (NMLS #252085) that shops 50+ lenders so owners keep their equity and either keep their home or sell later at full MLS retail value.',
+    fallbackX:
+      `California homeowners: before considering a cash buyer offering 65¢ on the dollar, check your real equity math.\n\nA licensed brokerage shopping 50+ lenders can help you keep your home—or sell later on the MLS at full value.\n\nCheck free: ${SITE_ORIGIN}/equity-rescue`,
+    fallbackSocial:
+      `The moment life throws a financial curveball, aggressive cash buyers flood California mailboxes offering 65 cents on the dollar—hoping you won't realize how much equity you actually control.\n\nBefore giving away $200K–$500K+ of what you worked years to build, review your real financing options privately with a licensed California mortgage broker (NMLS #252085).\n\nRun our anonymous 60-second California Equity Simulator (no login, no credit pull): capitalbridgesolutions.com/equity-rescue\nDirect line: (949) 339-3555\n\n#LosAngelesRealEstate #SanDiegoRealEstate #CaliforniaHomeowners #ProtectYourEquity #MortgageBroker`,
+  },
+];
+
+function selectNextTopic(recent: SocialPostDraft[], preferredPillar?: string): TopicSeed {
+  if (preferredPillar) {
+    const matches = TOPIC_LIBRARY.filter((t) => t.pillar === preferredPillar);
+    if (matches.length > 0) {
+      const recentUrls = new Set(recent.slice(0, 4).map((r) => r.targetUrl));
+      return matches.find((m) => !recentUrls.has(m.targetUrl)) || matches[0];
+    }
+  }
+
+  const recentUrls = new Set(recent.slice(0, TOPIC_LIBRARY.length - 1).map((r) => r.targetUrl));
+  const unseen = TOPIC_LIBRARY.find((t) => !recentUrls.has(t.targetUrl));
+  if (unseen) return unseen;
+
+  const idx = recent.length % TOPIC_LIBRARY.length;
+  return TOPIC_LIBRARY[idx];
+}
+
+function clampTweetLength(rawTweet: string, targetUrl: string, fallback: string): string {
+  const clean = rawTweet.replace(/^["']|["']$/g, '').trim();
+  if (!clean) return fallback;
+  const withUrl = clean.includes(targetUrl) ? clean : `${clean}\n\n${targetUrl}`;
+  // X counts URLs as 23 chars regardless of raw length, but staying <= 275 raw chars guarantees universal safety
+  if (withUrl.length <= 278) return withUrl;
+  return fallback;
+}
+
+/**
+ * Generates a fresh, high-trust social draft using GPT-6.3 Astra (with fast fallback).
+ */
+export async function generateSocialDraft(preferredPillar?: string): Promise<SocialPostDraft> {
+  const recent = await getRecentSocialDrafts(8);
+  const topic = selectNextTopic(recent, preferredPillar);
+  const draftId = `soc_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+
+  const apiKey = (process.env.OPENAI_API_KEY || '').trim();
+  let xText = topic.fallbackX;
+  let socialCaption = topic.fallbackSocial;
+  let modelUsed = 'deterministic_fallback';
+
+  if (apiKey) {
+    const prompt = `Write one X.com post and one Instagram Reels / TikTok caption for Capital Bridge Solutions (California mortgage brokerage, Erol Senel, Mortgage Broker, NMLS #252085, (949) 339-3555).
+
+TOPIC: ${topic.title}
+ANGLE: ${topic.angle}
+EXACT LINK TO INCLUDE IN X POST: ${topic.targetUrl}
+
+STRICT COMPLIANCE & TONE RULES:
+- Calm, dignified, helpful, transparent, Apple-level clarity — zero hype, zero ALL-CAPS spam, zero emojis overload (at most 1 subtle emoji or none).
+- Ground-truth numbers only: DSCR baseline from 5.99%, 0.75% points on loans over $450K, 7–10 business day closings, 50+ lending partners, NMLS #252085.
+- NEVER guarantee loan approvals, NEVER mention CA DRE or CFL, NEVER mention foreclosure shame or QR tracking, NEVER tag celebrities, NEVER invent fake street addresses.
+- X.com post ("xText") MUST be <= 265 characters TOTAL including the exact URL ${topic.targetUrl}.
+- Instagram/TikTok caption ("socialCaption") should be 70–110 words with a clear human hook, practical value, CTA to capitalbridgesolutions.com or (949) 339-3555, NMLS #252085, and 4–5 clean hashtags.
+
+Return STRICT JSON ONLY:
+{"xText": "...", "socialCaption": "..."}`;
+
+    const tryOpenAI = async (model: string, timeoutMs: number) => {
+      const isAstra = model.includes('astra');
+      const url = isAstra
+        ? 'https://api.openai.com/v1/responses'
+        : 'https://api.openai.com/v1/chat/completions';
+
+      const body = isAstra
+        ? {
+            model,
+            reasoning: { effort: 'low' },
+            max_output_tokens: 700,
+            input: `Return strict valid JSON only with keys xText and socialCaption.\n\n${prompt}`,
+          }
+        : {
+            model,
+            response_format: { type: 'json_object' },
+            messages: [
+              {
+                role: 'system',
+                content: 'You are a senior mortgage brand copywriter. Return strict JSON only.',
+              },
+              { role: 'user', content: prompt },
+            ],
+          };
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        signal: AbortSignal.timeout(timeoutMs),
+        body: JSON.stringify(body),
+      });
+
+      if (!res.ok) return null;
+      const data = await res.json();
+
+      let rawText = '';
+      if (isAstra) {
+        const msg = (data.output || []).find((o: any) => o.type === 'message') || data.output?.[0];
+        rawText = msg?.content?.[0]?.text || '';
+      } else {
+        rawText = data?.choices?.[0]?.message?.content || '';
+      }
+
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) return null;
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (parsed.xText && parsed.socialCaption) {
+        return {
+          model: data.model || model,
+          xText: String(parsed.xText),
+          socialCaption: String(parsed.socialCaption),
+        };
+      }
+      return null;
+    };
+
+    try {
+      const astra = await tryOpenAI('gpt-6.3-astra', 24000).catch(() => null);
+      const result = astra || (await tryOpenAI('gpt-4o-mini', 12000).catch(() => null));
+      if (result) {
+        xText = clampTweetLength(result.xText, topic.targetUrl, topic.fallbackX);
+        socialCaption = result.socialCaption.trim() || topic.fallbackSocial;
+        modelUsed = result.model;
+      }
+    } catch {
+      // Deterministic fallback stays active cleanly
+    }
+  }
+
+  return {
+    id: draftId,
+    pillar: topic.pillar,
+    title: topic.title,
+    targetUrl: topic.targetUrl,
+    xText,
+    socialCaption,
+    mediaUrl: topic.mediaUrl || null,
+    modelUsed,
+    status: 'pending',
+  };
+}
+
+// ============================================================================
+// Clean Telegram 1-Click Approval Card
+// ============================================================================
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+export async function sendSocialDraftToTelegram(
+  draft: SocialPostDraft,
+  isTest = false
+): Promise<{ ok: boolean; error?: string }> {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (!token || !chatId) {
+    return { ok: false, error: 'Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID' };
+  }
+
+  const approvalToken = generateMarketingToken(draft.id);
+  const approveUrl = `${SITE_ORIGIN}/api/marketing/approve?id=${encodeURIComponent(
+    draft.id
+  )}&token=${approvalToken}`;
+  const editUrl = `${SITE_ORIGIN}/api/marketing/preview?id=${encodeURIComponent(
+    draft.id
+  )}&token=${approvalToken}`;
+  const discardUrl = `${SITE_ORIGIN}/api/marketing/discard?id=${encodeURIComponent(
+    draft.id
+  )}&token=${approvalToken}`;
+
+  const pillarBadge: Record<SocialPillar, string> = {
+    integrity_film: '🎬 Brand Film Spotlight',
+    equity_rescue_county: '🏠 California Equity Rescue',
+    dscr_investor: '📈 5.99% DSCR Investor',
+    hea_buyout: '🛡️ HEA / Shared-Equity Buyout',
+  };
+
+  const htmlMessage = [
+    `${isTest ? '🧪 <b>[LIVE SYSTEM READY]</b> ' : ''}📣 <b>CBS SOCIAL DRAFT READY</b>`,
+    `<b>Pillar:</b> ${pillarBadge[draft.pillar] || draft.pillar}`,
+    `<b>Topic:</b> ${escapeHtml(draft.title)}`,
+    `<b>Model:</b> <code>${escapeHtml(draft.modelUsed || 'gpt-6.3-astra')}</code>`,
+    ``,
+    `<b>🐦 X.com Draft (<code>@capitalbridgesol</code>):</b>`,
+    `<pre>${escapeHtml(draft.xText)}</pre>`,
+    ``,
+    `<b>📱 IG Reels / TikTok Caption (Tap to Copy):</b>`,
+    `<pre>${escapeHtml(draft.socialCaption.slice(0, 900))}</pre>`,
+    draft.mediaUrl
+      ? `\n🎥 <b>Video Asset Ready:</b> <a href="${draft.mediaUrl}">Open 38-Sec Integrity Film</a>`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: htmlMessage,
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      reply_markup: {
+        inline_keyboard: [
+          [
+            { text: '🚀 Approve & Post to X', url: approveUrl },
+            { text: '✏️ Edit Before Posting', url: editUrl },
+          ],
+          [
+            { text: '🔗 Open Target Page', url: draft.targetUrl },
+            { text: '🗑️ Discard', url: discardUrl },
+          ],
+        ],
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    return { ok: false, error: `Telegram HTTP ${res.status}: ${errText.slice(0, 200)}` };
+  }
+
+  return { ok: true };
+}
