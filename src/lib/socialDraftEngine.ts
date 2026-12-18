@@ -518,7 +518,11 @@ export async function sendSocialDraftToTelegram(
     `<b>📱 IG Reels / TikTok Caption (Tap to Copy):</b>`,
     `<pre>${escapeHtml(draft.socialCaption.slice(0, 900))}</pre>`,
     draft.mediaUrl
-      ? `\n🎥 <b>Video Asset Ready:</b> <a href="${draft.mediaUrl}">Open 38-Sec Integrity Film</a>`
+      ? `\n🎥 <b>Video Asset Ready:</b> <a href="${draft.mediaUrl}">${
+          draft.mediaUrl.includes('bright-momentum')
+            ? 'Open 31-Sec Bright Daylight Film'
+            : 'Open 38-Sec Integrity Film'
+        }</a>`
       : '',
   ]
     .filter(Boolean)

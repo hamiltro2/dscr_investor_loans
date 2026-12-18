@@ -109,7 +109,11 @@ export async function GET(request: NextRequest) {
     ${
       draft.mediaUrl
         ? `<div style="margin-top:16px;padding:14px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-            <span style="font-size:13px;color:#a7f3d0;font-weight:600;">🎬 38-Second Live-Action Brand Film Ready</span>
+            <span style="font-size:13px;color:#a7f3d0;font-weight:600;">🎬 ${
+              draft.mediaUrl.includes('bright-momentum')
+                ? '31-Second Bright Daylight Film Ready'
+                : '38-Second Live-Action Brand Film Ready'
+            }</span>
             <a href="${escapeHtml(
               draft.mediaUrl
             )}" target="_blank" style="background:#10b981;color:#03060e;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;text-decoration:none;">Open / Save Video</a>
