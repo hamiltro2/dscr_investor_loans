@@ -110,6 +110,126 @@ export default function LeadsAdminPage() {
   const [sendingEmailMode, setSendingEmailMode] = useState<'test' | 'live' | null>(null);
   const [emailStatus, setEmailStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  // 1-Click Editable PostGrid 2nd-Touch Physical Letter Composer state
+  const [pgModalOpen, setPgModalOpen] = useState(false);
+  const [pgLoadingDraft, setPgLoadingDraft] = useState(false);
+  const [pgSending, setPgSending] = useState(false);
+  const [pgMode, setPgMode] = useState<'test' | 'live'>('test');
+  const [pgLeadId, setPgLeadId] = useState('');
+  const [pgRescueSlug, setPgRescueSlug] = useState('');
+  const [pgPropertyAddress, setPgPropertyAddress] = useState('');
+  const [pgRecipientName, setPgRecipientName] = useState('');
+  const [pgAddress1, setPgAddress1] = useState('');
+  const [pgCity, setPgCity] = useState('');
+  const [pgState, setPgState] = useState('CA');
+  const [pgZip, setPgZip] = useState('');
+  const [pgBody, setPgBody] = useState('');
+  const [pgResult, setPgResult] = useState<{
+    type: 'success' | 'error';
+    text: string;
+    pdfUrl?: string | null;
+    letterId?: string;
+  } | null>(null);
+
+  const openPostGridComposer = async (params: {
+    leadId: string;
+    name: string;
+    address?: string;
+    rescueSlug?: string;
+    firstLienRate?: number;
+    protectedEquity?: number;
+  }) => {
+    setPgModalOpen(true);
+    setPgLoadingDraft(true);
+    setPgResult(null);
+    setPgLeadId(params.leadId);
+    setPgRescueSlug(params.rescueSlug || '');
+    setPgPropertyAddress(params.address || '');
+    setPgRecipientName(params.name);
+
+    try {
+      const res = await fetch('/api/admin/postgrid-followup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({
+          action: 'draft',
+          leadId: params.leadId,
+          rescueSlug: params.rescueSlug,
+          name: params.name,
+          address: params.address,
+          firstLienRate: params.firstLienRate,
+          protectedEquity: params.protectedEquity,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not load letter draft');
+
+      setPgMode(data.mode === 'live' ? 'live' : 'test');
+      setPgRecipientName(data.recipientName || params.name);
+      setPgPropertyAddress(data.propertyAddress || params.address || '');
+      setPgRescueSlug(data.rescueSlug || params.rescueSlug || '');
+      setPgAddress1(data.mailingAddress?.addressLine1 || '');
+      setPgCity(data.mailingAddress?.city || '');
+      setPgState(data.mailingAddress?.provinceOrState || 'CA');
+      setPgZip(data.mailingAddress?.postalOrZip || '');
+      setPgBody(data.letterBody || '');
+    } catch (err: unknown) {
+      setPgResult({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to prepare PostGrid draft.',
+      });
+    } finally {
+      setPgLoadingDraft(false);
+    }
+  };
+
+  const handleSendPostGridLetter = async () => {
+    setPgSending(true);
+    setPgResult(null);
+    try {
+      const res = await fetch('/api/admin/postgrid-followup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({
+          action: 'send',
+          leadId: pgLeadId,
+          rescueSlug: pgRescueSlug,
+          recipientName: pgRecipientName,
+          propertyAddress: pgPropertyAddress,
+          addressLine1: pgAddress1,
+          city: pgCity,
+          provinceOrState: pgState,
+          postalOrZip: pgZip,
+          letterBody: pgBody,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'PostGrid send failed');
+
+      const label = data.mode === 'live' ? 'LIVE USPS First-Class' : 'TEST SANDBOX ($0)';
+      setPgResult({
+        type: 'success',
+        text: `Letter created via PostGrid (${label}) — ID: ${data.letterId}`,
+        pdfUrl: data.pdfUrl || null,
+        letterId: data.letterId,
+      });
+      await fetchLeads(adminKey);
+    } catch (err: unknown) {
+      setPgResult({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Unable to send letter via PostGrid.',
+      });
+    } finally {
+      setPgSending(false);
+    }
+  };
+
   const openFollowUpComposer = (params: {
     leadId?: string;
     name: string;
@@ -815,6 +935,23 @@ export default function LeadsAdminPage() {
                             Form Submitted
                           </span>
                         )}
+                        {meta.postgridSecondTouch?.letterId && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                            <span>
+                              2nd Letter ({meta.postgridSecondTouch.mode === 'live' ? 'USPS Live' : 'Test Proof'})
+                            </span>
+                            {meta.postgridSecondTouch.pdfUrl && (
+                              <a
+                                href={meta.postgridSecondTouch.pdfUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline hover:text-indigo-950 ml-1"
+                              >
+                                PDF
+                              </a>
+                            )}
+                          </span>
+                        )}
                         {meta.apn && (
                           <span className="text-xs font-mono text-slate-500">APN: {meta.apn}</span>
                         )}
@@ -925,6 +1062,30 @@ export default function LeadsAdminPage() {
                         <Mail className="w-3.5 h-3.5" />
                         <span>Draft Follow-Up Email</span>
                       </button>
+
+                      {(lead.address || meta.rescueSlug) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openPostGridComposer({
+                              leadId: lead.id,
+                              name: lead.name,
+                              address: lead.address,
+                              rescueSlug: meta.rescueSlug,
+                              firstLienRate: meta.firstLien?.rate ? Number(meta.firstLien.rate) : undefined,
+                              protectedEquity: meta.protectedEquity ? Number(meta.protectedEquity) : undefined,
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow-sm transition-colors cursor-pointer"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                          <span>
+                            {meta.postgridSecondTouch?.letterId
+                              ? 'Mail Another Letter (PostGrid)'
+                              : 'Mail 2nd-Touch Letter (PostGrid)'}
+                          </span>
+                        </button>
+                      )}
 
                       {meta.rescueSlug && (
                         <a
@@ -1067,6 +1228,195 @@ export default function LeadsAdminPage() {
                     {sendingEmailMode === 'live'
                       ? 'Sending Live...'
                       : 'Send Live from info@capitalbridgesolutions.com'}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 1-Click Editable PostGrid 2nd-Touch Physical Letter Modal */}
+      {pgModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Send 2nd-Touch Physical Letter via PostGrid"
+        >
+          <div className="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div className="bg-[#060B16] text-white px-6 py-4 flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider ${
+                      pgMode === 'live'
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                        : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
+                    }`}
+                  >
+                    {pgMode === 'live' ? 'POSTGRID LIVE USPS FIRST-CLASS' : 'POSTGRID TEST SANDBOX ($0 PROOF)'}
+                  </span>
+                </div>
+                <h2 className="font-display text-lg font-extrabold">
+                  2nd-Touch Physical Follow-Up Letter — {pgRecipientName}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPgModalOpen(false)}
+                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Close PostGrid composer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4 overflow-y-auto flex-1">
+              {pgLoadingDraft ? (
+                <div className="py-12 text-center text-sm text-slate-500">
+                  Loading verified mailing address &amp; drafting discreet follow-up letter...
+                </div>
+              ) : (
+                <>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                        Recipient Name
+                      </label>
+                      <input
+                        type="text"
+                        value={pgRecipientName}
+                        onChange={(e) => setPgRecipientName(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-indigo-600"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                        Mailing Street Address
+                      </label>
+                      <input
+                        type="text"
+                        value={pgAddress1}
+                        onChange={(e) => setPgAddress1(e.target.value)}
+                        placeholder="123 Main St"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-indigo-600"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-6 gap-3">
+                    <div className="col-span-3">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                        City
+                      </label>
+                      <input
+                        type="text"
+                        value={pgCity}
+                        onChange={(e) => setPgCity(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-indigo-600"
+                      />
+                    </div>
+                    <div className="col-span-1">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                        State
+                      </label>
+                      <input
+                        type="text"
+                        value={pgState}
+                        onChange={(e) => setPgState(e.target.value.toUpperCase())}
+                        maxLength={2}
+                        className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-indigo-600"
+                      />
+                    </div>
+                    <div className="col-span-2">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                        ZIP Code
+                      </label>
+                      <input
+                        type="text"
+                        value={pgZip}
+                        onChange={(e) => setPgZip(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-indigo-600"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Editable Letter Body (Includes CBS Letterhead + Private QR Code)
+                      </label>
+                      <span className="text-[11px] text-slate-400">
+                        Plain window envelope • Never mentions QR tracking
+                      </span>
+                    </div>
+                    <textarea
+                      rows={11}
+                      value={pgBody}
+                      onChange={(e) => setPgBody(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-800 leading-relaxed focus:outline-none focus:border-indigo-600 font-sans"
+                    />
+                  </div>
+
+                  {pgResult && (
+                    <div
+                      className={`p-4 rounded-xl text-xs font-semibold border space-y-2 ${
+                        pgResult.type === 'success'
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-rose-50 border-rose-200 text-rose-700'
+                      }`}
+                    >
+                      <p>{pgResult.text}</p>
+                      {pgResult.pdfUrl && (
+                        <a
+                          href={pgResult.pdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold"
+                        >
+                          <span>View Rendered USPS Letter PDF Proof</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-[11px] text-slate-500">
+                Return Address: Capital Bridge Solutions • Campbell, CA 95008
+              </span>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setPgModalOpen(false)}
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    pgSending ||
+                    pgLoadingDraft ||
+                    !pgAddress1.trim() ||
+                    !pgCity.trim() ||
+                    !pgZip.trim() ||
+                    !pgBody.trim()
+                  }
+                  onClick={handleSendPostGridLetter}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>
+                    {pgSending
+                      ? 'Submitting to PostGrid...'
+                      : pgMode === 'live'
+                      ? 'Mail Live USPS Letter'
+                      : 'Generate Free PostGrid Test Letter & PDF Proof'}
                   </span>
                 </button>
               </div>

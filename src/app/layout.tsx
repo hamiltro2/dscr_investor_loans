@@ -115,21 +115,23 @@ export default function RootLayout({
         <meta name="theme-color" content="#3b82f6" />
         <link rel="apple-touch-icon" href="/Small_logo_CBS.png" />
 
-        {/* Google Tag Manager - as high as possible in head */}
+        {/* Google Tag Manager - suppressed on /rescue/* for strict PII hygiene */}
         <Script id="gtm-head" strategy="afterInteractive">
-          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+          {`(function(w,d,s,l,i){if(w.location&&w.location.pathname&&w.location.pathname.indexOf('/rescue')===0)return;w[l]=w[l]||[];w[l].push({'gtm.start':
           new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
           j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
           })(window,document,'script','dataLayer','GTM-M79RZRQ9');`}
         </Script>
 
-        {/* AppLovin Axon Pixel */}
+        {/* AppLovin Axon Pixel - suppressed on /rescue/* for strict PII hygiene */}
         <Script id="applovin-pixel" strategy="afterInteractive">
           {`
-            var AXON_EVENT_KEY="a74d8b0d-de35-4d89-808f-03c9e051ec68";
-            !function(e,r){var t=["https://s.axon.ai/pixel.js","https://res4.applovin.com/p/l/loader.iife.js"];if(!e.axon){var a=e.axon=function(){a.performOperation?a.performOperation.apply(a,arguments):a.operationQueue.push(arguments)};a.operationQueue=[],a.ts=Date.now(),a.eventKey=AXON_EVENT_KEY;for(var n=r.getElementsByTagName("script")[0],o=0;o<t.length;o++){var i=r.createElement("script");i.async=!0,i.src=t[o],n.parentNode.insertBefore(i,n)}}}(window,document);
-            axon("init");
+            if (!(window.location && window.location.pathname && window.location.pathname.indexOf('/rescue') === 0)) {
+              var AXON_EVENT_KEY="a74d8b0d-de35-4d89-808f-03c9e051ec68";
+              !function(e,r){var t=["https://s.axon.ai/pixel.js","https://res4.applovin.com/p/l/loader.iife.js"];if(!e.axon){var a=e.axon=function(){a.performOperation?a.performOperation.apply(a,arguments):a.operationQueue.push(arguments)};a.operationQueue=[],a.ts=Date.now(),a.eventKey=AXON_EVENT_KEY;for(var n=r.getElementsByTagName("script")[0],o=0;o<t.length;o++){var i=r.createElement("script");i.async=!0,i.src=t[o],n.parentNode.insertBefore(i,n)}}}(window,document);
+              axon("init");
+            }
           `}
         </Script>
 
@@ -352,55 +354,52 @@ export default function RootLayout({
         />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            
-            // Google Analytics 4
-            gtag('config', 'G-7NK1LHZNVS', {
-              page_path: window.location.pathname,
-              send_page_view: true
-            });
-            
-            // Google Ads Conversion Tracking
-            gtag('config', 'AW-1002915679');
+            if (!(window.location && window.location.pathname && window.location.pathname.indexOf('/rescue') === 0)) {
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              
+              // Google Analytics 4
+              gtag('config', 'G-7NK1LHZNVS', {
+                page_path: window.location.pathname,
+                send_page_view: true
+              });
+              
+              // Google Ads Conversion Tracking
+              gtag('config', 'AW-1002915679');
+            }
           `}
         </Script>
         {/* Conversion event snippet for phone calls */}
         <Script id="phone-conversion" strategy="afterInteractive">
           {`
-            gtag('config', 'AW-1002915679/nvg3CMaA2J4bEN-Ond4D', {
-              'phone_conversion_number': '(949)339-3555'
-            });
+            if (!(window.location && window.location.pathname && window.location.pathname.indexOf('/rescue') === 0) && typeof gtag === 'function') {
+              gtag('config', 'AW-1002915679/nvg3CMaA2J4bEN-Ond4D', {
+                'phone_conversion_number': '(949)339-3555'
+              });
+            }
           `}
         </Script>
 
-        {/* Meta Pixel (Facebook Retargeting) */}
+        {/* Meta Pixel (Facebook Retargeting) - suppressed on /rescue/* for strict PII hygiene */}
         {process.env.NEXT_PUBLIC_META_PIXEL_ID && (
           <>
             <Script id="meta-pixel" strategy="afterInteractive">
               {`
-                !function(f,b,e,v,n,t,s)
-                {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                n.queue=[];t=b.createElement(e);t.async=!0;
-                t.src=v;s=b.getElementsByTagName(e)[0];
-                s.parentNode.insertBefore(t,s)}(window, document,'script',
-                'https://connect.facebook.net/en_US/fbevents.js');
-                fbq('init', '${process.env.NEXT_PUBLIC_META_PIXEL_ID}');
-                fbq('track', 'PageView');
+                if (!(window.location && window.location.pathname && window.location.pathname.indexOf('/rescue') === 0)) {
+                  !function(f,b,e,v,n,t,s)
+                  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+                  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+                  n.queue=[];t=b.createElement(e);t.async=!0;
+                  t.src=v;s=b.getElementsByTagName(e)[0];
+                  s.parentNode.insertBefore(t,s)}(window, document,'script',
+                  'https://connect.facebook.net/en_US/fbevents.js');
+                  fbq('init', '${process.env.NEXT_PUBLIC_META_PIXEL_ID}');
+                  fbq('track', 'PageView');
+                }
               `}
             </Script>
-            <noscript>
-              <img
-                height="1"
-                width="1"
-                style={{ display: 'none' }}
-                src={`https://www.facebook.com/tr?id=${process.env.NEXT_PUBLIC_META_PIXEL_ID}&ev=PageView&noscript=1`}
-                alt=""
-              />
-            </noscript>
           </>
         )}
 

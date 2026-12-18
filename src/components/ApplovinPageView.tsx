@@ -12,7 +12,8 @@ export function ApplovinPageView() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Track page view on route change
+    // Suppress third-party ad pixels on private /rescue/* deal pages (strict PII hygiene)
+    if (pathname?.startsWith('/rescue')) return;
     trackPageView();
   }, [pathname]);
 

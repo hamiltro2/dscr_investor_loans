@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useCallback } from 'react';
+import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 declare global {
   interface Window {
@@ -10,8 +11,12 @@ declare global {
 }
 
 export function IntentTracking() {
+  const pathname = usePathname();
+  const isPrivateRescueRoute = Boolean(pathname?.startsWith('/rescue'));
+
   // Track scroll depth
   useEffect(() => {
+    if (isPrivateRescueRoute) return;
     let maxScroll = 0;
     let scrollTimer: NodeJS.Timeout;
 
@@ -76,6 +81,7 @@ export function IntentTracking() {
 
   // Track time on page
   useEffect(() => {
+    if (isPrivateRescueRoute) return;
     const startTime = Date.now();
     let announced30s = false;
     let announced2m = false;
@@ -131,6 +137,7 @@ export function IntentTracking() {
 
   // Track rage clicks (frustration indicator)
   useEffect(() => {
+    if (isPrivateRescueRoute) return;
     let clickCount = 0;
     let clickTimer: NodeJS.Timeout;
 
@@ -158,6 +165,7 @@ export function IntentTracking() {
 
   // Track form field interactions
   useEffect(() => {
+    if (isPrivateRescueRoute) return;
     const trackFormFocus = (e: FocusEvent) => {
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
@@ -200,6 +208,7 @@ export function IntentTracking() {
 
   // Track intent score
   useEffect(() => {
+    if (isPrivateRescueRoute) return;
     const calculateIntentScore = () => {
       let score = 0;
       

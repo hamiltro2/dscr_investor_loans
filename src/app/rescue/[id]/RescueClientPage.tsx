@@ -112,6 +112,13 @@ export default function RescueClientPage({ lead }: Props) {
   const [useInterestReserve, setUseInterestReserve] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [quickEmail, setQuickEmail] = useState(
+    lead.uncoveredEmail.includes('@') ? lead.uncoveredEmail : ''
+  );
+  const [quickEmailSending, setQuickEmailSending] = useState(false);
+  const [quickEmailSent, setQuickEmailSent] = useState(false);
+  const [quickEmailError, setQuickEmailError] = useState('');
+  const [filmPlaying, setFilmPlaying] = useState(false);
   const formatDisplayAddress = (addr: string) =>
     addr.replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_, num, suf) => `${num}${suf.toLowerCase()}`);
 
@@ -150,6 +157,53 @@ export default function RescueClientPage({ lead }: Props) {
         reserveActive: nextReserve ?? useInterestReserve,
       }),
     }).catch(() => {});
+  };
+
+  const handleQuickEmailSummary = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = quickEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+      setQuickEmailError('Please enter a valid email address.');
+      return;
+    }
+    setQuickEmailError('');
+    setQuickEmailSending(true);
+    try {
+      const res = await fetch('/api/send-breakdown', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: cleaned,
+          name: lead.ownerPerson,
+          propertyAddress: displayAddress,
+          calculatorType: 'equity_rescue',
+          title: `Private Equity Summary — ${displayShort}`,
+          pageUrl: typeof window !== 'undefined' ? window.location.href : dealRoomUrl,
+          summaryRows: [
+            { label: 'Property Address', value: displayAddress },
+            { label: 'Estimated Value', value: `$${lead.estimatedValue.toLocaleString()}` },
+            { label: 'Protected Equity', value: `$${lead.protectedEquity.toLocaleString()} (${lead.equityPercent}%)` },
+            { label: '1st Mortgage (Protect)', value: `$${lead.firstLien.amount.toLocaleString()} @ ${lead.firstLien.rate}%` },
+            { label: 'Selected Path', value: activeOption.title },
+            { label: 'New Facility Amount', value: `$${activeOption.newLoanAmount.toLocaleString()}` },
+            {
+              label: '12-Month $0 Reserve',
+              value: useInterestReserve ? 'Enabled ($0/mo Year 1 on new loan)' : 'Disabled',
+            },
+            { label: 'Closing Window', value: activeOption.closingTimeline || '7–10 business days' },
+          ],
+          notes: `1-field Private Deal summary requested on /rescue/${lead.id} (APN ${lead.apn}).`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not send summary.');
+      setQuickEmailSent(true);
+      trackInteraction(`Requested 1-Field Email Summary (${cleaned})`);
+    } catch (err: unknown) {
+      setQuickEmailError(err instanceof Error ? err.message : 'Unable to send right now.');
+    } finally {
+      setQuickEmailSending(false);
+    }
   };
 
   // Fire silent QR scan or direct visit telemetry (skipping ?partner=1 previews)
@@ -808,6 +862,49 @@ export default function RescueClientPage({ lead }: Props) {
                   ))}
                 </div>
               </div>
+
+              {/* Phase 1: Ultra-Low-Friction 1-Field Email Copy Capture (No Phone Required) */}
+              <div className="no-print rounded-2xl bg-[#F0F7FF] border border-[#BFDBFE] p-4 sm:p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-extrabold text-[#1D1D1F]">
+                      Not ready to talk yet? Email yourself a printable copy of these exact numbers.
+                    </p>
+                    <p className="text-xs text-[#515154]">
+                      100% private &bull; No phone number required &bull; Zero credit pull
+                    </p>
+                  </div>
+                </div>
+                {quickEmailSent ? (
+                  <div className="flex items-center gap-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-3 text-xs font-bold text-[#065F46]">
+                    <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+                    <span>
+                      Sent to {quickEmail} from info@capitalbridgesolutions.com. Keep it for your records or reply anytime.
+                    </span>
+                  </div>
+                ) : (
+                  <form onSubmit={handleQuickEmailSummary} className="flex flex-col sm:flex-row gap-2.5">
+                    <input
+                      type="email"
+                      required
+                      value={quickEmail}
+                      onChange={(e) => setQuickEmail(e.target.value)}
+                      placeholder="Enter your email address..."
+                      className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-[#BFDBFE] text-sm text-[#1D1D1F] placeholder-[#86868B] focus:outline-none focus:border-[#0066CC]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={quickEmailSending}
+                      className="px-5 py-2.5 rounded-xl bg-[#0066CC] hover:bg-[#0055B3] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors disabled:opacity-50 whitespace-nowrap"
+                    >
+                      {quickEmailSending ? 'Sending...' : 'Email Me This Summary'}
+                    </button>
+                  </form>
+                )}
+                {quickEmailError && (
+                  <p className="text-xs font-semibold text-rose-600">{quickEmailError}</p>
+                )}
+              </div>
             </div>
 
             {/* Right 5 Columns: Confidential Partner Action Card with Visual Advisory Header */}
@@ -938,6 +1035,76 @@ export default function RescueClientPage({ lead }: Props) {
                     </p>
                   </div>
                 )}
+              </div>
+            </div>
+          </div>
+
+          {/* Phase 1: 38-Second Live-Action Integrity Film ("What You've Built") */}
+          <div className="no-print rounded-3xl bg-[#060B16] text-white border border-white/10 shadow-[0_24px_60px_-20px_rgba(6,11,22,0.55)] overflow-hidden">
+            <div className="grid lg:grid-cols-12 items-center">
+              <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono font-semibold uppercase tracking-wider text-cyan-300">
+                  <span>Meet Our Brokerage • 0:38 Film</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-white">
+                  What You&rsquo;ve Built.
+                </h2>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Unlike wholesalers or cash-buyer postcards trying to buy your equity at a steep discount, we are a licensed California mortgage brokerage (<strong>NMLS #252085</strong>) that shops 50+ lending partners so you can keep what you worked years to build.
+                </p>
+                <p className="text-sm italic font-serif text-emerald-300">
+                  &ldquo;We&rsquo;re here to help the best possible way we can &mdash; with integrity.&rdquo;
+                </p>
+                <div className="pt-1 text-xs text-slate-400">
+                  Erol Senel, Mortgage Broker &bull; Direct: <a href="tel:9493393555" className="text-cyan-300 font-semibold hover:underline">(949) 339-3555</a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 p-4 sm:p-6 lg:pr-8">
+                <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black ring-1 ring-white/15 shadow-2xl">
+                  <video
+                    src="/videos/cbs-integrity-film.mp4"
+                    poster="/videos/cbs-integrity-poster.jpg"
+                    controls={filmPlaying}
+                    playsInline
+                    preload="metadata"
+                    onPlay={() => {
+                      if (!filmPlaying) {
+                        setFilmPlaying(true);
+                        trackInteraction('Watched 38s Integrity Film on Private Deal Page');
+                      }
+                    }}
+                    className="h-full w-full object-cover"
+                    id="rescue-integrity-video"
+                  />
+                  {!filmPlaying && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const vid = document.getElementById('rescue-integrity-video') as HTMLVideoElement | null;
+                        if (vid) {
+                          vid.muted = false;
+                          vid.play().catch(() => {});
+                        }
+                        setFilmPlaying(true);
+                        trackInteraction('Played 38s Integrity Film on Private Deal Page');
+                      }}
+                      className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-black/75 via-black/25 to-black/10 hover:bg-black/30 transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-3 pl-2.5 pr-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-xl border border-white/25 shadow-xl transition-transform hover:scale-[1.03]">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-950">
+                          <svg className="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" />
+                          </svg>
+                        </span>
+                        <span className="text-left">
+                          <span className="block text-sm font-bold text-white">Watch the 38-Sec Film</span>
+                          <span className="block text-[11px] font-mono text-slate-200">With Sound &bull; Capital Bridge Solutions</span>
+                        </span>
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
