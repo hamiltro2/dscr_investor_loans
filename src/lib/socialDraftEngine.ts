@@ -259,15 +259,15 @@ interface TopicSeed {
 const TOPIC_LIBRARY: TopicSeed[] = [
   {
     pillar: 'integrity_film',
-    title: '38-Sec Brand Film — "What You\'ve Built."',
+    title: '31-Sec Bright Daylight Film — "Capital. Clarity. Confidence."',
     targetUrl: `${SITE_ORIGIN}/#our-film`,
-    mediaUrl: `${SITE_ORIGIN}/videos/cbs-integrity-film.mp4`,
+    mediaUrl: `${SITE_ORIGIN}/videos/cbs-bright-momentum-film.mp4`,
     angle:
-      'Share our 38-second live-action film "What You\'ve Built." Emphasize that Capital Bridge Solutions starts by listening, shops 50+ lending partners, protects California equity & low-rate 1st mortgages when possible, and helps with integrity.',
+      'Share our bright, sunlit California live-action film "Capital. Clarity. Confidence." Highlight 50+ lending partners, protecting equity & low-rate 1st mortgages when possible, DSCR investor loans from 5.99% closing in 7–10 business days, and helping with integrity.',
     fallbackX:
-      `You spent years building equity. When a bank says no, you still have real options.\n\nWe start by listening and shop 50+ lending partners to help protect what you've built—with integrity.\n\nWatch our 38-sec film: ${SITE_ORIGIN}/#our-film`,
+      `Your next move starts with the right capital.\n\n50+ lending partners. DSCR loans from 5.99%. 7–10 business day closings. Equity protection—with integrity.\n\nWatch our 31-sec film: ${SITE_ORIGIN}/#our-film`,
     fallbackSocial:
-      `You spent years building equity in your home or rental property. When a traditional bank says no, it shouldn't mean giving up what you worked so hard to build.\n\nAt Capital Bridge Solutions (NMLS #252085), we start by listening. We shop 50+ lending partners across California & nationwide to help protect your equity—and keep your low-rate 1st mortgage intact whenever possible.\n\nWatch the full 38-second film or run your private numbers (zero credit pull) at capitalbridgesolutions.com\nDirect desk: (949) 339-3555\n\n#CaliforniaRealEstate #HomeEquity #DSCRLoans #RealEstateInvesting #CapitalBridgeSolutions`,
+      `Your next move starts with the right capital.\n\nAt Capital Bridge Solutions (Erol Senel, NMLS #252085), we shop 50+ lending partners across California & nationwide so homeowners can protect their equity and preserve low-rate mortgages when possible—and real estate investors can explore DSCR loans from 5.99% closing in as few as 7–10 business days.\n\nWatch the new 31-second film & run your numbers free (zero credit pull): capitalbridgesolutions.com\nDirect desk: (949) 339-3555\n\n#CaliforniaRealEstate #DSCRLoans #RealEstateInvesting #HomeEquity #CapitalBridgeSolutions`,
   },
   {
     pillar: 'equity_rescue_county',

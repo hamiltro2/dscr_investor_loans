@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 
 export interface AppleBrandFilmSectionProps {
-  /** 'home' shows balanced investor + homeowner CTAs; 'equity-rescue' focuses post-watch CTAs on Equity Rescue */
+  /**
+   * 'home' = Bright Apple-white daylight showcase featuring Film #2 ("Capital. Clarity. Confidence." • 0:31)
+   * 'equity-rescue' = Warm obsidian cinema showcase featuring Film #1 ("What You've Built." • 0:38)
+   */
   variant?: 'home' | 'equity-rescue';
   /** Include VideoObject JSON-LD schema for Google Search rich video indexing */
   includeSchema?: boolean;
@@ -22,17 +25,40 @@ export function AppleBrandFilmSection({
   variant = 'home',
   includeSchema = false,
 }: AppleBrandFilmSectionProps) {
+  const isBrightHome = variant === 'home';
+
+  const filmConfig = isBrightHome
+    ? {
+        src: '/videos/cbs-bright-momentum-film.mp4',
+        poster: '/videos/cbs-bright-momentum-poster.jpg',
+        defaultDuration: 31.5,
+        durationLabel: '0:31',
+        isoDuration: 'PT32S',
+        title: 'Capital. Clarity. Confidence.',
+        schemaName: 'Capital. Clarity. Confidence. — Capital Bridge Solutions',
+        schemaDesc:
+          'Your next move starts with the right capital. Capital Bridge Solutions shops 50+ lending partners to protect California home equity, preserve low-rate mortgages when possible, and fund DSCR investor loans from 5.99% in 7–10 business days — with integrity. Erol Senel, Mortgage Broker, NMLS #252085.',
+      }
+    : {
+        src: '/videos/cbs-integrity-film.mp4',
+        poster: '/videos/cbs-integrity-poster.jpg',
+        defaultDuration: 38,
+        durationLabel: '0:38',
+        isoDuration: 'PT38S',
+        title: "What You’ve Built.",
+        schemaName: "What You've Built — Capital Bridge Solutions",
+        schemaDesc:
+          "We're here to help the best possible way we can — with integrity. Capital Bridge Solutions shops 50+ lending partners to protect California home equity, keep low-rate first mortgages intact when possible, and fund DSCR investment properties. Erol Senel, Mortgage Broker, NMLS #252085.",
+      };
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
 
-  // 'preview' = silent ambient cinema loop behind Apple frosted-glass Play pill
-  // 'playing' = full-sound cinema playback from 0:00 with sleek minimal controls
-  // 'ended'   = graceful closing slate CTA overlay + Watch Again
   const [mode, setMode] = useState<'preview' | 'playing' | 'ended'>('preview');
   const [isPaused, setIsPaused] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(38);
+  const [duration, setDuration] = useState(filmConfig.defaultDuration);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -50,7 +76,6 @@ export function AppleBrandFilmSection({
     };
   }, []);
 
-  // Ensure silent ambient preview plays gently when scrolled into view
   useEffect(() => {
     const v = videoRef.current;
     if (!v || mode !== 'preview') return;
@@ -58,9 +83,7 @@ export function AppleBrandFilmSection({
     v.loop = true;
     const p = v.play();
     if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        // Autoplay restricted by browser power saver — crisp poster stays cleanly visible
-      });
+      p.catch(() => {});
     }
   }, [mode]);
 
@@ -76,7 +99,6 @@ export function AppleBrandFilmSection({
     const p = v.play();
     if (p && typeof p.catch === 'function') {
       p.catch(() => {
-        // Fallback if browser blocks unmuted play
         v.muted = true;
         setIsMuted(true);
         v.play().catch(() => {});
@@ -138,20 +160,19 @@ export function AppleBrandFilmSection({
     ? {
         '@context': 'https://schema.org',
         '@type': 'VideoObject',
-        name: "What You've Built — Capital Bridge Solutions",
-        description:
-          "We're here to help the best possible way we can — with integrity. Capital Bridge Solutions shops 50+ lending partners to protect California home equity, keep low-rate first mortgages intact when possible, and fund DSCR investment properties. Erol Senel, Mortgage Broker, NMLS #252085.",
-        thumbnailUrl: ['https://www.capitalbridgesolutions.com/videos/cbs-integrity-poster.jpg'],
-        contentUrl: 'https://www.capitalbridgesolutions.com/videos/cbs-integrity-film.mp4',
+        name: filmConfig.schemaName,
+        description: filmConfig.schemaDesc,
+        thumbnailUrl: [`https://www.capitalbridgesolutions.com${filmConfig.poster}`],
+        contentUrl: `https://www.capitalbridgesolutions.com${filmConfig.src}`,
         embedUrl: 'https://www.capitalbridgesolutions.com/#our-film',
-        uploadDate: '2026-12-12T16:00:00-08:00',
-        duration: 'PT38S',
+        uploadDate: '2026-12-18T14:45:00-08:00',
+        duration: filmConfig.isoDuration,
         publisher: {
           '@type': 'Organization',
           name: 'Capital Bridge Solutions',
           logo: {
             '@type': 'ImageObject',
-            url: 'https://www.capitalbridgesolutions.com/logo_transparent.png',
+            url: 'https://www.capitalbridgesolutions.com/Capital_Bridge_solutions_Logo_Cropped.png',
           },
         },
       }
@@ -160,7 +181,11 @@ export function AppleBrandFilmSection({
   return (
     <section
       id="our-film"
-      className="relative overflow-hidden bg-[#03060E] text-white py-20 sm:py-28 lg:py-32 border-y border-white/[0.06]"
+      className={
+        isBrightHome
+          ? 'relative overflow-hidden bg-gradient-to-b from-white via-[#F8FAFC] to-[#EFF6FF]/60 text-slate-950 py-20 sm:py-28 border-b border-slate-200/80'
+          : 'relative overflow-hidden bg-[#03060E] text-white py-20 sm:py-28 lg:py-32 border-y border-white/[0.06]'
+      }
     >
       {videoSchema && (
         <script
@@ -169,13 +194,14 @@ export function AppleBrandFilmSection({
         />
       )}
 
-      {/* Subtle Apple TV+ ambient coastal cinema glow */}
+      {/* Ambient Backdrop Light */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
-          background:
-            'radial-gradient(62% 48% at 50% 46%, rgba(56, 189, 248, 0.10) 0%, rgba(251, 191, 36, 0.06) 38%, rgba(3, 6, 14, 0) 72%)',
+          background: isBrightHome
+            ? 'radial-gradient(64% 52% at 50% 48%, rgba(14, 165, 233, 0.08) 0%, rgba(16, 185, 129, 0.05) 40%, rgba(255, 255, 255, 0) 75%)'
+            : 'radial-gradient(62% 48% at 50% 46%, rgba(56, 189, 248, 0.10) 0%, rgba(251, 191, 36, 0.06) 38%, rgba(3, 6, 14, 0) 72%)',
         }}
       />
 
@@ -188,20 +214,42 @@ export function AppleBrandFilmSection({
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-3xl mx-auto text-center space-y-4 mb-10 sm:mb-14"
         >
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.11] text-[11px] font-mono font-semibold uppercase tracking-[0.22em] text-slate-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <div
+            className={
+              isBrightHome
+                ? 'inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-slate-200 shadow-xs text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-slate-600'
+                : 'inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.11] text-[11px] font-mono font-semibold uppercase tracking-[0.22em] text-slate-300'
+            }
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span>The Film</span>
-            <span className="text-slate-500">•</span>
-            <span className="text-cyan-300">0:38</span>
+            <span className={isBrightHome ? 'text-slate-300' : 'text-slate-500'}>•</span>
+            <span className={isBrightHome ? 'text-blue-600' : 'text-cyan-300'}>
+              {filmConfig.durationLabel}
+            </span>
           </div>
 
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.03em] leading-[1.05] text-white">
-            What You&rsquo;ve Built.
+          <h2
+            className={`font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.03em] leading-[1.05] ${
+              isBrightHome ? 'text-slate-950' : 'text-white'
+            }`}
+          >
+            {filmConfig.title}
           </h2>
 
-          <p className="text-base sm:text-xl text-slate-300/90 font-normal leading-relaxed max-w-2xl mx-auto">
+          <p
+            className={`text-base sm:text-xl font-normal leading-relaxed max-w-2xl mx-auto ${
+              isBrightHome ? 'text-slate-600' : 'text-slate-300/90'
+            }`}
+          >
             We&rsquo;re here to help the best possible way we can &mdash;{' '}
-            <span className="text-white font-medium italic font-serif">with integrity.</span>
+            <span
+              className={`font-semibold italic font-serif ${
+                isBrightHome ? 'text-slate-950' : 'text-white'
+              }`}
+            >
+              with integrity.
+            </span>
           </p>
         </motion.div>
 
@@ -221,12 +269,16 @@ export function AppleBrandFilmSection({
             onMouseLeave={() => {
               if (mode === 'playing' && !isPaused) setControlsVisible(false);
             }}
-            className="group relative aspect-video w-full overflow-hidden rounded-[22px] sm:rounded-[30px] bg-black ring-1 ring-white/[0.14] shadow-[0_40px_120px_-24px_rgba(0,0,0,0.92),0_0_80px_-20px_rgba(56,189,248,0.16)]"
+            className={`group relative aspect-video w-full overflow-hidden rounded-[22px] sm:rounded-[30px] bg-slate-950 ${
+              isBrightHome
+                ? 'ring-1 ring-slate-900/10 shadow-[0_32px_90px_-24px_rgba(15,23,42,0.28),0_12px_30px_-12px_rgba(14,165,233,0.14)]'
+                : 'ring-1 ring-white/[0.14] shadow-[0_40px_120px_-24px_rgba(0,0,0,0.92),0_0_80px_-20px_rgba(56,189,248,0.16)]'
+            }`}
           >
             <video
               ref={videoRef}
-              src="/videos/cbs-integrity-film.mp4"
-              poster="/videos/cbs-integrity-poster.jpg"
+              src={filmConfig.src}
+              poster={filmConfig.poster}
               playsInline
               preload="metadata"
               muted={isMuted}
@@ -260,10 +312,10 @@ export function AppleBrandFilmSection({
                     startFilmWithSound();
                   }
                 }}
-                aria-label="Watch the Capital Bridge Solutions film with sound (38 seconds)"
-                className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer bg-gradient-to-t from-black/75 via-black/20 to-black/15 transition-colors duration-500 hover:bg-black/25"
+                aria-label={`Watch the Capital Bridge Solutions film with sound (${filmConfig.durationLabel})`}
+                className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer bg-gradient-to-t from-slate-950/60 via-slate-950/10 to-transparent transition-colors duration-500 hover:bg-slate-950/20"
               >
-                <div className="flex items-center gap-4 pl-2.5 pr-6 py-2.5 rounded-full bg-white/[0.14] hover:bg-white/[0.22] backdrop-blur-2xl border border-white/25 shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:scale-[1.03]">
+                <div className="flex items-center gap-4 pl-2.5 pr-6 py-2.5 rounded-full bg-slate-950/55 hover:bg-slate-950/70 backdrop-blur-2xl border border-white/30 shadow-[0_20px_50px_rgba(0,0,0,0.42)] transition-all duration-300 group-hover:scale-[1.03]">
                   <span className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-white text-slate-950 shadow-lg">
                     <svg className="w-5 h-5 sm:w-6 sm:h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" />
@@ -273,14 +325,14 @@ export function AppleBrandFilmSection({
                     <div className="text-sm sm:text-base font-semibold tracking-tight text-white">
                       Watch the Film
                     </div>
-                    <div className="text-[11px] sm:text-xs font-mono text-slate-200/85">
-                      With Sound • 0:38
+                    <div className="text-[11px] sm:text-xs font-mono text-slate-200/90">
+                      With Sound • {filmConfig.durationLabel}
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute bottom-5 left-6 right-6 hidden sm:flex items-center justify-between text-[11px] font-mono tracking-wider text-white/70">
-                  <span>CAPITAL BRIDGE SOLUTIONS • CALIFORNIA</span>
+                <div className="absolute bottom-5 left-6 right-6 hidden sm:flex items-center justify-between text-[11px] font-mono tracking-wider text-white/90 drop-shadow">
+                  <span>CAPITAL BRIDGE SOLUTIONS • CALIFORNIA &amp; 50 STATES</span>
                   <span>EROL SENEL, MORTGAGE BROKER • NMLS #252085</span>
                 </div>
               </div>
@@ -289,11 +341,11 @@ export function AppleBrandFilmSection({
             {/* ACTIVE PLAYBACK CONTROLS: Ultra-minimal frosted Apple cinema bar */}
             {mode === 'playing' && (
               <div
-                className={`absolute inset-x-0 bottom-0 px-4 sm:px-6 pb-4 sm:pb-5 pt-12 bg-gradient-to-t from-black/80 via-black/35 to-transparent transition-opacity duration-300 ${
+                className={`absolute inset-x-0 bottom-0 px-4 sm:px-6 pb-4 sm:pb-5 pt-12 bg-gradient-to-t from-black/75 via-black/30 to-transparent transition-opacity duration-300 ${
                   controlsVisible || isPaused ? 'opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
               >
-                <div className="flex items-center gap-3 sm:gap-4 rounded-2xl bg-black/45 backdrop-blur-xl border border-white/15 px-3.5 sm:px-4 py-2.5">
+                <div className="flex items-center gap-3 sm:gap-4 rounded-2xl bg-slate-950/60 backdrop-blur-xl border border-white/20 px-3.5 sm:px-4 py-2.5">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -315,7 +367,6 @@ export function AppleBrandFilmSection({
                     )}
                   </button>
 
-                  {/* Interactive Scrub Timeline */}
                   <div
                     onClick={(e) => {
                       e.stopPropagation();
@@ -331,7 +382,7 @@ export function AppleBrandFilmSection({
                     </div>
                   </div>
 
-                  <span className="text-[11px] sm:text-xs font-mono tabular-nums text-slate-200 shrink-0">
+                  <span className="text-[11px] sm:text-xs font-mono tabular-nums text-slate-100 shrink-0">
                     {formatTime(currentTime)} / {formatTime(duration)}
                   </span>
 
@@ -381,35 +432,55 @@ export function AppleBrandFilmSection({
 
             {/* ENDED STATE: Graceful Post-Film Private Consultation Overlay */}
             {mode === 'ended' && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#03060E]/82 backdrop-blur-md">
+              <div
+                className={`absolute inset-0 flex flex-col items-center justify-center p-6 text-center backdrop-blur-md ${
+                  isBrightHome ? 'bg-white/92 text-slate-950' : 'bg-[#03060E]/82 text-white'
+                }`}
+              >
                 <div className="max-w-lg space-y-5">
-                  <p className="text-xs font-mono uppercase tracking-[0.22em] text-emerald-300">
+                  <p
+                    className={`text-xs font-mono font-bold uppercase tracking-[0.22em] ${
+                      isBrightHome ? 'text-blue-600' : 'text-emerald-300'
+                    }`}
+                  >
                     Capital Bridge Solutions • NMLS #252085
                   </p>
-                  <h3 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight text-white">
-                    Let&rsquo;s start by listening.
+                  <h3 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
+                    {isBrightHome ? 'Ready for your next move?' : 'Let’s start by listening.'}
                   </h3>
-                  <p className="text-sm sm:text-base text-slate-300">
+                  <p className={`text-sm sm:text-base ${isBrightHome ? 'text-slate-600' : 'text-slate-300'}`}>
                     Speak privately with Erol Senel or explore your exact numbers anonymously &mdash; zero credit pull.
                   </p>
 
                   <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                     <a
                       href="tel:+19493393555"
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-slate-100 text-slate-950 text-sm font-bold shadow-lg transition-all"
+                      className={`inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-bold shadow-lg transition-all ${
+                        isBrightHome
+                          ? 'bg-slate-950 hover:bg-slate-800 text-white'
+                          : 'bg-white hover:bg-slate-100 text-slate-950'
+                      }`}
                     >
                       <span>Call (949) 339-3555</span>
                     </a>
                     <Link
-                      href={variant === 'equity-rescue' ? '#simulator' : '/equity-rescue'}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold transition-all"
+                      href={isBrightHome ? '/calculators/dscr' : '#simulator'}
+                      className={`inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold transition-all ${
+                        isBrightHome
+                          ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
+                          : 'bg-white/10 hover:bg-white/20 border border-white/20 text-white'
+                      }`}
                     >
-                      <span>{variant === 'equity-rescue' ? 'Run Your Numbers Below' : 'Explore Equity Rescue'}</span>
+                      <span>{isBrightHome ? 'Run DSCR / Equity Numbers' : 'Run Your Numbers Below'}</span>
                     </Link>
                     <button
                       type="button"
                       onClick={startFilmWithSound}
-                      className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full text-slate-300 hover:text-white text-xs sm:text-sm font-medium transition-colors"
+                      className={`inline-flex items-center gap-1.5 px-4 py-3 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                        isBrightHome
+                          ? 'text-slate-600 hover:text-slate-950'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
                     >
                       <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <polyline points="1 4 1 10 7 10" />
@@ -424,29 +495,54 @@ export function AppleBrandFilmSection({
           </div>
 
           {/* Quiet Apple 3-Pillar Credibility Strip beneath the Cinema Frame */}
-          <div className="mt-10 sm:mt-12 pt-8 border-t border-white/[0.09] grid sm:grid-cols-3 gap-6 sm:gap-8 text-center sm:text-left">
+          <div
+            className={`mt-10 sm:mt-12 pt-8 border-t grid sm:grid-cols-3 gap-6 sm:gap-8 text-center sm:text-left ${
+              isBrightHome ? 'border-slate-200' : 'border-white/[0.09]'
+            }`}
+          >
             <div className="space-y-1.5">
-              <div className="text-sm font-semibold text-white tracking-tight">
-                We Start by Listening
-              </div>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                Private, direct California underwriting with zero pressure and zero third-party lead resale.
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <div className="text-sm font-semibold text-white tracking-tight">
+              <div
+                className={`text-sm font-bold tracking-tight ${
+                  isBrightHome ? 'text-slate-950' : 'text-white'
+                }`}
+              >
                 50+ Lending Partners
               </div>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                We shop institutional &amp; private lenders to protect your equity and keep your low-rate 1st mortgage when possible.
+              <p className={`text-xs sm:text-sm leading-relaxed ${isBrightHome ? 'text-slate-600' : 'text-slate-400'}`}>
+                We shop institutional &amp; private lenders to protect your equity and preserve your low-rate 1st mortgage when possible.
               </p>
             </div>
             <div className="space-y-1.5">
-              <div className="text-sm font-semibold text-white tracking-tight">
-                Erol Senel • NMLS #252085
+              <div
+                className={`text-sm font-bold tracking-tight ${
+                  isBrightHome ? 'text-slate-950' : 'text-white'
+                }`}
+              >
+                DSCR From 5.99% &bull; 7&ndash;10 Days
               </div>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                Direct desk at <a href="tel:+19493393555" className="text-cyan-300 hover:underline font-mono">(949) 339-3555</a> &mdash; closing California &amp; nationwide deals in 7&ndash;10 business days.
+              <p className={`text-xs sm:text-sm leading-relaxed ${isBrightHome ? 'text-slate-600' : 'text-slate-400'}`}>
+                No W-2s or tax returns for investors, 0.75% points on loans over $450K, and fast California closings.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <div
+                className={`text-sm font-bold tracking-tight ${
+                  isBrightHome ? 'text-slate-950' : 'text-white'
+                }`}
+              >
+                Erol Senel &bull; NMLS #252085
+              </div>
+              <p className={`text-xs sm:text-sm leading-relaxed ${isBrightHome ? 'text-slate-600' : 'text-slate-400'}`}>
+                Direct desk at{' '}
+                <a
+                  href="tel:+19493393555"
+                  className={`hover:underline font-mono font-semibold ${
+                    isBrightHome ? 'text-blue-700' : 'text-cyan-300'
+                  }`}
+                >
+                  (949) 339-3555
+                </a>{' '}
+                &mdash; private, zero-pressure underwriting with integrity.
               </p>
             </div>
           </div>
