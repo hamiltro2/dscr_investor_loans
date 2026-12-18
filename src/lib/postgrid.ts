@@ -204,7 +204,7 @@ export function buildDefaultSecondTouchBody(params: {
 
   return `Dear ${first},
 
-I wanted to send a brief, quiet follow-up to the note I recently shared regarding ${prop}, just in case my first letter arrived at a busy moment.
+I wanted to send a brief personal follow-up to the letter I recently sent regarding ${prop}, just in case it arrived at a busy time.
 
 ${equityLine}${rateLine} When property owners explore financing options, many are surprised to learn they do not have to sell at a discount—or give up a low-rate first mortgage—just to access capital or simplify their monthly payments.
 
