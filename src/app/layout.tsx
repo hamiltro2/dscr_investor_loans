@@ -7,6 +7,7 @@ import { TrustBar } from '@/components/TrustBar'
 import { IntentTracking } from '@/components/IntentTracking'
 import { CapChatWidget } from '@/components/CapChatWidget'
 import { ApplovinPageView } from '@/components/ApplovinPageView'
+import { PublicThirdPartyScripts } from '@/components/PublicThirdPartyScripts'
 import FinancialProductSchema from '@/components/FinancialProductSchema'
 
 export const metadata: Metadata = {
@@ -134,14 +135,6 @@ export default function RootLayout({
             }
           `}
         </Script>
-
-        {/* LLM Discovery - AI Bot Tracking */}
-        <Script
-          async
-          src="https://www.llmdiscovery.ai/track.js"
-          data-site-id="6ttmqgon3p1i"
-          strategy="afterInteractive"
-        />
 
         {/* Structured Schema for Generative AI Search */}
         <FinancialProductSchema />
@@ -348,10 +341,8 @@ export default function RootLayout({
         </noscript>
 
         {/* Google Analytics 4 */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-7NK1LHZNVS"
-          strategy="afterInteractive"
-        />
+        {/* External analytics scripts gated off /rescue/* for zero PII Referer leakage */}
+        <PublicThirdPartyScripts />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
             if (!(window.location && window.location.pathname && window.location.pathname.indexOf('/rescue') === 0)) {
