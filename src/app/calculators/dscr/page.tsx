@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Calculator } from '@/components/Calculator';
+import { AppleBrandFilmSection } from '@/components/AppleBrandFilmSection';
 import { SocialShare } from '@/components/SocialShare';
 import { StructuredData } from '@/components/StructuredData';
 import Link from 'next/link';
@@ -341,6 +342,9 @@ export default function DSCRCalculatorPage() {
           </div>
         </div>
       </section>
+
+      {/* Film #4 — Grounded Self-Employed DSCR Commercial ("Zero Tax Returns. 5.99% DSCR." • 0:32) */}
+      <AppleBrandFilmSection variant="dscr-599" includeSchema />
 
       {/* Educational Content — Crisp White High-Contrast Guide */}
       <section className="py-16 pb-28 bg-white text-slate-900">

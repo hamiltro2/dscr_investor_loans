@@ -3,6 +3,7 @@ import {
   EquityRescueSimulator,
   EquityRescueSimulatorProps,
 } from '@/components/EquityRescueSimulator';
+import { AppleBrandFilmSection } from '@/components/AppleBrandFilmSection';
 import {
   CheckCircle,
   ArrowRight,
@@ -163,11 +164,14 @@ export function EquityRescueSeoPage({
             </div>
           </div>
 
-          <div className="mt-10">
+          <div id="simulator" className="mt-10">
             <EquityRescueSimulator {...simulatorProps} />
           </div>
         </div>
       </section>
+
+      {/* Film #3 — Grounded Real-People Commercial ("Keep Your 3% Mortgage." • 0:31) */}
+      <AppleBrandFilmSection variant="equity-3pct" includeSchema />
 
       {/* Porcelain White Deep Dive */}
       <section className="bg-[#F8FAFC] text-slate-900 py-20 border-y border-slate-200">

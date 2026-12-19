@@ -478,6 +478,7 @@ const TOPIC_LIBRARY: TopicSeed[] = [
     pillar: 'equity_rescue_county',
     title: 'Orange County — Keep Your 3% Mortgage While Tapping Equity',
     targetUrl: `${SITE_ORIGIN}/equity-rescue/orange-county-equity-rescue`,
+    mediaUrl: `${SITE_ORIGIN}/videos/cbs-equity-3pct-film.mp4`,
     angle:
       'Highlight Orange County homeowners holding $500K–$1.5M+ equity alongside a 2.75%–4% 1st mortgage. Replacing a $500K 3.1% loan at today\'s rates costs ~$1,000/mo extra vs. a standalone 2nd-position option with optional 12-month $0 reserve. Invite them to test their numbers anonymously (no login or credit pull).',
     fallbackX:
@@ -489,6 +490,7 @@ const TOPIC_LIBRARY: TopicSeed[] = [
     pillar: 'dscr_investor',
     title: 'Self-Employed Investors — 5.99% DSCR Loans (0 Tax Returns)',
     targetUrl: `${SITE_ORIGIN}/calculators/dscr`,
+    mediaUrl: `${SITE_ORIGIN}/videos/cbs-dscr-599-film.mp4`,
     angle:
       'Speak directly to self-employed real estate investors & LLC buyers who write off income on tax returns. Explain DSCR qualification strictly on property rent, rates starting at 5.99%, 0.75% points on loans over $450K, 50+ lenders shopped, and our free DSCR calculator that emails a clean breakdown.',
     fallbackX:
@@ -511,6 +513,7 @@ const TOPIC_LIBRARY: TopicSeed[] = [
     pillar: 'equity_rescue_county',
     title: 'Bay Area Jumbo Equity — Bridge Cashflow Without Selling Your Home',
     targetUrl: `${SITE_ORIGIN}/equity-rescue/bay-area-equity-rescue`,
+    mediaUrl: `${SITE_ORIGIN}/videos/cbs-equity-3pct-film.mp4`,
     angle:
       'Speak to Silicon Valley & East Bay homeowners (Santa Clara, Alameda, Contra Costa) sitting on $600K–$2.5M+ equity facing a tech layoff, RSU liquidity gap, or self-employed crunch while holding a 3% jumbo 1st mortgage. Highlight 7–10 business day 2nd-position bridging + 12-month $0 reserve.',
     fallbackX:
@@ -522,6 +525,7 @@ const TOPIC_LIBRARY: TopicSeed[] = [
     pillar: 'equity_rescue_county',
     title: 'Los Angeles & San Diego — Protect Your Equity From Lowball Offers',
     targetUrl: `${SITE_ORIGIN}/equity-rescue/los-angeles-foreclosure-bailout`,
+    mediaUrl: `${SITE_ORIGIN}/videos/cbs-equity-3pct-film.mp4`,
     angle:
       'Contrast predatory cash-buyer postcards offering 65 cents on the dollar against a licensed California mortgage brokerage (NMLS #252085) that shops 50+ lenders so owners keep their equity and either keep their home or sell later at full MLS retail value.',
     fallbackX:
@@ -724,7 +728,11 @@ export async function sendSocialDraftToTelegram(
     `<pre>${escapeHtml(draft.socialCaption.slice(0, 900))}</pre>`,
     draft.mediaUrl
       ? `\n🎥 <b>Native HD Video Auto-Attaches on X:</b> <a href="${draft.mediaUrl}">${
-          draft.mediaUrl.includes('bright-momentum')
+          draft.mediaUrl.includes('equity-3pct')
+            ? 'Open 31-Sec "Keep Your 3% Mortgage" Film'
+            : draft.mediaUrl.includes('dscr-599')
+            ? 'Open 32-Sec "5.99% DSCR • Zero Tax Returns" Film'
+            : draft.mediaUrl.includes('bright-momentum')
             ? 'Open 31-Sec Bright Daylight Film'
             : 'Open 38-Sec Integrity Film'
         }</a>`

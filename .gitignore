@@ -79,3 +79,5 @@ google-indexing-key.json
 # Local archival high-bitrate video masters (keep web-optimized streaming MP4 in git)
 public/videos/capital-bridge-integrity-*.mp4
 public/videos/capital-bridge-bright-*.mp4
+public/videos/capital-bridge-equity-3pct-*.mp4
+public/videos/capital-bridge-dscr-599-*.mp4

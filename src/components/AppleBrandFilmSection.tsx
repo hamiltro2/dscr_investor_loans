@@ -8,8 +8,10 @@ export interface AppleBrandFilmSectionProps {
   /**
    * 'home' = Bright Apple-white daylight showcase featuring Film #2 ("Capital. Clarity. Confidence." • 0:31)
    * 'equity-rescue' = Warm obsidian cinema showcase featuring Film #1 ("What You've Built." • 0:38)
+   * 'equity-3pct' = Bright grounded everyday-family showcase featuring Film #3 ("Keep Your 3% Mortgage." • 0:31)
+   * 'dscr-599' = Bright grounded self-employed investor showcase featuring Film #4 ("Zero Tax Returns. 5.99% DSCR." • 0:32)
    */
-  variant?: 'home' | 'equity-rescue';
+  variant?: 'home' | 'equity-rescue' | 'equity-3pct' | 'dscr-599';
   /** Include VideoObject JSON-LD schema for Google Search rich video indexing */
   includeSchema?: boolean;
 }
@@ -25,31 +27,72 @@ export function AppleBrandFilmSection({
   variant = 'home',
   includeSchema = false,
 }: AppleBrandFilmSectionProps) {
-  const isBrightHome = variant === 'home';
+  const isBrightHome = variant !== 'equity-rescue';
 
-  const filmConfig = isBrightHome
-    ? {
-        src: '/videos/cbs-bright-momentum-film.mp4',
-        poster: '/videos/cbs-bright-momentum-poster.jpg',
-        defaultDuration: 31.5,
-        durationLabel: '0:31',
-        isoDuration: 'PT32S',
-        title: 'Capital. Clarity. Confidence.',
-        schemaName: 'Capital. Clarity. Confidence. — Capital Bridge Solutions',
-        schemaDesc:
-          'Your next move starts with the right capital. Capital Bridge Solutions shops 50+ lending partners to protect California home equity, preserve low-rate mortgages when possible, and fund DSCR investor loans from 5.99% in 7–10 business days — with integrity. Erol Senel, Mortgage Broker, NMLS #252085.',
-      }
-    : {
-        src: '/videos/cbs-integrity-film.mp4',
-        poster: '/videos/cbs-integrity-poster.jpg',
-        defaultDuration: 38,
-        durationLabel: '0:38',
-        isoDuration: 'PT38S',
-        title: "What You’ve Built.",
-        schemaName: "What You've Built — Capital Bridge Solutions",
-        schemaDesc:
-          "We're here to help the best possible way we can — with integrity. Capital Bridge Solutions shops 50+ lending partners to protect California home equity, keep low-rate first mortgages intact when possible, and fund DSCR investment properties. Erol Senel, Mortgage Broker, NMLS #252085.",
-      };
+  const FILM_MAP = {
+    home: {
+      src: '/videos/cbs-bright-momentum-film.mp4',
+      poster: '/videos/cbs-bright-momentum-poster.jpg',
+      defaultDuration: 31.5,
+      durationLabel: '0:31',
+      isoDuration: 'PT32S',
+      title: 'Capital. Clarity. Confidence.',
+      endHeadline: 'Ready for your next move?',
+      ctaHref: '/calculators/dscr',
+      ctaLabel: 'Run DSCR / Equity Numbers',
+      embedUrl: 'https://www.capitalbridgesolutions.com/#our-film',
+      schemaName: 'Capital. Clarity. Confidence. — Capital Bridge Solutions',
+      schemaDesc:
+        'Your next move starts with the right capital. Capital Bridge Solutions shops 50+ lending partners to protect California home equity, preserve low-rate mortgages when possible, and fund DSCR investor loans from 5.99% in 7–10 business days — with integrity. Erol Senel, Mortgage Broker, NMLS #252085.',
+    },
+    'equity-3pct': {
+      src: '/videos/cbs-equity-3pct-film.mp4',
+      poster: '/videos/cbs-equity-3pct-poster.jpg',
+      defaultDuration: 31.5,
+      durationLabel: '0:31',
+      isoDuration: 'PT32S',
+      title: 'Keep Your 3% Mortgage.',
+      endHeadline: 'Protect the home you built.',
+      ctaHref: '#simulator',
+      ctaLabel: 'Run Your Equity Numbers',
+      embedUrl: 'https://www.capitalbridgesolutions.com/equity-rescue#our-film',
+      schemaName: 'Keep Your 3% Mortgage — Capital Bridge Solutions',
+      schemaDesc:
+        'Hit a rough patch? You do not have to sell at a discount or lose your low-rate first mortgage. Capital Bridge Solutions shops 50+ lending partners for standalone 2nd-position equity options with an optional 12-month payment reserve, closing in 7–10 business days with zero credit pull to review. Erol Senel, NMLS #252085.',
+    },
+    'dscr-599': {
+      src: '/videos/cbs-dscr-599-film.mp4',
+      poster: '/videos/cbs-dscr-599-poster.jpg',
+      defaultDuration: 32.0,
+      durationLabel: '0:32',
+      isoDuration: 'PT32S',
+      title: 'Zero Tax Returns. 5.99% DSCR.',
+      endHeadline: 'Built for people who build.',
+      ctaHref: '/get-started',
+      ctaLabel: 'Check Your 5.99% DSCR Rate',
+      embedUrl: 'https://www.capitalbridgesolutions.com/calculators/dscr#our-film',
+      schemaName: 'Zero Tax Returns. 5.99% DSCR — Capital Bridge Solutions',
+      schemaDesc:
+        'Self-employed? Capital Bridge Solutions DSCR rental loans qualify on property rent with zero tax returns required. Rates start at 5.99%, 0.75% points on loans over $450K, 50+ lenders shopped, closing in 7–10 business days — built for people who build, with integrity. Erol Senel, NMLS #252085.',
+    },
+    'equity-rescue': {
+      src: '/videos/cbs-integrity-film.mp4',
+      poster: '/videos/cbs-integrity-poster.jpg',
+      defaultDuration: 38,
+      durationLabel: '0:38',
+      isoDuration: 'PT38S',
+      title: 'What You’ve Built.',
+      endHeadline: 'Let’s start by listening.',
+      ctaHref: '#simulator',
+      ctaLabel: 'Run Your Numbers Below',
+      embedUrl: 'https://www.capitalbridgesolutions.com/equity-rescue#our-film',
+      schemaName: "What You've Built — Capital Bridge Solutions",
+      schemaDesc:
+        "We're here to help the best possible way we can — with integrity. Capital Bridge Solutions shops 50+ lending partners to protect California home equity, keep low-rate first mortgages intact when possible, and fund DSCR investment properties. Erol Senel, Mortgage Broker, NMLS #252085.",
+    },
+  } as const;
+
+  const filmConfig = FILM_MAP[variant] || FILM_MAP.home;
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -58,7 +101,7 @@ export function AppleBrandFilmSection({
   const [isPaused, setIsPaused] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(filmConfig.defaultDuration);
+  const [duration, setDuration] = useState<number>(filmConfig.defaultDuration);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -164,8 +207,8 @@ export function AppleBrandFilmSection({
         description: filmConfig.schemaDesc,
         thumbnailUrl: [`https://www.capitalbridgesolutions.com${filmConfig.poster}`],
         contentUrl: `https://www.capitalbridgesolutions.com${filmConfig.src}`,
-        embedUrl: 'https://www.capitalbridgesolutions.com/#our-film',
-        uploadDate: '2026-12-18T14:45:00-08:00',
+        embedUrl: filmConfig.embedUrl,
+        uploadDate: '2026-12-18T16:45:00-08:00',
         duration: filmConfig.isoDuration,
         publisher: {
           '@type': 'Organization',
@@ -446,7 +489,7 @@ export function AppleBrandFilmSection({
                     Capital Bridge Solutions • NMLS #252085
                   </p>
                   <h3 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
-                    {isBrightHome ? 'Ready for your next move?' : 'Let’s start by listening.'}
+                    {filmConfig.endHeadline}
                   </h3>
                   <p className={`text-sm sm:text-base ${isBrightHome ? 'text-slate-600' : 'text-slate-300'}`}>
                     Speak privately with Erol Senel or explore your exact numbers anonymously &mdash; zero credit pull.
@@ -464,14 +507,14 @@ export function AppleBrandFilmSection({
                       <span>Call (949) 339-3555</span>
                     </a>
                     <Link
-                      href={isBrightHome ? '/calculators/dscr' : '#simulator'}
+                      href={filmConfig.ctaHref}
                       className={`inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold transition-all ${
                         isBrightHome
                           ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
                           : 'bg-white/10 hover:bg-white/20 border border-white/20 text-white'
                       }`}
                     >
-                      <span>{isBrightHome ? 'Run DSCR / Equity Numbers' : 'Run Your Numbers Below'}</span>
+                      <span>{filmConfig.ctaLabel}</span>
                     </Link>
                     <button
                       type="button"
