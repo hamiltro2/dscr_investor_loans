@@ -51,14 +51,14 @@ export function AppleBrandFilmSection({
       defaultDuration: 31.5,
       durationLabel: '0:31',
       isoDuration: 'PT32S',
-      title: 'Keep Your 3% Mortgage.',
+      title: 'Keep Your Low-Rate 1st Mortgage.',
       endHeadline: 'Protect the home you built.',
       ctaHref: '#simulator',
       ctaLabel: 'Run Your Equity Numbers',
       embedUrl: 'https://www.capitalbridgesolutions.com/equity-rescue#our-film',
-      schemaName: 'Keep Your 3% Mortgage — Capital Bridge Solutions',
+      schemaName: 'Keep Your Low-Rate 1st Mortgage — Capital Bridge Solutions',
       schemaDesc:
-        'Hit a rough patch? You do not have to sell at a discount or lose your low-rate first mortgage. Capital Bridge Solutions shops 50+ lending partners for standalone 2nd-position equity options with an optional 12-month payment reserve, closing in 7–10 business days with zero credit pull to review. Erol Senel, NMLS #252085.',
+        'Hit a rough patch? You do not have to sell at a discount — keep your low-interest-rate first mortgage. Capital Bridge Solutions shops 50+ lending partners for standalone 2nd-position equity options with an optional 12-month payment reserve, closing in 7–10 business days with zero credit pull to review. Erol Senel, NMLS #252085.',
     },
     'dscr-599': {
       src: '/videos/cbs-dscr-599-film.mp4',

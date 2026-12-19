@@ -476,7 +476,7 @@ const TOPIC_LIBRARY: TopicSeed[] = [
   },
   {
     pillar: 'equity_rescue_county',
-    title: 'Orange County — Keep Your 3% Mortgage While Tapping Equity',
+    title: 'Orange County — Keep Your Low-Rate 1st Mortgage While Tapping Equity',
     targetUrl: `${SITE_ORIGIN}/equity-rescue/orange-county-equity-rescue`,
     mediaUrl: `${SITE_ORIGIN}/videos/cbs-equity-3pct-film.mp4`,
     angle:
@@ -729,7 +729,7 @@ export async function sendSocialDraftToTelegram(
     draft.mediaUrl
       ? `\n🎥 <b>Native HD Video Auto-Attaches on X:</b> <a href="${draft.mediaUrl}">${
           draft.mediaUrl.includes('equity-3pct')
-            ? 'Open 31-Sec "Keep Your 3% Mortgage" Film'
+            ? 'Open 31-Sec "Keep Your Low-Rate 1st Mortgage" Film'
             : draft.mediaUrl.includes('dscr-599')
             ? 'Open 32-Sec "5.99% DSCR • Zero Tax Returns" Film'
             : draft.mediaUrl.includes('bright-momentum')

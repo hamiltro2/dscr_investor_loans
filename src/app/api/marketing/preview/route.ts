@@ -113,7 +113,7 @@ export async function GET(request: NextRequest) {
         ? `<div style="margin-top:16px;padding:14px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <span style="font-size:13px;color:#a7f3d0;font-weight:600;">🎬 ${
               draft.mediaUrl.includes('equity-3pct')
-                ? '31-Sec "Keep Your 3% Mortgage" Film — Auto-attaches natively on X (link moves cleanly to reply)'
+                ? '31-Sec "Keep Your Low-Rate 1st Mortgage" Film — Auto-attaches natively on X (link moves cleanly to reply)'
                 : draft.mediaUrl.includes('dscr-599')
                 ? '32-Sec "5.99% DSCR • Zero Tax Returns" Film — Auto-attaches natively on X (link moves cleanly to reply)'
                 : draft.mediaUrl.includes('bright-momentum')
