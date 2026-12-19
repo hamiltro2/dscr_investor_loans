@@ -1,15 +1,17 @@
 /**
- * 1-Click Social Approval & Live X.com Publisher (`@capitalbridgesol`)
+ * 1-Click Social Approval & Live X.com Publisher (`@capbridgesol`)
  *
  * - GET  /api/marketing/approve?id=<draftId>&token=<hmac>  -> publishes draft directly from Telegram
  * - POST /api/marketing/approve (form or JSON)             -> publishes edited text from /api/marketing/preview
  *
- * Persists status cleanly in Supabase `SocialPostDraft` (zero read-only filesystem errors)
+ * Persists status cleanly in Supabase `SocialPostDraft` (zero read-only filesystem errors),
+ * auto-attaches native HD MP4 video + clean link-in-reply when a film asset is present,
  * and guards against accidental duplicate publishing.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import {
+  CBS_X_HANDLE,
   verifyMarketingToken,
   getSocialDraft,
   updateSocialDraft,
@@ -18,6 +20,7 @@ import {
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 function escapeHtml(text: string): string {
   return text
@@ -37,7 +40,7 @@ function renderStatusHtml(params: {
   errorDetail?: string;
 }) {
   const tweetLink = params.tweetId
-    ? `<a href="https://x.com/capitalbridgesol/status/${encodeURIComponent(
+    ? `<a href="https://x.com/${CBS_X_HANDLE}/status/${encodeURIComponent(
         params.tweetId
       )}" target="_blank" style="display:inline-block;background:#0ea5e9;color:#03060e;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none;margin:6px;">View Live Post on X &rarr;</a>`
     : '';
@@ -56,7 +59,7 @@ function renderStatusHtml(params: {
 </head>
 <body style="margin:0;min-height:100vh;background:#060B16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;">
   <div style="max-width:560px;width:100%;background:#0d1527;border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:32px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.5);">
-    <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;">Capital Bridge Solutions &bull; @capitalbridgesol</div>
+    <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px;">Capital Bridge Solutions &bull; @${CBS_X_HANDLE}</div>
     <h1 style="margin:0 0 12px 0;font-size:24px;color:${params.accent};">${escapeHtml(params.title)}</h1>
     <p style="margin:0 0 18px 0;color:#cbd5e1;font-size:15px;line-height:1.55;">${escapeHtml(params.message)}</p>
     ${
@@ -119,7 +122,7 @@ async function publishDraft(id: string, token: string, overrideText?: string) {
       renderStatusHtml({
         title: 'Already Published',
         accent: '#10b981',
-        message: 'This draft was already posted to @capitalbridgesol (duplicate prevented).',
+        message: `This draft was already posted to @${CBS_X_HANDLE} (duplicate prevented).`,
         tweetText: draft.xText,
         tweetId: draft.tweetId,
         targetUrl: draft.targetUrl,
@@ -140,13 +143,16 @@ async function publishDraft(id: string, token: string, overrideText?: string) {
     );
   }
 
-  const xResult = await postTweetToCBS(finalTweetText);
+  const xResult = await postTweetToCBS(finalTweetText, {
+    mediaUrl: draft.mediaUrl,
+    targetUrl: draft.targetUrl,
+  });
   if (!xResult.success) {
     return new NextResponse(
       renderStatusHtml({
         title: 'X.com Publish Failed',
         accent: '#f43f5e',
-        message: 'Could not publish this post to @capitalbridgesol.',
+        message: `Could not publish this post to @${CBS_X_HANDLE}.`,
         tweetText: finalTweetText,
         errorDetail: xResult.error || 'Unknown X API error',
         targetUrl: draft.targetUrl,
@@ -167,14 +173,17 @@ async function publishDraft(id: string, token: string, overrideText?: string) {
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (botToken && chatId) {
     const liveUrl = xResult.tweetId
-      ? `https://x.com/capitalbridgesol/status/${xResult.tweetId}`
-      : 'https://x.com/capitalbridgesol';
+      ? `https://x.com/${CBS_X_HANDLE}/status/${xResult.tweetId}`
+      : `https://x.com/${CBS_X_HANDLE}`;
+    const videoTag = xResult.attachedVideo
+      ? '\n🎬 *Native HD Video Attached* (clickable link posted cleanly in reply)'
+      : '';
     await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: chatId,
-        text: `✅ *Published to @capitalbridgesol!*\n\n*Topic:* ${draft.title}\n🔗 [View Live Post on X](${liveUrl})`,
+        text: `✅ *Published to @${CBS_X_HANDLE}!*\n\n*Topic:* ${draft.title}${videoTag}\n🔗 [View Live Post on X](${liveUrl})`,
         parse_mode: 'Markdown',
         disable_web_page_preview: true,
       }),
@@ -183,9 +192,11 @@ async function publishDraft(id: string, token: string, overrideText?: string) {
 
   return new NextResponse(
     renderStatusHtml({
-      title: 'Published to @capitalbridgesol!',
+      title: `Published to @${CBS_X_HANDLE}!`,
       accent: '#10b981',
-      message: 'Your Capital Bridge Solutions post is now live on X.com.',
+      message: xResult.attachedVideo
+        ? `Your Capital Bridge Solutions post + native auto-playing HD video is now live on @${CBS_X_HANDLE} (with your clickable link cleanly posted in the reply).`
+        : `Your Capital Bridge Solutions post is now live on @${CBS_X_HANDLE}.`,
       tweetText: finalTweetText,
       tweetId: xResult.tweetId,
       targetUrl: draft.targetUrl,

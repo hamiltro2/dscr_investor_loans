@@ -3,11 +3,11 @@
  *
  * Opened via the "✏️ Edit Before Posting" button in Telegram so Erol / Ricardo
  * can tweak a word, check character count, 1-tap copy the IG/TikTok caption,
- * and publish directly to @capitalbridgesol.
+ * and publish directly to @capbridgesol.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyMarketingToken, getSocialDraft } from '@/lib/socialDraftEngine';
+import { CBS_X_HANDLE, verifyMarketingToken, getSocialDraft } from '@/lib/socialDraftEngine';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <label for="xText" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#94a3b8;">
-          X.com Post (@capitalbridgesol)
+          X.com Post (@${CBS_X_HANDLE})
         </label>
         <span id="charCount" style="font-size:12px;font-family:monospace;color:#38bdf8;">${draft.xText.length} / 280</span>
       </div>
@@ -81,10 +81,12 @@ export async function GET(request: NextRequest) {
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
         ${
           isPosted
-            ? `<a href="https://x.com/capitalbridgesol/status/${encodeURIComponent(
+            ? `<a href="https://x.com/${CBS_X_HANDLE}/status/${encodeURIComponent(
                 draft.tweetId || ''
-              )}" target="_blank" style="flex:1;text-align:center;background:#10b981;color:#03060e;padding:13px 20px;border-radius:14px;font-weight:800;text-decoration:none;font-size:14px;">Already Live on X &rarr;</a>`
-            : `<button type="submit" style="flex:1;background:linear-gradient(90deg,#2563eb,#06b6d4);color:#ffffff;border:none;padding:13px 20px;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;">🚀 Publish Now to @capitalbridgesol</button>`
+              )}" target="_blank" style="flex:1;text-align:center;background:#10b981;color:#03060e;padding:13px 20px;border-radius:14px;font-weight:800;text-decoration:none;font-size:14px;">Already Live on @${CBS_X_HANDLE} &rarr;</a>`
+            : `<button type="submit" style="flex:1;background:linear-gradient(90deg,#2563eb,#06b6d4);color:#ffffff;border:none;padding:13px 20px;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;">🚀 Publish Now to @${CBS_X_HANDLE}${
+                draft.mediaUrl ? ' (+ Native HD Video)' : ''
+              }</button>`
         }
         <a href="${discardUrl}" style="background:rgba(244,63,94,0.12);color:#fda4af;border:1px solid rgba(244,63,94,0.3);padding:13px 18px;border-radius:14px;font-weight:700;text-decoration:none;font-size:14px;">Discard</a>
       </div>
@@ -111,8 +113,8 @@ export async function GET(request: NextRequest) {
         ? `<div style="margin-top:16px;padding:14px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <span style="font-size:13px;color:#a7f3d0;font-weight:600;">🎬 ${
               draft.mediaUrl.includes('bright-momentum')
-                ? '31-Second Bright Daylight Film Ready'
-                : '38-Second Live-Action Brand Film Ready'
+                ? '31-Sec Bright Daylight Film — Auto-attaches natively on X (link moves cleanly to reply)'
+                : '38-Sec Brand Film — Auto-attaches natively on X (link moves cleanly to reply)'
             }</span>
             <a href="${escapeHtml(
               draft.mediaUrl

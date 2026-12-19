@@ -135,18 +135,30 @@ export async function getRecentSocialDrafts(limit = 10): Promise<SocialPostDraft
 }
 
 // ============================================================================
-// X.com API v2 OAuth 1.0a Publisher (`@capitalbridgesol`)
+// X.com API v2 OAuth 1.0a Publisher (`@capbridgesol`) + Native Video Upload
 // ============================================================================
+
+export const CBS_X_HANDLE = 'capbridgesol';
+
+interface XOAuthCreds {
+  consumerKey: string;
+  consumerSecret: string;
+  accessToken: string;
+  tokenSecret: string;
+}
+
+function rfc3986Encode(str: string): string {
+  return encodeURIComponent(str).replace(
+    /[!'()*]/g,
+    (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()
+  );
+}
 
 function generateOAuthHeader(
   method: string,
   url: string,
-  params: {
-    consumerKey: string;
-    consumerSecret: string;
-    accessToken: string;
-    tokenSecret: string;
-  }
+  params: XOAuthCreds,
+  extraParams: Record<string, string> = {}
 ): string {
   const oauthParams: Record<string, string> = {
     oauth_consumer_key: params.consumerKey,
@@ -157,20 +169,21 @@ function generateOAuthHeader(
     oauth_version: '1.0',
   };
 
-  const sortedKeys = Object.keys(oauthParams).sort();
+  const allParams: Record<string, string> = { ...oauthParams, ...extraParams };
+  const sortedKeys = Object.keys(allParams).sort();
   const parameterString = sortedKeys
-    .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(oauthParams[k])}`)
+    .map((k) => `${rfc3986Encode(k)}=${rfc3986Encode(allParams[k])}`)
     .join('&');
 
   const signatureBaseString = [
     method.toUpperCase(),
-    encodeURIComponent(url),
-    encodeURIComponent(parameterString),
+    rfc3986Encode(url),
+    rfc3986Encode(parameterString),
   ].join('&');
 
   const signingKey = [
-    encodeURIComponent(params.consumerSecret),
-    encodeURIComponent(params.tokenSecret),
+    rfc3986Encode(params.consumerSecret),
+    rfc3986Encode(params.tokenSecret),
   ].join('&');
 
   oauthParams.oauth_signature = crypto
@@ -180,15 +193,159 @@ function generateOAuthHeader(
 
   const headerString = Object.keys(oauthParams)
     .sort()
-    .map((k) => `${encodeURIComponent(k)}="${encodeURIComponent(oauthParams[k])}"`)
+    .map((k) => `${rfc3986Encode(k)}="${rfc3986Encode(oauthParams[k])}"`)
     .join(', ');
 
   return `OAuth ${headerString}`;
 }
 
+async function uploadVideoToCBSX(
+  mediaUrl: string,
+  creds: XOAuthCreds
+): Promise<string | null> {
+  try {
+    const vidRes = await fetch(mediaUrl, { signal: AbortSignal.timeout(20000) });
+    if (!vidRes.ok) {
+      console.error(`[CBS X Media] Could not download ${mediaUrl}: HTTP ${vidRes.status}`);
+      return null;
+    }
+    const buf = Buffer.from(await vidRes.arrayBuffer());
+    if (buf.length === 0 || buf.length > 48 * 1024 * 1024) {
+      console.error(`[CBS X Media] Invalid video byte size: ${buf.length}`);
+      return null;
+    }
+
+    const uploadUrl = 'https://upload.twitter.com/1.1/media/upload.json';
+
+    // 1. INIT
+    const initParams = {
+      command: 'INIT',
+      total_bytes: String(buf.length),
+      media_type: 'video/mp4',
+      media_category: 'tweet_video',
+    };
+    const initRes = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: generateOAuthHeader('POST', uploadUrl, creds, initParams),
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams(initParams).toString(),
+    });
+    const initJson = await initRes.json().catch(() => ({}));
+    const mediaId = initJson?.media_id_string;
+    if (!initRes.ok || !mediaId) {
+      console.error('[CBS X Media] INIT failed:', initRes.status, initJson);
+      return null;
+    }
+
+    // 2. APPEND (4MB chunks — multipart excludes body params from OAuth signature)
+    const CHUNK_SIZE = 4 * 1024 * 1024;
+    let segmentIndex = 0;
+    for (let offset = 0; offset < buf.length; offset += CHUNK_SIZE) {
+      const slice = buf.subarray(offset, Math.min(offset + CHUNK_SIZE, buf.length));
+      const form = new FormData();
+      form.append('command', 'APPEND');
+      form.append('media_id', mediaId);
+      form.append('segment_index', String(segmentIndex));
+      form.append('media', new Blob([slice], { type: 'application/octet-stream' }), 'chunk.mp4');
+
+      const appRes = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: generateOAuthHeader('POST', uploadUrl, creds),
+        },
+        body: form,
+      });
+      if (!appRes.ok) {
+        console.error(`[CBS X Media] APPEND seg ${segmentIndex} failed:`, appRes.status);
+        return null;
+      }
+      segmentIndex++;
+    }
+
+    // 3. FINALIZE
+    const finParams = { command: 'FINALIZE', media_id: mediaId };
+    const finRes = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: generateOAuthHeader('POST', uploadUrl, creds, finParams),
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams(finParams).toString(),
+    });
+    let info = await finRes.json().catch(() => ({}));
+    if (!finRes.ok) {
+      console.error('[CBS X Media] FINALIZE failed:', finRes.status, info);
+      return null;
+    }
+
+    // 4. Poll STATUS until succeeded (typically 3–8 seconds for 8MB HD MP4)
+    const deadline = Date.now() + 30000;
+    while (
+      info?.processing_info &&
+      (info.processing_info.state === 'pending' ||
+        info.processing_info.state === 'in_progress') &&
+      Date.now() < deadline
+    ) {
+      const waitMs = Math.min((Number(info.processing_info.check_after_secs) || 2) * 1000, 4000);
+      await new Promise((r) => setTimeout(r, waitMs));
+      const stParams = { command: 'STATUS', media_id: mediaId };
+      const stRes = await fetch(
+        `${uploadUrl}?command=STATUS&media_id=${encodeURIComponent(mediaId)}`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: generateOAuthHeader('GET', uploadUrl, creds, stParams),
+          },
+        }
+      );
+      info = await stRes.json().catch(() => ({}));
+    }
+
+    if (info?.processing_info?.state === 'failed') {
+      console.error('[CBS X Media] Processing failed:', info.processing_info);
+      return null;
+    }
+
+    return mediaId;
+  } catch (err) {
+    console.error('[CBS X Media] Upload exception:', err);
+    return null;
+  }
+}
+
+function stripUrlForNativeVideoTweet(
+  text: string,
+  targetUrl?: string | null
+): { cleanText: string; extractedUrl: string | null } {
+  const urlMatch = text.match(/https?:\/\/\S+/);
+  const extractedUrl = targetUrl || urlMatch?.[0] || null;
+  if (!urlMatch) return { cleanText: text.trim(), extractedUrl };
+
+  const withoutUrl = text
+    .replace(/Watch (?:our|the)[^:\n]*:\s*https?:\/\/\S+/gi, '')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  if (withoutUrl.length >= 25) {
+    return { cleanText: withoutUrl, extractedUrl };
+  }
+  return { cleanText: text.trim(), extractedUrl: null };
+}
+
 export async function postTweetToCBS(
-  text: string
-): Promise<{ success: boolean; tweetId?: string; data?: any; error?: string }> {
+  text: string,
+  options?: { mediaUrl?: string | null; targetUrl?: string | null }
+): Promise<{
+  success: boolean;
+  tweetId?: string;
+  replyTweetId?: string;
+  attachedVideo?: boolean;
+  data?: any;
+  error?: string;
+}> {
   const consumerKey = process.env.CBS_X_API_KEY?.trim();
   const consumerSecret = process.env.CBS_X_API_SECRET?.trim();
   const accessToken = process.env.CBS_X_ACCESS_TOKEN?.trim();
@@ -201,38 +358,86 @@ export async function postTweetToCBS(
     };
   }
 
+  const creds: XOAuthCreds = {
+    consumerKey,
+    consumerSecret,
+    accessToken,
+    tokenSecret,
+  };
+
   const url = 'https://api.twitter.com/2/tweets';
   const trimmed = text.trim();
 
   try {
-    const authHeader = generateOAuthHeader('POST', url, {
-      consumerKey,
-      consumerSecret,
-      accessToken,
-      tokenSecret,
-    });
+    let mediaId: string | null = null;
+    if (options?.mediaUrl) {
+      mediaId = await uploadVideoToCBSX(options.mediaUrl, creds);
+    }
+
+    let mainText = trimmed;
+    let replyUrl: string | null = null;
+    if (mediaId) {
+      const stripped = stripUrlForNativeVideoTweet(trimmed, options?.targetUrl);
+      mainText = stripped.cleanText;
+      replyUrl = stripped.extractedUrl;
+    }
+
+    const payload: Record<string, any> = { text: mainText };
+    if (mediaId) {
+      payload.media = { media_ids: [mediaId] };
+    }
 
     const response = await fetch(url, {
       method: 'POST',
       headers: {
-        Authorization: authHeader,
+        Authorization: generateOAuthHeader('POST', url, creds),
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ text: trimmed }),
+      body: JSON.stringify(payload),
     });
 
     const data = await response.json().catch(() => ({}));
-    if (response.ok) {
+    if (!response.ok) {
       return {
-        success: true,
-        tweetId: data?.data?.id,
-        data,
+        success: false,
+        error: `X.com API Error (${response.status}): ${data?.detail || JSON.stringify(data)}`,
       };
     }
 
+    const tweetId: string | undefined = data?.data?.id;
+    let replyTweetId: string | undefined;
+
+    // When native video is attached, post clickable landing URL cleanly in a self-reply
+    // so X's algorithm does not throttle the main video post.
+    if (mediaId && tweetId && replyUrl) {
+      try {
+        const replyPayload = {
+          text: `Watch full screen or run your private California numbers (zero credit pull): ${replyUrl}`,
+          reply: { in_reply_to_tweet_id: tweetId },
+        };
+        const replyRes = await fetch(url, {
+          method: 'POST',
+          headers: {
+            Authorization: generateOAuthHeader('POST', url, creds),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(replyPayload),
+        });
+        if (replyRes.ok) {
+          const replyData = await replyRes.json().catch(() => ({}));
+          replyTweetId = replyData?.data?.id;
+        }
+      } catch {
+        // Non-fatal — main video post is already live
+      }
+    }
+
     return {
-      success: false,
-      error: `X.com API Error (${response.status}): ${data?.detail || JSON.stringify(data)}`,
+      success: true,
+      tweetId,
+      replyTweetId,
+      attachedVideo: Boolean(mediaId),
+      data,
     };
   } catch (err: unknown) {
     return {
@@ -512,13 +717,13 @@ export async function sendSocialDraftToTelegram(
     `<b>Topic:</b> ${escapeHtml(draft.title)}`,
     `<b>Model:</b> <code>${escapeHtml(draft.modelUsed || 'gpt-6.3-astra')}</code>`,
     ``,
-    `<b>🐦 X.com Draft (<code>@capitalbridgesol</code>):</b>`,
+    `<b>🐦 X.com Draft (<code>@${CBS_X_HANDLE}</code>):</b>`,
     `<pre>${escapeHtml(draft.xText)}</pre>`,
     ``,
     `<b>📱 IG Reels / TikTok Caption (Tap to Copy):</b>`,
     `<pre>${escapeHtml(draft.socialCaption.slice(0, 900))}</pre>`,
     draft.mediaUrl
-      ? `\n🎥 <b>Video Asset Ready:</b> <a href="${draft.mediaUrl}">${
+      ? `\n🎥 <b>Native HD Video Auto-Attaches on X:</b> <a href="${draft.mediaUrl}">${
           draft.mediaUrl.includes('bright-momentum')
             ? 'Open 31-Sec Bright Daylight Film'
             : 'Open 38-Sec Integrity Film'
