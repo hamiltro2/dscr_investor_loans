@@ -1,13 +1,18 @@
 /**
  * Mobile-Friendly Edit & Preview Screen for Telegram Social Drafts
  *
- * Opened via the "✏️ Edit Before Posting" button in Telegram so Erol / Ricardo
- * can tweak a word, check character count, 1-tap copy the IG/TikTok caption,
- * and publish directly to @capbridgesol.
+ * Opened via the "✏️ Edit Before Posting" button in Telegram so Erol
+ * can tweak X text, YouTube Shorts title, and Reels/Shorts caption,
+ * 1-tap copy the caption, and publish to @capbridgesol + Zapier Reels/Shorts.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { CBS_X_HANDLE, verifyMarketingToken, getSocialDraft } from '@/lib/socialDraftEngine';
+import {
+  CBS_X_HANDLE,
+  verifyMarketingToken,
+  getSocialDraft,
+  isZapierReelsWebhookConfigured,
+} from '@/lib/socialDraftEngine';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,6 +41,13 @@ export async function GET(request: NextRequest) {
 
   const discardUrl = `/api/marketing/discard?id=${encodeURIComponent(id)}&token=${encodeURIComponent(token)}`;
   const isPosted = draft.status === 'posted';
+  const zapierConfigured = isZapierReelsWebhookConfigured();
+  const zapierSent = Boolean(draft.zapierDispatchedAt);
+  const defaultYtTitle = (draft.youtubeTitle || draft.title || '').slice(0, 100);
+  const publishButtonLabel =
+    zapierConfigured && draft.reelMediaUrl && !zapierSent
+      ? `🚀 Publish to @${CBS_X_HANDLE} + IG/FB Reels & YT Shorts`
+      : `🚀 Publish Now to @${CBS_X_HANDLE}${draft.mediaUrl ? ' (+ Native HD Video)' : ''}`;
 
   const html = `<!DOCTYPE html>
 <html>
@@ -73,56 +85,89 @@ export async function GET(request: NextRequest) {
         <span id="charCount" style="font-size:12px;font-family:monospace;color:#38bdf8;">${draft.xText.length} / 280</span>
       </div>
 
-      <textarea id="xText" name="xText" rows="6" maxlength="280" oninput="document.getElementById('charCount').textContent = this.value.length + ' / 280';"
+      <textarea id="xText" name="xText" rows="5" maxlength="280" oninput="document.getElementById('charCount').textContent = this.value.length + ' / 280';"
         style="width:100%;box-sizing:border-box;background:#060B16;color:#f8fafc;border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:14px;font-size:15px;line-height:1.5;font-family:inherit;resize:vertical;">${escapeHtml(
           draft.xText
         )}</textarea>
 
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+      <div style="margin-top:18px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label for="youtubeTitle" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#94a3b8;">
+            YouTube Shorts Title (FB Video Title auto-strips #Shorts)
+          </label>
+          <span id="ytCount" style="font-size:12px;font-family:monospace;color:#38bdf8;">${defaultYtTitle.length} / 100</span>
+        </div>
+        <input id="youtubeTitle" name="youtubeTitle" type="text" maxlength="100" value="${escapeHtml(
+          defaultYtTitle
+        )}" oninput="document.getElementById('ytCount').textContent = this.value.length + ' / 100';"
+          style="width:100%;box-sizing:border-box;background:#060B16;color:#f8fafc;border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:11px 14px;font-size:14px;font-family:inherit;margin-bottom:14px;" />
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <label for="igCap" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#94a3b8;">
+            Instagram Reels / Facebook Reels / YouTube Shorts Caption
+          </label>
+          <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('igCap').value); this.textContent='Copied!';"
+            style="background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">
+            Copy Caption
+          </button>
+        </div>
+        <textarea id="igCap" name="socialCaption" rows="7"
+          style="width:100%;box-sizing:border-box;background:#060B16;color:#cbd5e1;border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:14px;font-size:13.5px;line-height:1.5;font-family:inherit;resize:vertical;">${escapeHtml(
+            draft.socialCaption
+          )}</textarea>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
         ${
           isPosted
             ? `<a href="https://x.com/${CBS_X_HANDLE}/status/${encodeURIComponent(
                 draft.tweetId || ''
               )}" target="_blank" style="flex:1;text-align:center;background:#10b981;color:#03060e;padding:13px 20px;border-radius:14px;font-weight:800;text-decoration:none;font-size:14px;">Already Live on @${CBS_X_HANDLE} &rarr;</a>`
-            : `<button type="submit" style="flex:1;background:linear-gradient(90deg,#2563eb,#06b6d4);color:#ffffff;border:none;padding:13px 20px;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;">🚀 Publish Now to @${CBS_X_HANDLE}${
-                draft.mediaUrl ? ' (+ Native HD Video)' : ''
-              }</button>`
+            : `<button type="submit" style="flex:1;background:linear-gradient(90deg,#2563eb,#06b6d4);color:#ffffff;border:none;padding:13px 20px;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;">${escapeHtml(
+                publishButtonLabel
+              )}</button>`
+        }
+        ${
+          isPosted && draft.reelMediaUrl && zapierConfigured && !zapierSent
+            ? `<button type="submit" name="mode" value="reels_only" style="flex:1;background:linear-gradient(90deg,#7c3aed,#ec4899);color:#ffffff;border:none;padding:13px 20px;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;">📲 Dispatch Reels/Shorts via Zapier</button>`
+            : ''
         }
         <a href="${discardUrl}" style="background:rgba(244,63,94,0.12);color:#fda4af;border:1px solid rgba(244,63,94,0.3);padding:13px 18px;border-radius:14px;font-weight:700;text-decoration:none;font-size:14px;">Discard</a>
       </div>
     </form>
 
-    <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:20px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#94a3b8;">
-          Instagram Reels / TikTok Caption
-        </span>
-        <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('igCap').value); this.textContent='Copied!';"
-          style="background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">
-          Copy Caption
-        </button>
-      </div>
-      <textarea id="igCap" rows="7" readonly
-        style="width:100%;box-sizing:border-box;background:#060B16;color:#cbd5e1;border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px;font-size:13.5px;line-height:1.5;font-family:inherit;">${escapeHtml(
-          draft.socialCaption
-        )}</textarea>
-    </div>
+    ${
+      draft.reelMediaUrl
+        ? `<div style="margin-top:14px;padding:14px;background:rgba(139,92,246,0.1);border:1px solid rgba(167,139,250,0.3);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <span style="font-size:13px;color:#ddd6fe;font-weight:600;">📲 9:16 Vertical Reel MP4 — ${
+              zapierSent
+                ? 'Dispatched via Zapier (IG / FB / YT)'
+                : zapierConfigured
+                ? 'Auto-dispatches to IG Reels, FB Reels & YouTube Shorts via Zapier on Approve'
+                : 'Public HTTPS 9:16 MP4 ready (connect Zapier webhook URL to auto-publish)'
+            }</span>
+            <a href="${escapeHtml(
+              draft.reelMediaUrl
+            )}" target="_blank" style="background:#8b5cf6;color:#ffffff;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;text-decoration:none;">Open 9:16 Reel MP4</a>
+          </div>`
+        : ''
+    }
 
     ${
       draft.mediaUrl
-        ? `<div style="margin-top:16px;padding:14px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        ? `<div style="margin-top:12px;padding:14px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <span style="font-size:13px;color:#a7f3d0;font-weight:600;">🎬 ${
               draft.mediaUrl.includes('equity-3pct')
-                ? '31-Sec "Keep Your Low-Rate 1st Mortgage" Film — Auto-attaches natively on X (link moves cleanly to reply)'
+                ? '16:9 "Keep Your Low-Rate 1st Mortgage" Film — Auto-attaches natively on X'
                 : draft.mediaUrl.includes('dscr-599')
-                ? '32-Sec "5.99% DSCR • Zero Tax Returns" Film — Auto-attaches natively on X (link moves cleanly to reply)'
+                ? '16:9 "5.99% DSCR • Zero Tax Returns" Film — Auto-attaches natively on X'
                 : draft.mediaUrl.includes('bright-momentum')
-                ? '31-Sec Bright Daylight Film — Auto-attaches natively on X (link moves cleanly to reply)'
-                : '38-Sec Brand Film — Auto-attaches natively on X (link moves cleanly to reply)'
+                ? '16:9 Bright Daylight Film — Auto-attaches natively on X'
+                : '16:9 Brand Film — Auto-attaches natively on X'
             }</span>
             <a href="${escapeHtml(
               draft.mediaUrl
-            )}" target="_blank" style="background:#10b981;color:#03060e;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;text-decoration:none;">Open / Save Video</a>
+            )}" target="_blank" style="background:#10b981;color:#03060e;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;text-decoration:none;">Open 16:9 Video</a>
           </div>`
         : ''
     }

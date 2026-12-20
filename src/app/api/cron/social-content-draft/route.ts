@@ -11,10 +11,12 @@
  *   - `?preview=1`      -> generates & returns draft JSON without saving or pinging Telegram
  *   - `?testDraft=1`    -> saves a real draft & sends a labeled approval card to Telegram right now
  *   - `?pillar=<name>`  -> force pillar (`equity_rescue_county`, `dscr_investor`, `hea_buyout`, `integrity_film`)
+ *   - `?film=<key>`     -> queue verified final 9:16 Reel (`film2_bright`, `film3_equity`, `film4_dscr`)
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import {
+  buildFinalFilmDraft,
   generateSocialDraft,
   saveSocialDraft,
   sendSocialDraftToTelegram,
@@ -53,9 +55,13 @@ export async function GET(req: NextRequest) {
   const previewOnly = req.nextUrl.searchParams.get('preview') === '1';
   const isTestDraft = req.nextUrl.searchParams.get('testDraft') === '1';
   const pillar = req.nextUrl.searchParams.get('pillar') || undefined;
+  const filmParam = req.nextUrl.searchParams.get('film');
 
   try {
-    const draft = await generateSocialDraft(pillar);
+    const draft =
+      filmParam === 'film2_bright' || filmParam === 'film3_equity' || filmParam === 'film4_dscr'
+        ? buildFinalFilmDraft(filmParam)
+        : await generateSocialDraft(pillar);
 
     if (previewOnly) {
       return NextResponse.json({
