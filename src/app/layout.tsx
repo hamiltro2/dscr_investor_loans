@@ -86,7 +86,9 @@ export default function RootLayout({
       "addressCountry": "US"
     },
     "sameAs": [
-      "https://www.instagram.com/thecapitalbridgesolutions/",
+      "https://www.instagram.com/capitalbridgesol/",
+      "https://www.facebook.com/profile.php?id=61595310603391",
+      "https://x.com/capbridgesol",
       "https://www.tiktok.com/@capitalbridgesolutions",
       "https://www.capitalbridgesolutions.com"
     ],
@@ -171,7 +173,8 @@ export default function RootLayout({
                 "longitude": "-117.8265"
               },
               "sameAs": [
-                "https://www.facebook.com/capitalbridgesolutions",
+                "https://www.facebook.com/profile.php?id=61595310603391",
+                "https://www.instagram.com/capitalbridgesol/",
                 "https://www.linkedin.com/company/capital-bridge-solutions",
                 "https://x.com/capbridgesol"
               ],

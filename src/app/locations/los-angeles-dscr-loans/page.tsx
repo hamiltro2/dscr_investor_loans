@@ -404,7 +404,9 @@ export default function LosAngelesDSCRLoansPage() {
             },
             url: 'https://www.capitalbridgesolutions.com/locations/los-angeles-dscr-loans',
             sameAs: [
-              'https://www.instagram.com/thecapitalbridgesolutions/',
+              'https://www.instagram.com/capitalbridgesol/',
+              'https://www.facebook.com/profile.php?id=61595310603391',
+              'https://x.com/capbridgesol',
               'https://www.tiktok.com/@capitalbridgesolutions'
             ]
           })

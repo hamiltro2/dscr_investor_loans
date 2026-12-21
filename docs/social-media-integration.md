@@ -4,7 +4,9 @@
 Integrated Instagram and TikTok social media profiles across the website for improved brand visibility and SEO benefits.
 
 ## Social Media Profiles
-- **Instagram**: https://www.instagram.com/thecapitalbridgesolutions/
+- **Instagram**: https://www.instagram.com/capitalbridgesol/
+- **Facebook**: https://www.facebook.com/profile.php?id=61595310603391
+- **X**: https://x.com/capbridgesol
 - **TikTok**: https://www.tiktok.com/@capitalbridgesolutions
 
 ## Implementation Details
@@ -21,7 +23,9 @@ Added social media links with:
 Updated Organization schema in layout.tsx:
 ```json
 "sameAs": [
-  "https://www.instagram.com/thecapitalbridgesolutions/",
+  "https://www.instagram.com/capitalbridgesol/",
+  "https://www.facebook.com/profile.php?id=61595310603391",
+  "https://x.com/capbridgesol",
   "https://www.tiktok.com/@capitalbridgesolutions",
   "https://www.capitalbridgesolutions.com"
 ]
