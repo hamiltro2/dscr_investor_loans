@@ -51,7 +51,7 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
     name: '',
     email: '',
     phone: '',
-    notes: `Pre-approval request for DSCR Audit: ${lead.address} (${lead.id})`
+    notes: `Pre-approval request for 5.99% DSCR financing on ${lead.address}`
   });
 
   // Calculate California vs National constants
@@ -177,11 +177,21 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
       {/* ==================== WEB DISPLAY ==================== */}
       <div className="no-print max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Breadcrumbs & Actions */}
+        {/* Top Context Bar & Print Action */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-          <div className="text-sm text-gray-400">
-            <span className="hover:text-white transition-colors cursor-pointer">Audits</span> /{' '}
-            <span className="text-primary-400 font-semibold">{lead.id}</span>
+          <div className="text-sm text-gray-400 flex flex-wrap items-center gap-2">
+            <span className="text-primary-400 font-semibold">Investor Financing Sheet</span>
+            <span className="text-gray-600">•</span>
+            <span className="text-gray-300 font-medium">{lead.market}</span>
+            {lead.propertyType && (
+              <>
+                <span className="text-gray-600">•</span>
+                <span className="text-gray-400">
+                  {lead.propertyType}
+                  {lead.units && lead.units >= 2 ? ` (${lead.units} Units)` : ''}
+                </span>
+              </>
+            )}
           </div>
           
           <button
@@ -197,14 +207,19 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
         <div className="mb-10 text-left">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary-950 border border-primary-500/30 rounded-full text-xs font-semibold text-primary-400 mb-4 uppercase tracking-wider">
             <CheckCircle className="w-3.5 h-3.5" />
-            <span>{lead.is_ca ? 'California Qualified Deal' : 'Verified Property Audit'}</span>
+            <span>{lead.is_ca ? 'California 5.99% DSCR Program' : '5.99% DSCR Investor Program'}</span>
           </div>
           <h1 className="text-3xl md:text-5xl font-bold mb-3 tracking-tight">
-            Property Financing Audit
+            5.99% DSCR Investor Financing Sheet
           </h1>
-          <p className="text-gray-400 text-lg flex items-center gap-2">
+          <p className="text-gray-300 text-lg flex items-center gap-2">
             <MapPin className="w-5 h-5 text-primary-500 flex-shrink-0" />
             <span>{lead.address}</span>
+          </p>
+          <p className="text-gray-400 text-sm mt-2">
+            List Price: <span className="text-white font-semibold">${price.toLocaleString()}</span> · 80% LTV Loan:{' '}
+            <span className="text-white font-semibold">${Math.round(loanAmount).toLocaleString()}</span> · Zero Tax Returns
+            {loanAmount >= 450000 ? ' · 0.75% Origination Points Eligible' : ''}
           </p>
         </div>
 
@@ -284,7 +299,7 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
                 <div className="absolute top-0 left-0 w-2 h-full bg-emerald-500" />
                 <p className="text-gray-500 text-xs font-bold uppercase tracking-wider mb-2">Net Cash Flow</p>
                 <p className="text-4xl font-extrabold text-gray-900 mb-2">
-                  ${netCashFlow >= 0 ? '+' : ''}{Math.round(netCashFlow).toLocaleString()}/mo
+                  {netCashFlow >= 0 ? '+' : '-'}${Math.abs(Math.round(netCashFlow)).toLocaleString()}/mo
                 </p>
                 <span className="text-gray-500 text-xs flex items-center gap-1">
                   <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
@@ -398,7 +413,9 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
                         </div>
                         <div className="flex justify-between pt-2 border-t border-gray-100">
                           <span>Monthly Yield:</span>
-                          <span className="text-gray-900 font-extrabold text-base">${Math.round(cash).toLocaleString()}</span>
+                          <span className="text-gray-900 font-extrabold text-base">
+                            {cash >= 0 ? '+' : '-'}${Math.abs(Math.round(cash)).toLocaleString()}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -407,14 +424,26 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
               </div>
             </div>
 
-            {/* ADU / STR context panel description */}
+            {/* Calculation methodology panel */}
             <div className="bg-primary-50 border border-primary-200 rounded-2xl p-6">
               <h4 className="text-primary-700 font-bold mb-2 flex items-center gap-2">
                 <HelpCircle className="w-5 h-5 text-primary-500" />
-                <span>How is this California Audit calculated?</span>
+                <span>
+                  {lead.is_ca
+                    ? 'How are these California DSCR numbers calculated?'
+                    : 'How are these DSCR numbers calculated?'}
+                </span>
               </h4>
               <p className="text-gray-600 text-sm leading-relaxed">
-                We default properties in California to a **1.25%** property tax rate under Prop 13 guidelines and adjust homeowner insurance estimates upward to account for localized fire and FAIR Plan hazard zones. If ADU potential is indicated, the alternate scenario evaluates the impact of adding a secondary income unit without requiring tax returns or W-2 checks. Short-Term Rental calculations leverage regional AirDNA comp trends.
+                {lead.is_ca ? (
+                  <>
+                    We model California investment properties with a <strong>1.25%</strong> property tax estimate under Prop 13 guidelines and adjust homeowner insurance upward for localized fire and FAIR Plan hazard zones. Qualification is based on property rental income—no personal tax returns or W-2s required.
+                  </>
+                ) : (
+                  <>
+                    We model investment properties with an estimated <strong>1.10%</strong> annual property tax baseline and <strong>0.15%</strong> landlord insurance estimate, paired with a 30-year fixed DSCR rate starting at 5.99%. Qualification is based on property rental income—no personal tax returns or W-2s required.
+                  </>
+                )}
               </p>
             </div>
 
@@ -536,13 +565,13 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
           </div>
         </div>
 
-        {/* Audit Details */}
+        {/* Property Details */}
         <div className="bg-gray-100 p-4 rounded-lg mb-6 flex justify-between items-center">
           <div>
-            <h2 className="text-lg font-bold">PROPERTY FINANCING AUDIT</h2>
+            <h2 className="text-lg font-bold">5.99% DSCR INVESTOR FINANCING SHEET</h2>
             <p className="text-sm text-gray-600">{lead.address}</p>
             <p className="text-xs font-semibold mt-1 uppercase text-primary-600">
-              {lead.is_ca ? '✦ CALIFORNIA QUALIFIED PROGRAM ✦' : '✦ VERIFIED PROPERTY FINANCING ✦'}
+              {lead.is_ca ? '✦ CALIFORNIA 5.99% DSCR PROGRAM ✦' : '✦ 5.99% DSCR INVESTOR PROGRAM ✦'}
             </p>
           </div>
           <div className="text-right">
@@ -570,7 +599,9 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
 
               <div>
                 <p className="text-xs text-gray-500 uppercase font-bold">Monthly Net Cash Flow</p>
-                <p className="text-3xl font-extrabold">${Math.round(netCashFlow).toLocaleString()}/mo</p>
+                <p className="text-3xl font-extrabold">
+                  {netCashFlow >= 0 ? '+' : '-'}${Math.abs(Math.round(netCashFlow)).toLocaleString()}/mo
+                </p>
               </div>
 
               <div>
@@ -641,7 +672,9 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
                     <td className="py-3">${Math.round(downAmount).toLocaleString()}</td>
                     <td className="py-3">{(opt.rate * 100).toFixed(2)}%</td>
                     <td className="py-3">${Math.round(totalPitia).toLocaleString()}</td>
-                    <td className="py-3 text-right font-bold">${Math.round(cash).toLocaleString()}</td>
+                    <td className="py-3 text-right font-bold">
+                      {cash >= 0 ? '+' : '-'}${Math.abs(Math.round(cash)).toLocaleString()}
+                    </td>
                   </tr>
                 );
               })}

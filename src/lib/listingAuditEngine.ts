@@ -224,7 +224,7 @@ export function buildAgentOutreachDraft(params: {
     params.agentName && !/^unverified$/i.test(params.agentName.trim())
       ? params.agentName.trim().split(/\s+/)[0]
       : 'there';
-  const flyerUrl = `${SITE_ORIGIN}/audits/${params.id}`;
+  const flyerUrl = `${SITE_ORIGIN}/deals/${params.id}`;
   const pointsLine =
     params.loanAmount >= 450_000
       ? '0.75% origination points on loans over $450K, '
@@ -746,7 +746,7 @@ export async function sendListingAuditToTelegram(
   }
 
   const approvalToken = generateMarketingToken(audit.id);
-  const flyerUrl = `${SITE_ORIGIN}/audits/${encodeURIComponent(audit.id)}`;
+  const flyerUrl = `${SITE_ORIGIN}/deals/${encodeURIComponent(audit.id)}`;
   const outreachUrl = `${SITE_ORIGIN}/api/audits/outreach?id=${encodeURIComponent(
     audit.id
   )}&token=${approvalToken}`;

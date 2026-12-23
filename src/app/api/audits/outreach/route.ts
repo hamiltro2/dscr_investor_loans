@@ -193,7 +193,7 @@ function renderOutreachHtml(params: {
   banner?: { tone: 'success' | 'error' | 'info'; message: string };
 }) {
   const { audit, token, banner } = params;
-  const flyerUrl = `${SITE_ORIGIN}/audits/${encodeURIComponent(audit.id)}`;
+  const flyerUrl = `${SITE_ORIGIN}/deals/${encodeURIComponent(audit.id)}`;
   const discardUrl = `/api/audits/discard?id=${encodeURIComponent(audit.id)}&token=${encodeURIComponent(token)}`;
   const loanAmt = Math.round(audit.purchasePrice * 0.8);
   const cashFlowSign = audit.monthlyCashFlow >= 0 ? '+' : '-';
@@ -595,7 +595,7 @@ export async function POST(request: NextRequest) {
       emailMessageId: delivery.messageId,
     };
 
-    const flyerUrl = `${SITE_ORIGIN}/audits/${encodeURIComponent(audit.id)}`;
+    const flyerUrl = `${SITE_ORIGIN}/deals/${encodeURIComponent(audit.id)}`;
     await notifyTelegramSent(updatedAudit, toEmail, flyerUrl);
 
     if (isJson) {

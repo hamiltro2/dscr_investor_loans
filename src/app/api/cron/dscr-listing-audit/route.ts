@@ -127,7 +127,7 @@ export async function GET(req: NextRequest) {
         agentEmail: audit.agentEmail ?? 'unverified',
         agentPhone: audit.agentPhone ?? 'unverified',
         listingUrl: audit.listingUrl,
-        flyerUrl: `${SITE_ORIGIN}/audits/${encodeURIComponent(audit.id)}`,
+        flyerUrl: `${SITE_ORIGIN}/deals/${encodeURIComponent(audit.id)}`,
         saved,
         telegramSent,
         telegramError,
