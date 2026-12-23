@@ -45,19 +45,20 @@ export async function GET(request: NextRequest) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
   <meta name="robots" content="noindex,nofollow" />
-  <title>Listing Audit Discarded — Capital Bridge Solutions</title>
+  <title>Deal Discarded — Capital Bridge Solutions</title>
 </head>
-<body style="margin:0;min-height:100vh;background:#060B16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;">
-  <div style="max-width:480px;width:100%;background:#0d1527;border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:32px;text-align:center;">
-    <h1 style="margin:0 0 10px 0;font-size:22px;color:#94a3b8;">Listing Audit Discarded</h1>
-    <p style="margin:0 0 12px 0;color:#ffffff;font-size:15px;font-weight:700;">
+<body style="margin:0;min-height:100vh;background:#f1f5f9;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;">
+  <div style="max-width:480px;width:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:24px;padding:32px;text-align:center;box-shadow:0 1px 4px rgba(15,23,42,0.06);">
+    <h1 style="margin:0 0 10px 0;font-size:22px;color:#334155;">Deal Discarded</h1>
+    <p style="margin:0 0 12px 0;color:#0f172a;font-size:15px;font-weight:700;">
       ${escapeHtml(audit.address)}
     </p>
-    <p style="margin:0 0 22px 0;color:#cbd5e1;font-size:14px;line-height:1.5;">
+    <p style="margin:0 0 22px 0;color:#64748b;font-size:14px;line-height:1.5;">
       Removed cleanly from your agent outreach queue. No email was sent.
     </p>
-    <a href="https://www.capitalbridgesolutions.com/admin/leads" style="display:inline-block;background:rgba(255,255,255,0.1);color:#fff;padding:11px 22px;border-radius:999px;font-weight:600;text-decoration:none;font-size:14px;">
+    <a href="https://www.capitalbridgesolutions.com/admin/leads" style="display:inline-block;background:#0f172a;color:#fff;padding:11px 22px;border-radius:999px;font-weight:600;text-decoration:none;font-size:14px;">
       Open Admin Leads CRM
     </a>
   </div>

@@ -54,7 +54,7 @@ function buildPersonalEmailHtml(plainBody: string, testHeader?: string): string 
           '<a href="$1" style="color:#1d4ed8;text-decoration:underline;">$1</a>'
         )
         .replace(/\n/g, '<br />');
-      return `<p style="margin:0 0 14px 0;line-height:1.6;">${escaped}</p>`;
+      return `<p style="margin:0 0 14px 0;line-height:1.6;color:#0f172a;">${escaped}</p>`;
     })
     .join('');
 
@@ -64,7 +64,17 @@ function buildPersonalEmailHtml(plainBody: string, testHeader?: string): string 
       )}</div>`
     : '';
 
-  return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;color:#0f172a;max-width:620px;">${banner}${paragraphs}</div>`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+</head>
+<body style="margin:0;padding:16px;background-color:#ffffff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;">
+  <div style="max-width:620px;background-color:#ffffff;color:#0f172a;">${banner}${paragraphs}</div>
+</body>
+</html>`;
 }
 
 async function sendViaSmtp(params: {
@@ -214,20 +224,20 @@ function renderOutreachHtml(params: {
     audit.agentPhone && !/^unverified$/i.test(audit.agentPhone.trim()) ? audit.agentPhone.trim() : '';
 
   const statusBadge = alreadyEmailed
-    ? `<span style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.35);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">SENT TO ${escapeHtml(
+    ? `<span style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">SENT TO ${escapeHtml(
         audit.emailedTo || audit.agentEmail || 'AGENT'
       )}</span>`
     : isDiscarded
-      ? `<span style="background:rgba(148,163,184,0.16);color:#cbd5e1;border:1px solid rgba(148,163,184,0.35);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">DISCARDED</span>`
-      : `<span style="background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">READY FOR REVIEW</span>`;
+      ? `<span style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">DISCARDED</span>`
+      : `<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">READY TO SEND</span>`;
 
   const bannerHtml = banner
     ? `<div style="margin-bottom:18px;padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.5;border:1px solid ${
         banner.tone === 'success'
-          ? 'rgba(16,185,129,0.45);background:rgba(16,185,129,0.12);color:#a7f3d0;'
+          ? '#a7f3d0;background:#ecfdf5;color:#065f46;'
           : banner.tone === 'error'
-            ? 'rgba(244,63,94,0.45);background:rgba(244,63,94,0.12);color:#fecdd3;'
-            : 'rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#bae6fd;'
+            ? '#fecdd3;background:#fff1f2;color:#9f1239;'
+            : '#bae6fd;background:#f0f9ff;color:#075985;'
       }">${escapeHtml(banner.message)}</div>`
     : '';
 
@@ -239,7 +249,7 @@ function renderOutreachHtml(params: {
       try {
         host = new URL(url).hostname.replace(/^www\./, '');
       } catch {}
-      return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#93c5fd;text-decoration:none;font-size:12px;font-weight:600;">${
+      return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;color:#1d4ed8;text-decoration:none;font-size:12px;font-weight:600;">${
         idx === 0 ? '🏠 Source Listing' : `🔎 Source ${idx + 1}`
       } (${escapeHtml(host)}) ↗</a>`;
     })
@@ -250,101 +260,102 @@ function renderOutreachHtml(params: {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
   <meta name="robots" content="noindex,nofollow" />
   <title>DSCR Agent Outreach — ${escapeHtml(audit.address)}</title>
 </head>
-<body style="margin:0;min-height:100vh;background:#060B16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding:20px 14px 48px;">
+<body style="margin:0;min-height:100vh;background:#f1f5f9;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding:20px 14px 48px;">
   <div style="max-width:760px;margin:0 auto;">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
       <div>
-        <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#38bdf8;font-weight:700;">Capital Bridge Solutions • Agent Outreach Desk</div>
-        <h1 style="margin:4px 0 0;font-size:22px;line-height:1.25;color:#ffffff;">${escapeHtml(audit.address)}</h1>
+        <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#0284c7;font-weight:800;">Capital Bridge Solutions • Agent Outreach Desk</div>
+        <h1 style="margin:4px 0 0;font-size:22px;line-height:1.25;color:#0f172a;">${escapeHtml(audit.address)}</h1>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.3);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">SCORE ${audit.opportunityScore}/100</span>
+        <span style="background:#ffffff;color:#0369a1;border:1px solid #bae6fd;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;">SCORE ${audit.opportunityScore}/100</span>
         ${statusBadge}
       </div>
     </div>
 
     ${bannerHtml}
 
-    <div style="background:#0d1527;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:18px;margin-bottom:16px;">
+    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,23,42,0.06);">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px;">
-        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px;">
-          <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Asking Price</div>
-          <div style="font-size:18px;font-weight:800;color:#fff;margin-top:3px;">$${audit.purchasePrice.toLocaleString()}</div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">80% Loan: $${loanAmt.toLocaleString()}${loanAmt >= 450_000 ? ' • 0.75% pts' : ''}</div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;">
+          <div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;">Asking Price</div>
+          <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:3px;">$${audit.purchasePrice.toLocaleString()}</div>
+          <div style="font-size:11px;color:#475569;margin-top:2px;">80% Loan: $${loanAmt.toLocaleString()}${loanAmt >= 450_000 ? ' • 0.75% pts' : ''}</div>
         </div>
-        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px;">
-          <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">5.99% DSCR Ratio</div>
-          <div style="font-size:18px;font-weight:800;color:${audit.dscrRatio >= 1.1 ? '#34d399' : '#fbbf24'};margin-top:3px;">${audit.dscrRatio.toFixed(2)}x</div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${escapeHtml(audit.propertyType)} (${audit.units}u)${audit.daysOnMarket != null ? ` • ${audit.daysOnMarket} DOM` : ''}</div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;">
+          <div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;">5.99% DSCR Ratio</div>
+          <div style="font-size:18px;font-weight:800;color:${audit.dscrRatio >= 1.1 ? '#059669' : '#d97706'};margin-top:3px;">${audit.dscrRatio.toFixed(2)}x</div>
+          <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(audit.propertyType)} (${audit.units}u)${audit.daysOnMarket != null ? ` • ${audit.daysOnMarket} DOM` : ''}</div>
         </div>
-        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px;">
-          <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Rent vs. PITIA</div>
-          <div style="font-size:16px;font-weight:800;color:#fff;margin-top:3px;">$${audit.estimatedRent.toLocaleString()} / $${audit.monthlyPitia.toLocaleString()}</div>
-          <div style="font-size:11px;color:${audit.monthlyCashFlow >= 0 ? '#34d399' : '#fca5a5'};margin-top:2px;">Net Cash Flow: ${cashFlowText}</div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;">
+          <div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;">Rent vs. PITIA</div>
+          <div style="font-size:16px;font-weight:800;color:#0f172a;margin-top:3px;">$${audit.estimatedRent.toLocaleString()} / $${audit.monthlyPitia.toLocaleString()}</div>
+          <div style="font-size:11px;color:${audit.monthlyCashFlow >= 0 ? '#059669' : '#dc2626'};font-weight:700;margin-top:2px;">Net Cash Flow: ${cashFlowText}</div>
         </div>
-        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px;">
-          <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Listing Agent</div>
-          <div style="font-size:15px;font-weight:700;color:#fff;margin-top:3px;">${escapeHtml(audit.agentName)}</div>
-          <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">${escapeHtml(audit.agentBrokerage || 'Brokerage unverified')}</div>
-          ${phoneClean ? `<div style="font-size:12px;margin-top:4px;"><a href="tel:${escapeHtml(phoneClean.replace(/[^0-9+]/g, ''))}" style="color:#34d399;text-decoration:none;font-weight:600;">📞 ${escapeHtml(phoneClean)}</a></div>` : ''}
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;">
+          <div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;">Listing Agent</div>
+          <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:3px;">${escapeHtml(audit.agentName)}</div>
+          <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(audit.agentBrokerage || 'Brokerage')}</div>
+          ${phoneClean ? `<div style="font-size:12px;margin-top:4px;"><a href="tel:${escapeHtml(phoneClean.replace(/[^0-9+]/g, ''))}" style="color:#059669;text-decoration:none;font-weight:700;">📞 ${escapeHtml(phoneClean)}</a></div>` : ''}
         </div>
       </div>
 
       ${
         audit.outreachAngle
-          ? `<div style="font-size:13px;color:#cbd5e1;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.2);border-radius:12px;padding:10px 12px;margin-bottom:14px;"><strong style="color:#7dd3fc;">Why this deal fits:</strong> ${escapeHtml(
+          ? `<div style="font-size:13px;color:#334155;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px 12px;margin-bottom:14px;"><strong style="color:#0369a1;">Why this deal fits:</strong> ${escapeHtml(
               audit.outreachAngle
             )}</div>`
           : ''
       }
 
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <a href="${escapeHtml(flyerUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:#10b981;color:#042f2e;text-decoration:none;font-size:13px;font-weight:800;">🔍 Open Live Buyer Flyer ↗</a>
+        <a href="${escapeHtml(flyerUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:#059669;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;">🔍 Open Live Buyer Flyer ↗</a>
         ${sourceLinksHtml}
       </div>
     </div>
 
-    <form method="POST" action="/api/audits/outreach" style="background:#0d1527;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:20px;">
+    <form method="POST" action="/api/audits/outreach" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:20px;box-shadow:0 1px 3px rgba(15,23,42,0.06);">
       <input type="hidden" name="id" value="${escapeHtml(audit.id)}" />
       <input type="hidden" name="token" value="${escapeHtml(token)}" />
 
       <div style="margin-bottom:14px;">
-        <label for="toEmail" style="display:block;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">
-          Listing Agent Email ${toValue ? '<span style="color:#34d399;">(Verified / Entered)</span>' : '<span style="color:#fbbf24;">(Paste verified email from source listing)</span>'}
+        <label for="toEmail" style="display:block;font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">
+          To (Listing Agent Email) ${toValue ? '<span style="color:#059669;">✓ Verified & Ready</span>' : '<span style="color:#d97706;">(Paste verified email)</span>'}
         </label>
-        <input id="toEmail" name="toEmail" type="email" value="${escapeHtml(toValue)}" placeholder="agent@brokerage.com" style="width:100%;box-sizing:border-box;background:#060B16;color:#ffffff;border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:12px 14px;font-size:15px;" />
+        <input id="toEmail" name="toEmail" type="email" value="${escapeHtml(toValue)}" placeholder="agent@brokerage.com" style="width:100%;box-sizing:border-box;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;" />
       </div>
 
       <div style="margin-bottom:14px;">
-        <label for="subject" style="display:block;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Email Subject</label>
-        <input id="subject" name="subject" type="text" required value="${escapeHtml(subjectValue)}" style="width:100%;box-sizing:border-box;background:#060B16;color:#ffffff;border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:12px 14px;font-size:15px;" />
+        <label for="subject" style="display:block;font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Email Subject</label>
+        <input id="subject" name="subject" type="text" required value="${escapeHtml(subjectValue)}" style="width:100%;box-sizing:border-box;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;font-size:15px;" />
       </div>
 
       <div style="margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <label for="body" style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;">1-to-1 Plain-Text Email Body</label>
-          <button type="button" id="copyBtn" onclick="copyOutreachText()" style="background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(255,255,255,0.16);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">📋 Copy for SMS / DM</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <label for="body" style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;">1-to-1 Light Mode Email Message</label>
+          <button type="button" id="copyBtn" onclick="copyOutreachText()" style="background:#f8fafc;color:#334155;border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">📋 Copy for SMS / DM</button>
         </div>
-        <textarea id="body" name="body" rows="13" required style="width:100%;box-sizing:border-box;background:#060B16;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;font-family:inherit;resize:vertical;">${escapeHtml(bodyValue)}</textarea>
+        <textarea id="body" name="body" rows="13" required style="width:100%;box-sizing:border-box;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:12px;padding:14px;font-size:15px;line-height:1.6;font-family:inherit;resize:vertical;">${escapeHtml(bodyValue)}</textarea>
       </div>
 
-      <div style="font-size:12px;color:#94a3b8;margin-bottom:18px;line-height:1.5;">
-        Sends from <strong style="color:#e2e8f0;">Erol Senel | Capital Bridge Solutions &lt;info@capitalbridgesolutions.com&gt;</strong> (NMLS #252085 • (949) 339-3555) with team BCC automatically attached.
+      <div style="font-size:12px;color:#64748b;margin-bottom:18px;line-height:1.5;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
+        Sends as a clean <strong>Light Mode</strong> 1-to-1 personal email from <strong style="color:#0f172a;">Erol Senel | Capital Bridge Solutions &lt;info@capitalbridgesolutions.com&gt;</strong> (NMLS #252085 • (949) 339-3555) with team BCC automatically attached.
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
         ${
           alreadyEmailed
-            ? `<div style="padding:12px 16px;border-radius:12px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7;font-size:14px;font-weight:700;">✅ Already Sent to ${escapeHtml(
+            ? `<div style="padding:12px 16px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:14px;font-weight:700;">✅ Already Sent to ${escapeHtml(
                 audit.emailedTo || audit.agentEmail || 'Agent'
               )} (duplicate send locked)</div>`
-            : `<button type="submit" name="mode" value="live" onclick="return confirmLiveSend()" style="background:linear-gradient(135deg,#10b981,#059669);color:#022c22;border:none;border-radius:12px;padding:13px 20px;font-size:15px;font-weight:800;cursor:pointer;">🚀 Send Email to Listing Agent</button>`
+            : `<button type="submit" name="mode" value="live" onclick="return confirmLiveSend()" style="background:linear-gradient(135deg,#059669,#047857);color:#ffffff;border:none;border-radius:12px;padding:14px 22px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(5,150,105,0.28);">🚀 Send Email to Listing Agent</button>`
         }
-        <button type="submit" name="mode" value="test" style="background:rgba(56,189,248,0.15);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;">🧪 Send Test Copy to Myself</button>
-        <a href="${escapeHtml(discardUrl)}" style="margin-left:auto;color:#fda4af;text-decoration:none;font-size:13px;font-weight:700;padding:10px 14px;border-radius:10px;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.28);">🗑️ Discard</a>
+        <button type="submit" name="mode" value="test" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;">🧪 Send Test Copy to Myself</button>
+        <a href="${escapeHtml(discardUrl)}" style="margin-left:auto;color:#be123c;text-decoration:none;font-size:13px;font-weight:700;padding:10px 14px;border-radius:10px;background:#fff1f2;border:1px solid #fecdd3;">🗑️ Discard</a>
       </div>
     </form>
   </div>

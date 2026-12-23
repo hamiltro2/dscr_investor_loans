@@ -137,6 +137,94 @@ function isVerifiedField(v?: string | null): boolean {
   return !['unverified', 'unknown', 'n/a', 'none', 'null', 'not listed'].includes(clean);
 }
 
+const BLOCKED_EMAIL_DOMAINS = [
+  'example.com',
+  'redfin.com',
+  'zillow.com',
+  'realtor.com',
+  'trulia.com',
+  'homes.com',
+  'loopnet.com',
+  'crexi.com',
+];
+
+export function isValidAgentEmail(email?: string | null): boolean {
+  if (!isVerifiedField(email)) return false;
+  const clean = email!.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) return false;
+  if (/^(no-?reply|donotreply|privacy|support|abuse|legal|dmca|webmaster)@/.test(clean)) {
+    return false;
+  }
+  const domain = clean.split('@')[1] || '';
+  if (BLOCKED_EMAIL_DOMAINS.some((d) => domain === d || domain.endsWith(`.${d}`))) {
+    return false;
+  }
+  return true;
+}
+
+async function enrichAgentContactViaPerplexity(params: {
+  agentName: string;
+  agentBrokerage?: string | null;
+  city: string;
+  state: string;
+}): Promise<{ email: string | null; phone: string | null; sourceUrl: string | null }> {
+  const apiKey = (process.env.PERPLEXITY_API_KEY || '').trim();
+  if (!apiKey || !params.agentName || /^listing agent$/i.test(params.agentName.trim())) {
+    return { email: null, phone: null, sourceUrl: null };
+  }
+
+  try {
+    const res = await fetch('https://api.perplexity.ai/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      signal: AbortSignal.timeout(9500),
+      body: JSON.stringify({
+        model: 'sonar',
+        temperature: 0,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Find ONLY a verbatim publicly published direct business email and phone number for a real estate agent from live web search results. NEVER guess, construct, or extrapolate an email pattern. If not explicitly published on a real public page, return "unverified". Return STRICT JSON ONLY: {"email":"...","phone":"...","sourceUrl":"..."}',
+          },
+          {
+            role: 'user',
+            content: `Find the publicly published direct business email address and phone number for real estate agent "${params.agentName}"${
+              params.agentBrokerage ? ` at "${params.agentBrokerage}"` : ''
+            } in ${params.city}, ${params.state}. Check their brokerage bio, personal website, Zillow, Realtor.com, REMAX, Compass, Coldwell Banker, LoopNet, or Crexi profile.`,
+          },
+        ],
+      }),
+    });
+
+    if (!res.ok) return { email: null, phone: null, sourceUrl: null };
+    const data = await res.json();
+    const text: string = data?.choices?.[0]?.message?.content || '';
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) return { email: null, phone: null, sourceUrl: null };
+
+    const parsed = JSON.parse(match[0]);
+    const email = isValidAgentEmail(parsed.email) ? String(parsed.email).trim() : null;
+    const phone = isVerifiedField(parsed.phone) ? String(parsed.phone).trim() : null;
+    const rawUrl = typeof parsed.sourceUrl === 'string' ? parsed.sourceUrl.trim() : '';
+    const citationFallback = Array.isArray(data?.citations)
+      ? String(data.citations.find((u: unknown) => typeof u === 'string' && /^https?:\/\//i.test(u)) || '')
+      : '';
+    const sourceUrl = /^https?:\/\//i.test(rawUrl)
+      ? rawUrl
+      : /^https?:\/\//i.test(citationFallback)
+        ? citationFallback
+        : null;
+
+    return { email, phone, sourceUrl };
+  } catch {
+    return { email: null, phone: null, sourceUrl: null };
+  }
+}
+
 export function computeOpportunityScore(params: {
   dscrRatio: number;
   aduOrStrDscr?: number;
@@ -468,13 +556,17 @@ function selectMarketConfig(recentAudits: ListingAuditRecord[], marketOverride?:
 export async function scoutRealInvestorListings(options?: {
   limit?: number;
   market?: string;
+  requireVerifiedEmail?: boolean;
 }): Promise<{
   market: string;
   modelUsed: string;
   audits: ListingAuditRecord[];
+  skippedWithoutEmail: number;
   error?: string;
 }> {
   const limit = Math.min(Math.max(options?.limit || 3, 1), 5);
+  const requireVerifiedEmail = options?.requireVerifiedEmail !== false;
+  const candidateTarget = requireVerifiedEmail ? Math.min(limit + 3, 6) : limit;
   const recent = await getRecentListingAudits(60);
   const seenAddresses = new Set(recent.map((r) => r.address.trim().toLowerCase()));
   const marketCfg = selectMarketConfig(recent, options?.market);
@@ -485,6 +577,7 @@ export async function scoutRealInvestorListings(options?: {
       market: marketCfg.name,
       modelUsed: 'none',
       audits: [],
+      skippedWithoutEmail: 0,
       error: 'OPENAI_API_KEY is not configured.',
     };
   }
@@ -493,7 +586,7 @@ export async function scoutRealInvestorListings(options?: {
 
   const prompt = `Act as a senior real estate investment research analyst for Capital Bridge Solutions (Erol Senel, Mortgage Broker, NMLS #252085).
 
-USE WEB SEARCH to find ${limit} REAL, CURRENTLY ACTIVE FOR-SALE 2–4 unit multifamily properties (duplex, triplex, or fourplex) or rental SFRs with an ADU in: ${marketCfg.name}
+USE WEB SEARCH to find ${candidateTarget} REAL, CURRENTLY ACTIVE FOR-SALE 2–4 unit multifamily properties (duplex, triplex, or fourplex) or rental SFRs with an ADU in: ${marketCfg.name}
 Search focus: ${marketCfg.queryHint}
 
 STRICT SELECTION CRITERIA:
@@ -501,7 +594,7 @@ STRICT SELECTION CRITERIA:
 - Prioritize listings that have been on market 20+ days (motivated listing agent) AND where combined monthly gross market rent across all units supports strong DSCR cash flow (>= 1.00x at 5.99% interest, 20% down).
 - Exclude these already-audited addresses: ${excludeList || 'none'}.
 - EVERY listing MUST be a real property found in your live web search with a real clickable public listing URL (Redfin, Realtor.com, Zillow, LoopNet, Crexi, or brokerage site).
-- ALSO search for the listing agent's public business email and phone number on their brokerage website or public agent profile.
+- CRITICAL CONTACT REQUIREMENT: Prioritize listings whose listing agent has a publicly published direct business email address on their brokerage site (Compass, Coldwell Banker, Keller Williams, RE/MAX, Berkshire Hathaway, eXp, LoopNet, Crexi, or agent bio page).
 - ZERO FABRICATION RULE: Never invent an address, price, URL, agent name, email, or phone. If you cannot verify the agent's email or phone from a real public page, set it to "unverified". Never include CA DRE/CFL numbers.
 
 Return STRICT JSON ONLY (no markdown fences) matching:
@@ -538,12 +631,12 @@ Return STRICT JSON ONLY (no markdown fences) matching:
         Authorization: `Bearer ${openaiKey}`,
         'Content-Type': 'application/json',
       },
-      signal: AbortSignal.timeout(52000),
+      signal: AbortSignal.timeout(44000),
       body: JSON.stringify({
         model: 'gpt-6.3-astra',
         reasoning: { effort: 'low' },
         tools: [{ type: 'web_search' }],
-        max_output_tokens: 2400,
+        max_output_tokens: 2800,
         input: prompt,
       }),
     });
@@ -554,6 +647,7 @@ Return STRICT JSON ONLY (no markdown fences) matching:
         market: marketCfg.name,
         modelUsed: 'gpt-6.3-astra',
         audits: [],
+        skippedWithoutEmail: 0,
         error: `OpenAI Responses HTTP ${res.status}: ${errTxt.slice(0, 260)}`,
       };
     }
@@ -573,6 +667,7 @@ Return STRICT JSON ONLY (no markdown fences) matching:
         market: marketCfg.name,
         modelUsed,
         audits: [],
+        skippedWithoutEmail: 0,
         error: `Could not parse JSON from GPT-6.3 Astra response: ${rawText.slice(0, 240)}`,
       };
     }
@@ -580,7 +675,13 @@ Return STRICT JSON ONLY (no markdown fences) matching:
     const parsed = JSON.parse(jsonMatch[0]);
     const rawListings: RawScoutListing[] = Array.isArray(parsed.listings) ? parsed.listings : [];
 
-    const audits: ListingAuditRecord[] = [];
+    // Build initial candidate list and run Stage-2 parallel email enrichment for any unverified agent emails
+    const candidates: Array<{
+      audit: ListingAuditRecord;
+      aduOrStrDscr?: number;
+      loanAmount: number;
+    }> = [];
+
     for (const item of rawListings) {
       const address = String(item.address || '').trim();
       const listingUrl = String(item.listingUrl || '').trim();
@@ -628,24 +729,12 @@ Return STRICT JSON ONLY (no markdown fences) matching:
 
       const agentName = String(item.agentName || 'Listing Agent').trim();
       const agentBrokerage = item.agentBrokerage ? String(item.agentBrokerage).trim() : null;
-      const agentEmail = isVerifiedField(item.agentEmail) ? String(item.agentEmail).trim() : 'unverified';
+      const agentEmail = isValidAgentEmail(item.agentEmail) ? String(item.agentEmail).trim() : 'unverified';
       const agentPhone = isVerifiedField(item.agentPhone) ? String(item.agentPhone).trim() : 'unverified';
       const daysOnMarket =
         item.daysOnMarket !== null && item.daysOnMarket !== undefined && Number(item.daysOnMarket) >= 0
           ? Math.round(Number(item.daysOnMarket))
           : null;
-
-      const { score, breakdown } = computeOpportunityScore({
-        dscrRatio: metrics.dscrRatio,
-        aduOrStrDscr,
-        loanAmount: metrics.loanAmount,
-        purchasePrice,
-        daysOnMarket,
-        agentEmail,
-        agentPhone,
-        units,
-        listingUrl,
-      });
 
       const id = slugifyAddress(address);
       const draft = buildAgentOutreachDraft({
@@ -672,53 +761,101 @@ Return STRICT JSON ONLY (no markdown fences) matching:
         )
       );
 
-      audits.push({
-        id,
-        status: 'pending',
-        propertyType,
-        units,
-        address,
-        city,
-        state,
-        market: `${city}, ${state}`,
-        isCa,
-        purchasePrice,
-        estimatedRent,
-        hasAduPotential: Boolean(item.hasAduPotential && estimatedAduRent),
-        estimatedAduRent,
-        isStrZone: Boolean(item.isStrZone && estimatedStrRent),
-        estimatedStrRent,
-        daysOnMarket,
-        listingUrl,
-        agentName,
-        agentBrokerage,
-        agentEmail,
-        agentPhone,
-        agentHandle: agentBrokerage || agentName,
-        sourceUrls,
-        dscrRatio: metrics.dscrRatio,
-        monthlyPitia: metrics.monthlyPitia,
-        monthlyCashFlow: metrics.monthlyCashFlow,
-        opportunityScore: score,
-        scoreBreakdown: breakdown,
-        outreachAngle: item.outreachAngle ? String(item.outreachAngle).trim() : null,
-        emailSubject: draft.subject,
-        emailBody: draft.body,
-        modelUsed,
+      candidates.push({
+        aduOrStrDscr,
+        loanAmount: metrics.loanAmount,
+        audit: {
+          id,
+          status: 'pending',
+          propertyType,
+          units,
+          address,
+          city,
+          state,
+          market: `${city}, ${state}`,
+          isCa,
+          purchasePrice,
+          estimatedRent,
+          hasAduPotential: Boolean(item.hasAduPotential && estimatedAduRent),
+          estimatedAduRent,
+          isStrZone: Boolean(item.isStrZone && estimatedStrRent),
+          estimatedStrRent,
+          daysOnMarket,
+          listingUrl,
+          agentName,
+          agentBrokerage,
+          agentEmail,
+          agentPhone,
+          agentHandle: agentBrokerage || agentName,
+          sourceUrls,
+          dscrRatio: metrics.dscrRatio,
+          monthlyPitia: metrics.monthlyPitia,
+          monthlyCashFlow: metrics.monthlyCashFlow,
+          opportunityScore: 0,
+          scoreBreakdown: null,
+          outreachAngle: item.outreachAngle ? String(item.outreachAngle).trim() : null,
+          emailSubject: draft.subject,
+          emailBody: draft.body,
+          modelUsed,
+        },
       });
     }
 
-    audits.sort((a, b) => b.opportunityScore - a.opportunityScore);
+    // Stage 2: Fast parallel Perplexity contact enrichment for any candidate lacking a verified email
+    const enrichedAudits: ListingAuditRecord[] = await Promise.all(
+      candidates.map(async ({ audit, aduOrStrDscr, loanAmount }) => {
+        if (!isValidAgentEmail(audit.agentEmail)) {
+          const enriched = await enrichAgentContactViaPerplexity({
+            agentName: audit.agentName,
+            agentBrokerage: audit.agentBrokerage,
+            city: audit.city,
+            state: audit.state,
+          });
+          if (enriched.email) {
+            audit.agentEmail = enriched.email;
+          }
+          if (!isVerifiedField(audit.agentPhone) && enriched.phone) {
+            audit.agentPhone = enriched.phone;
+          }
+          if (enriched.sourceUrl && !audit.sourceUrls.includes(enriched.sourceUrl)) {
+            audit.sourceUrls = [...audit.sourceUrls, enriched.sourceUrl];
+          }
+        }
+
+        const { score, breakdown } = computeOpportunityScore({
+          dscrRatio: audit.dscrRatio,
+          aduOrStrDscr,
+          loanAmount,
+          purchasePrice: audit.purchasePrice,
+          daysOnMarket: audit.daysOnMarket,
+          agentEmail: audit.agentEmail,
+          agentPhone: audit.agentPhone,
+          units: audit.units,
+          listingUrl: audit.listingUrl,
+        });
+        audit.opportunityScore = score;
+        audit.scoreBreakdown = breakdown;
+        return audit;
+      })
+    );
+
+    const verifiedAudits = enrichedAudits.filter((a) => isValidAgentEmail(a.agentEmail));
+    const skippedWithoutEmail = enrichedAudits.length - verifiedAudits.length;
+    const finalList = requireVerifiedEmail ? verifiedAudits : enrichedAudits;
+
+    finalList.sort((a, b) => b.opportunityScore - a.opportunityScore);
     return {
       market: marketCfg.name,
       modelUsed,
-      audits: audits.slice(0, limit),
+      audits: finalList.slice(0, limit),
+      skippedWithoutEmail,
     };
   } catch (err: unknown) {
     return {
       market: marketCfg.name,
       modelUsed: 'gpt-6.3-astra',
       audits: [],
+      skippedWithoutEmail: 0,
       error: err instanceof Error ? err.message : 'Astra listing scout failed',
     };
   }
@@ -759,11 +896,11 @@ export async function sendListingAuditToTelegram(
   const loanAmt = Math.round(audit.purchasePrice * 0.8);
   const pointsBadge = loanAmt >= 450_000 ? ' • <b>0.75% pts eligible</b>' : '';
   const domText = audit.daysOnMarket != null ? ` • ${audit.daysOnMarket} DOM` : '';
-  const emailVerified = isVerifiedField(audit.agentEmail) && audit.agentEmail?.includes('@');
+  const emailVerified = isValidAgentEmail(audit.agentEmail);
   const phoneVerified = isVerifiedField(audit.agentPhone);
 
   const lines = [
-    `${isPilot ? '🧪 <b>[LIVE ASTRA PILOT]</b> ' : ''}🏢 <b>DSCR LISTING AUDIT READY (${audit.opportunityScore}/100)</b>`,
+    `${isPilot ? '🧪 <b>[LIVE ASTRA PILOT]</b> ' : ''}🏢 <b>5.99% DSCR INVESTOR DEAL READY (${audit.opportunityScore}/100)</b>`,
     `<b>Property:</b> ${escapeHtml(audit.address)}`,
     `<b>Asset:</b> ${escapeHtml(audit.propertyType)} (${audit.units}u)${domText}`,
     `<b>Price:</b> $${audit.purchasePrice.toLocaleString()} (80% Loan: $${loanAmt.toLocaleString()}${pointsBadge})`,
@@ -772,7 +909,7 @@ export async function sendListingAuditToTelegram(
     `<b>👤 Listing Agent:</b> ${escapeHtml(audit.agentName)}${
       audit.agentBrokerage ? ` (${escapeHtml(audit.agentBrokerage)})` : ''
     }`,
-    `<b>✉️ Email:</b> <code>${escapeHtml(emailVerified ? audit.agentEmail! : 'unverified')}</code>`,
+    `<b>✅ Verified Email:</b> <code>${escapeHtml(emailVerified ? audit.agentEmail! : 'unverified')}</code>`,
     `<b>📞 Phone:</b> <code>${escapeHtml(phoneVerified ? audit.agentPhone! : 'unverified')}</code>`,
     `<b>🔗 Source Listing:</b> <a href="${escapeHtml(audit.listingUrl)}">Verify Active Listing</a>`,
     audit.outreachAngle ? `<b>🎯 Angle:</b> ${escapeHtml(audit.outreachAngle)}` : '',

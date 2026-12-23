@@ -64,9 +64,10 @@ export async function GET(req: NextRequest) {
   const previewOnly = params.get('preview') === '1';
   const isPilot = params.get('pilot') === '1';
   const skipTelegram = params.get('skipTelegram') === '1';
+  const requireVerifiedEmail = params.get('allowUnverified') !== '1';
 
   try {
-    const scout = await scoutRealInvestorListings({ limit, market });
+    const scout = await scoutRealInvestorListings({ limit, market, requireVerifiedEmail });
 
     if (scout.error) {
       return NextResponse.json(
@@ -88,6 +89,7 @@ export async function GET(req: NextRequest) {
         market: scout.market,
         modelUsed: scout.modelUsed,
         count: scout.audits.length,
+        skippedWithoutEmail: scout.skippedWithoutEmail,
         audits: scout.audits,
       });
     }
@@ -139,6 +141,7 @@ export async function GET(req: NextRequest) {
       market: scout.market,
       modelUsed: scout.modelUsed,
       count: results.length,
+      skippedWithoutEmail: scout.skippedWithoutEmail,
       isPilot,
       results,
     });
