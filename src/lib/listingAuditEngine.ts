@@ -169,7 +169,11 @@ async function enrichAgentContactViaPerplexity(params: {
   state: string;
 }): Promise<{ email: string | null; phone: string | null; sourceUrl: string | null }> {
   const apiKey = (process.env.PERPLEXITY_API_KEY || '').trim();
-  if (!apiKey || !params.agentName || /^listing agent$/i.test(params.agentName.trim())) {
+  if (
+    !apiKey ||
+    !isVerifiedField(params.agentName) ||
+    /^listing agent$/i.test(params.agentName.trim())
+  ) {
     return { email: null, phone: null, sourceUrl: null };
   }
 
@@ -566,7 +570,7 @@ export async function scoutRealInvestorListings(options?: {
 }> {
   const limit = Math.min(Math.max(options?.limit || 3, 1), 5);
   const requireVerifiedEmail = options?.requireVerifiedEmail !== false;
-  const candidateTarget = requireVerifiedEmail ? Math.min(limit + 3, 6) : limit;
+  const candidateTarget = requireVerifiedEmail ? Math.min(limit + 1, 4) : limit;
   const recent = await getRecentListingAudits(60);
   const seenAddresses = new Set(recent.map((r) => r.address.trim().toLowerCase()));
   const marketCfg = selectMarketConfig(recent, options?.market);
@@ -586,16 +590,16 @@ export async function scoutRealInvestorListings(options?: {
 
   const prompt = `Act as a senior real estate investment research analyst for Capital Bridge Solutions (Erol Senel, Mortgage Broker, NMLS #252085).
 
-USE WEB SEARCH to find ${candidateTarget} REAL, CURRENTLY ACTIVE FOR-SALE 2–4 unit multifamily properties (duplex, triplex, or fourplex) or rental SFRs with an ADU in: ${marketCfg.name}
+USE WEB SEARCH (1–3 fast searches max) to find ${candidateTarget} REAL, CURRENTLY ACTIVE FOR-SALE 2–4 unit multifamily properties (duplex, triplex, or fourplex) or rental SFRs with an ADU in: ${marketCfg.name}
 Search focus: ${marketCfg.queryHint}
 
-STRICT SELECTION CRITERIA:
+STRICT SELECTION & SPEED CRITERIA:
 - Asking price between $${marketCfg.minPrice.toLocaleString()} and $${marketCfg.maxPrice.toLocaleString()} (so an 80% LTV DSCR loan is over $450,000).
-- Prioritize listings that have been on market 20+ days (motivated listing agent) AND where combined monthly gross market rent across all units supports strong DSCR cash flow (>= 1.00x at 5.99% interest, 20% down).
-- Exclude these already-audited addresses: ${excludeList || 'none'}.
-- EVERY listing MUST be a real property found in your live web search with a real clickable public listing URL (Redfin, Realtor.com, Zillow, LoopNet, Crexi, or brokerage site).
-- CRITICAL CONTACT REQUIREMENT: Prioritize listings whose listing agent has a publicly published direct business email address on their brokerage site (Compass, Coldwell Banker, Keller Williams, RE/MAX, Berkshire Hathaway, eXp, LoopNet, Crexi, or agent bio page).
-- ZERO FABRICATION RULE: Never invent an address, price, URL, agent name, email, or phone. If you cannot verify the agent's email or phone from a real public page, set it to "unverified". Never include CA DRE/CFL numbers.
+- Prioritize listings on market 20+ days where combined monthly gross market rent supports strong DSCR cash flow (>= 1.00x at 5.99% interest, 20% down).
+- Exclude already-audited addresses: ${excludeList || 'none'}.
+- EVERY listing MUST be a real property found in live web search with a clickable public listing URL (Redfin, Realtor.com, Zillow, LoopNet, Crexi, or brokerage site) AND a real named listing agent + brokerage.
+- SPEED RULE: DO NOT run separate searches hunting for agent emails — only include agentEmail if printed right on the listing page, otherwise set "unverified" (our Stage-2 enrichment step looks up emails immediately after).
+- ZERO FABRICATION RULE: Never invent an address, price, URL, agent name, email, or phone. Never include CA DRE/CFL numbers.
 
 Return STRICT JSON ONLY (no markdown fences) matching:
 {
@@ -616,9 +620,9 @@ Return STRICT JSON ONLY (no markdown fences) matching:
       "listingUrl": "https://www.redfin.com/...",
       "agentName": "Full Name",
       "agentBrokerage": "Brokerage Name",
-      "agentEmail": "verified@brokerage.com or unverified",
+      "agentEmail": "unverified",
       "agentPhone": "(951) 555-0199 or unverified",
-      "sourceUrls": ["https://www.redfin.com/...", "https://brokerage-profile..."],
+      "sourceUrls": ["https://www.redfin.com/..."],
       "outreachAngle": "1 crisp sentence explaining why this specific listing & agent are a strong 5.99% DSCR match."
     }
   ]
@@ -631,12 +635,12 @@ Return STRICT JSON ONLY (no markdown fences) matching:
         Authorization: `Bearer ${openaiKey}`,
         'Content-Type': 'application/json',
       },
-      signal: AbortSignal.timeout(44000),
+      signal: AbortSignal.timeout(47000),
       body: JSON.stringify({
         model: 'gpt-6.3-astra',
         reasoning: { effort: 'low' },
         tools: [{ type: 'web_search' }],
-        max_output_tokens: 2800,
+        max_output_tokens: 2000,
         input: prompt,
       }),
     });
