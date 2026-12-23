@@ -1,7 +1,5 @@
-import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import fs from 'fs';
-import path from 'path';
+import { getPublicAuditLeadById } from '@/lib/listingAuditEngine';
 import { 
   TrendingUp, 
   MapPin, 
@@ -11,27 +9,16 @@ import {
   CheckCircle2
 } from '@/components/icons';
 
-interface LeadData {
-  id: string;
-  type: string;
-  name: string;
-  handle: string;
-  address: string;
-  market: string;
-  is_ca: boolean;
-  purchase_price: number;
-  estimated_rent: number;
-}
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-async function getLead(id: string): Promise<LeadData | null> {
-  const leadsPath = path.join(process.cwd(), 'config', 'leads.json');
-  if (!fs.existsSync(leadsPath)) return null;
-  const leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8'));
-  return leads.find((l: any) => l.id === id) || null;
-}
-
-export default async function TikTokGraphicPage({ params }: { params: { id: string } }) {
-  const lead = await getLead(params.id);
+export default async function TikTokGraphicPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const lead = await getPublicAuditLeadById(id);
   if (!lead) return notFound();
 
   // Math (Match the main audit logic)

@@ -23,6 +23,11 @@ interface LeadData {
   type: string;
   name: string;
   handle: string;
+  brokerage?: string | null;
+  propertyType?: string | null;
+  units?: number | null;
+  daysOnMarket?: number | null;
+  listingUrl?: string | null;
   address: string;
   market: string;
   is_ca: boolean;
@@ -649,7 +654,7 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
           <div className="bg-gray-100 p-4 rounded-lg text-xs mb-8">
             <p className="font-bold uppercase text-emerald-700 mb-1">★ ADU Cash-Flow Boost Calculation Details:</p>
             <p>
-              This calculation models adding a projected Accessory Dwelling Unit (ADU) yielding an estimated **${lead.estimated_adu_rent?.toLocaleString()}/mo** in addition to the primary structure rent of **${lead.estimated_rent?.toLocaleString()}/mo**. By utilizing DSCR financing guidelines, the potential value and cash flow of the ADU are integrated into the debt analysis without checking tax returns or personal income documentation.
+              This calculation models adding a projected Accessory Dwelling Unit (ADU) yielding an estimated <strong>${lead.estimated_adu_rent?.toLocaleString()}/mo</strong> in addition to the primary structure rent of <strong>${lead.estimated_rent?.toLocaleString()}/mo</strong>. By utilizing DSCR financing guidelines, the potential value and cash flow of the ADU are integrated into the debt analysis without checking tax returns or personal income documentation.
             </p>
           </div>
         )}
@@ -659,12 +664,17 @@ export default function AuditClientPage({ lead }: AuditClientPageProps) {
           <div>
             <p className="font-bold text-black text-xs">CAPITAL BRIDGE SOLUTIONS, LLC</p>
             <p className="font-bold text-gray-700 mt-1">Erol Senel</p>
-            <p className="font-semibold text-gray-600">Mortgage Broker | NMLS #252085</p>
-            <p className="mt-1 font-semibold">Equal Housing Opportunity.</p>
+            <p className="font-semibold text-gray-600">Mortgage Broker | NMLS #252085 | (949) 339-3555</p>
+            <p className="mt-1 font-semibold">Equal Housing Opportunity.{loanAmount >= 450000 ? ' 0.75% origination points on DSCR loans over $450K.' : ''}</p>
           </div>
           <div className="text-right">
-            <p className="font-bold">SCAN TO CHECK RATES & APPLY</p>
-            <p className="text-gray-400">capitalbridgesolutions.com/apply</p>
+            <p className="font-bold text-black">RUN YOUR NUMBERS FREE (ZERO CREDIT PULL)</p>
+            <p className="text-gray-600">capitalbridgesolutions.com/calculators/dscr</p>
+            {lead.listingUrl && (
+              <p className="text-gray-400 mt-1">
+                Listing reference: {lead.name}{lead.brokerage ? ` (${lead.brokerage})` : ''}
+              </p>
+            )}
           </div>
         </div>
 
