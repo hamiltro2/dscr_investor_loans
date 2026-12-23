@@ -472,41 +472,41 @@ export const TARGET_MARKET_ROTATION = [
     name: 'Greater Sacramento, CA',
     state: 'CA',
     isCa: true,
-    queryHint: 'Sacramento, Elk Grove, Citrus Heights, Roseville duplex triplex fourplex multi-family for sale',
+    queryHint: 'Sacramento, Elk Grove, Citrus Heights, Roseville, Rancho Cordova duplex triplex fourplex multi-family for sale',
     minPrice: 565_000,
     maxPrice: 1_350_000,
   },
   {
-    name: 'San Diego & Long Beach, CA',
+    name: 'Orange County & Long Beach, CA',
     state: 'CA',
     isCa: true,
-    queryHint: 'San Diego, El Cajon, Chula Vista, Long Beach duplex triplex 4-plex or SFR with ADU for sale',
+    queryHint: 'Anaheim, Santa Ana, Garden Grove, Fullerton, Costa Mesa, Long Beach duplex triplex fourplex or SFR with ADU for sale',
+    minPrice: 750_000,
+    maxPrice: 1_750_000,
+  },
+  {
+    name: 'San Diego County, CA',
+    state: 'CA',
+    isCa: true,
+    queryHint: 'San Diego, El Cajon, Chula Vista, La Mesa, Oceanside, Escondido duplex triplex 4-plex or SFR with ADU for sale',
     minPrice: 650_000,
-    maxPrice: 1_550_000,
+    maxPrice: 1_600_000,
   },
   {
-    name: 'Dallas-Fort Worth & San Antonio, TX',
-    state: 'TX',
-    isCa: false,
-    queryHint: 'Dallas, Fort Worth, San Antonio duplex triplex fourplex multi-family investment property for sale',
+    name: 'Central Valley & Bakersfield, CA',
+    state: 'CA',
+    isCa: true,
+    queryHint: 'Fresno, Clovis, Bakersfield, Visalia, Modesto, Stockton duplex triplex fourplex multi-family investment property for sale',
     minPrice: 565_000,
     maxPrice: 1_250_000,
   },
   {
-    name: 'Tampa, Jacksonville & Orlando, FL',
-    state: 'FL',
-    isCa: false,
-    queryHint: 'Tampa, St Petersburg, Jacksonville, Orlando duplex triplex fourplex multi-family for sale',
-    minPrice: 565_000,
-    maxPrice: 1_250_000,
-  },
-  {
-    name: 'Phoenix & Tucson, AZ',
-    state: 'AZ',
-    isCa: false,
-    queryHint: 'Phoenix, Mesa, Tempe, Tucson duplex triplex fourplex multi-family investment property for sale',
-    minPrice: 565_000,
-    maxPrice: 1_250_000,
+    name: 'Los Angeles & San Fernando Valley, CA',
+    state: 'CA',
+    isCa: true,
+    queryHint: 'Van Nuys, North Hollywood, Reseda, Inglewood, Pasadena, Whittier duplex triplex fourplex or SFR with ADU for sale',
+    minPrice: 700_000,
+    maxPrice: 1_650_000,
   },
 ];
 
@@ -698,7 +698,13 @@ Return STRICT JSON ONLY (no markdown fences) matching:
       if (seenAddresses.has(address.toLowerCase())) continue;
       seenAddresses.add(address.toLowerCase());
 
-      const state = String(item.state || marketCfg.state || 'CA').trim().toUpperCase().slice(0, 2);
+      const parsedAddrState = address.match(/,\s*([A-Z]{2})\b/)?.[1];
+      const rawState = String(item.state || '').trim().toUpperCase().slice(0, 2);
+      const state =
+        (rawState && rawState !== 'US' ? rawState : null) ||
+        parsedAddrState ||
+        (marketCfg.state !== 'US' ? marketCfg.state : 'CA');
+      if (marketCfg.isCa && state !== 'CA') continue;
       const isCa = state === 'CA';
       const city =
         String(item.city || '').trim() ||
