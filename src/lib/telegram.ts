@@ -36,7 +36,7 @@ export async function sendTelegramLeadAlert(lead: any, offer?: any): Promise<voi
       : '';
 
     const text =
-      `🚨 *NEW LEAD CAPTURED (${channelLabel})*\n\n` +
+      `🚨 *━━━ INBOUND BORROWER LEAD (${channelLabel}) ━━━*\n\n` +
       `👤 *Name:* ${lead.name || 'N/A'}\n` +
       `📞 *Phone:* \`${lead.phone || 'N/A'}\`\n` +
       `✉️ *Email:* \`${lead.email || 'N/A'}\`\n` +

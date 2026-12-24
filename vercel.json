@@ -18,8 +18,12 @@
       "schedule": "0 16 * * 1"
     },
     {
+      "path": "/api/cron/partner-outreach",
+      "schedule": "30 16 * * 1-4"
+    },
+    {
       "path": "/api/cron/dscr-listing-audit",
-      "schedule": "30 16 * * 1-5"
+      "schedule": "30 16 * * 5"
     }
   ]
 }

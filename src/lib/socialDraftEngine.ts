@@ -909,8 +909,8 @@ export async function sendSocialDraftToTelegram(
     : '🚀 Approve & Post to X';
 
   const htmlMessage = [
-    `${isTest ? '🧪 <b>[LIVE SYSTEM READY]</b> ' : ''}📣 <b>CBS SOCIAL DRAFT READY</b>`,
-    `<b>Pillar:</b> ${pillarBadge[draft.pillar] || draft.pillar}`,
+    `<b>📱 ━━━ SOCIAL POST &amp; REEL DRAFT • X / IG / FB ━━━</b>`,
+    `${isTest ? '🧪 <b>[LIVE TEST]</b> ' : ''}<b>Pillar:</b> ${pillarBadge[draft.pillar] || draft.pillar}`,
     `<b>Topic:</b> ${escapeHtml(draft.title)}`,
     `<b>Model:</b> <code>${escapeHtml(draft.modelUsed || 'gpt-6.3-astra')}</code>`,
     ``,

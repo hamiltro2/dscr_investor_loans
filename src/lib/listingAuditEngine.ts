@@ -910,7 +910,9 @@ export async function sendListingAuditToTelegram(
   const phoneVerified = isVerifiedField(audit.agentPhone);
 
   const lines = [
-    `${isPilot ? '🧪 <b>[LIVE ASTRA PILOT]</b> ' : ''}🏢 <b>5.99% DSCR INVESTOR DEAL READY (${audit.opportunityScore}/100)</b>`,
+    `<b>🏢 ━━━ CA INVESTOR REALTOR • 5.99% DSCR DEAL SHEET ━━━</b>`,
+    `${isPilot ? '🧪 <b>[LIVE PILOT]</b> ' : ''}<b>Score:</b> ${audit.opportunityScore}/100 • <b>${escapeHtml(audit.market)}</b>`,
+    ``,
     `<b>Property:</b> ${escapeHtml(audit.address)}`,
     `<b>Asset:</b> ${escapeHtml(audit.propertyType)} (${audit.units}u)${domText}`,
     `<b>Price:</b> $${audit.purchasePrice.toLocaleString()} (80% Loan: $${loanAmt.toLocaleString()}${pointsBadge})`,

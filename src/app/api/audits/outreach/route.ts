@@ -176,7 +176,7 @@ async function notifyTelegramSent(audit: ListingAuditRecord, toEmail: string, fl
   if (!token || !chatId) return;
 
   const text = [
-    `✅ <b>5.99% DSCR Flyer Email Sent</b>`,
+    `<b>✅ ━━━ EMAIL SENT • CA INVESTOR REALTOR ━━━</b>`,
     `<b>Property:</b> ${escapeHtml(audit.address)}`,
     `<b>Agent:</b> ${escapeHtml(audit.agentName)} (<code>${escapeHtml(toEmail)}</code>)`,
     `<b>Flyer:</b> <a href="${escapeHtml(flyerUrl)}">${escapeHtml(flyerUrl)}</a>`,
