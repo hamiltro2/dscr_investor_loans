@@ -39,6 +39,69 @@ function getSupabase() {
   return createClient(supabaseUrl, key);
 }
 
+export interface SocialPlatformSelection {
+  x: boolean;
+  instagram: boolean;
+  facebook: boolean;
+  youtube: boolean;
+}
+
+export function getSocialCardUrl(draftId: string): string {
+  return `${SITE_ORIGIN}/api/marketing/card?id=${encodeURIComponent(draftId)}`;
+}
+
+// Core commercial filenames already published across IG Reels, FB Reels & YouTube Shorts (Dec 2026)
+const KNOWN_PUBLISHED_REEL_FILES = new Set([
+  'cbs-bright-momentum-short.mp4',
+  'cbs-bright-momentum-9x16.mp4',
+  'cbs-equity-3pct-short.mp4',
+  'cbs-equity-3pct-9x16.mp4',
+  'cbs-dscr-599-short.mp4',
+  'cbs-dscr-599-9x16.mp4',
+]);
+
+function extractMediaFilename(url?: string | null): string {
+  if (!url) return '';
+  try {
+    const pathname = new URL(url).pathname;
+    return pathname.split('/').pop()?.toLowerCase() || '';
+  } catch {
+    return url.split('/').pop()?.toLowerCase() || '';
+  }
+}
+
+export function isKnownPublishedReelUrl(reelMediaUrl?: string | null): boolean {
+  const filename = extractMediaFilename(reelMediaUrl);
+  return Boolean(filename && KNOWN_PUBLISHED_REEL_FILES.has(filename));
+}
+
+export async function isVideoAlreadyPublishedOnReels(
+  reelMediaUrl?: string | null,
+  excludeDraftId?: string
+): Promise<boolean> {
+  const cleanUrl = reelMediaUrl?.trim();
+  if (!cleanUrl) return false;
+  if (isKnownPublishedReelUrl(cleanUrl)) return true;
+
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  try {
+    let query = supabase
+      .from('SocialPostDraft')
+      .select('id, reelMediaUrl, zapierDispatchedAt')
+      .eq('reelMediaUrl', cleanUrl)
+      .not('zapierDispatchedAt', 'is', null)
+      .limit(2);
+    if (excludeDraftId) {
+      query = query.neq('id', excludeDraftId);
+    }
+    const { data } = await query;
+    return Array.isArray(data) && data.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 // ============================================================================
 // Security: HMAC Approval Tokens
 // ============================================================================
@@ -481,7 +544,7 @@ const TOPIC_LIBRARY: TopicSeed[] = [
     title: '31-Sec Bright Daylight Film — "Capital. Clarity. Confidence."',
     targetUrl: `${SITE_ORIGIN}/#our-film`,
     mediaUrl: `${SITE_ORIGIN}/videos/cbs-bright-momentum-film.mp4`,
-    reelMediaUrl: `${SITE_ORIGIN}/videos/cbs-bright-momentum-9x16.mp4`,
+    reelMediaUrl: `${SITE_ORIGIN}/videos/shorts/cbs-bright-momentum-short.mp4`,
     youtubeTitle: 'Capital. Clarity. Confidence. | Capital Bridge Solutions #Shorts',
     angle:
       'Share our bright, sunlit California live-action film "Capital. Clarity. Confidence." Highlight 50+ lending partners, protecting equity & low-rate 1st mortgages when possible, DSCR investor loans from 5.99% closing in 7–10 business days, and helping with integrity.',
@@ -496,7 +559,7 @@ const TOPIC_LIBRARY: TopicSeed[] = [
     title: 'Orange County — Keep Your Low-Rate 1st Mortgage While Tapping Equity',
     targetUrl: `${SITE_ORIGIN}/equity-rescue/orange-county-equity-rescue`,
     mediaUrl: `${SITE_ORIGIN}/videos/cbs-equity-3pct-film.mp4`,
-    reelMediaUrl: `${SITE_ORIGIN}/videos/cbs-equity-3pct-9x16.mp4`,
+    reelMediaUrl: `${SITE_ORIGIN}/videos/shorts/cbs-equity-3pct-short.mp4`,
     youtubeTitle: 'Keep Your Low-Rate 1st Mortgage While Tapping Equity #Shorts',
     angle:
       'Highlight Orange County homeowners holding $500K–$1.5M+ equity alongside a 2.75%–4% 1st mortgage. Replacing a $500K 3.1% loan at today\'s rates costs ~$1,000/mo extra vs. a standalone 2nd-position option with optional 12-month $0 reserve. Invite them to test their numbers anonymously (no login or credit pull).',
@@ -511,7 +574,7 @@ const TOPIC_LIBRARY: TopicSeed[] = [
     title: 'Self-Employed Investors — 5.99% DSCR Loans (0 Tax Returns)',
     targetUrl: `${SITE_ORIGIN}/calculators/dscr`,
     mediaUrl: `${SITE_ORIGIN}/videos/cbs-dscr-599-film.mp4`,
-    reelMediaUrl: `${SITE_ORIGIN}/videos/cbs-dscr-599-9x16.mp4`,
+    reelMediaUrl: `${SITE_ORIGIN}/videos/shorts/cbs-dscr-599-short.mp4`,
     youtubeTitle: 'Zero Tax Returns. DSCR Loans From 5.99% #Shorts',
     angle:
       'Speak directly to self-employed real estate investors & LLC buyers who write off income on tax returns. Explain DSCR qualification strictly on property rent, rates starting at 5.99%, 0.75% points on loans over $450K, 50+ lenders shopped, and our free DSCR calculator that emails a clean breakdown.',
@@ -535,9 +598,6 @@ const TOPIC_LIBRARY: TopicSeed[] = [
     pillar: 'equity_rescue_county',
     title: 'Bay Area Jumbo Equity — Bridge Cashflow Without Selling Your Home',
     targetUrl: `${SITE_ORIGIN}/equity-rescue/bay-area-equity-rescue`,
-    mediaUrl: `${SITE_ORIGIN}/videos/cbs-equity-3pct-film.mp4`,
-    reelMediaUrl: `${SITE_ORIGIN}/videos/cbs-equity-3pct-9x16.mp4`,
-    youtubeTitle: 'Bay Area Homeowners: Keep Your 3% Jumbo Mortgage #Shorts',
     angle:
       'Speak to Silicon Valley & East Bay homeowners (Santa Clara, Alameda, Contra Costa) sitting on $600K–$2.5M+ equity facing a tech layoff, RSU liquidity gap, or self-employed crunch while holding a 3% jumbo 1st mortgage. Highlight 7–10 business day 2nd-position bridging + 12-month $0 reserve.',
     fallbackX:
@@ -549,9 +609,6 @@ const TOPIC_LIBRARY: TopicSeed[] = [
     pillar: 'equity_rescue_county',
     title: 'Los Angeles & San Diego — Protect Your Equity From Lowball Offers',
     targetUrl: `${SITE_ORIGIN}/equity-rescue/los-angeles-foreclosure-bailout`,
-    mediaUrl: `${SITE_ORIGIN}/videos/cbs-equity-3pct-film.mp4`,
-    reelMediaUrl: `${SITE_ORIGIN}/videos/cbs-equity-3pct-9x16.mp4`,
-    youtubeTitle: 'Protect Your California Home Equity From Lowball Offers #Shorts',
     angle:
       'Contrast predatory cash-buyer postcards offering 65 cents on the dollar against a licensed California mortgage brokerage (NMLS #252085) that shops 50+ lenders so owners keep their equity and either keep their home or sell later at full MLS retail value.',
     fallbackX:
@@ -689,6 +746,14 @@ Return STRICT JSON ONLY:
     }
   }
 
+  // Routine Mon/Wed/Fri drafts use fresh branded visual cards (/api/marketing/card)
+  // across IG & FB instead of re-uploading already-published videos as duplicates.
+  const attachFreshReel =
+    topic.reelMediaUrl && !isKnownPublishedReelUrl(topic.reelMediaUrl)
+      ? topic.reelMediaUrl
+      : null;
+  const attachXVideo = attachFreshReel ? topic.mediaUrl || null : null;
+
   return {
     id: draftId,
     pillar: topic.pillar,
@@ -696,9 +761,9 @@ Return STRICT JSON ONLY:
     targetUrl: topic.targetUrl,
     xText,
     socialCaption,
-    mediaUrl: topic.mediaUrl || null,
-    reelMediaUrl: topic.reelMediaUrl || null,
-    youtubeTitle: topic.youtubeTitle || null,
+    mediaUrl: attachXVideo,
+    reelMediaUrl: attachFreshReel,
+    youtubeTitle: attachFreshReel ? topic.youtubeTitle || null : null,
     modelUsed,
     status: 'pending',
   };
@@ -726,32 +791,92 @@ export function buildFinalFilmDraft(
   };
 }
 
+/**
+ * Queues a brand-new vertical 9:16 video (e.g., Film #5 HEA Buyout or future Shorts)
+ * for 1-click 4-platform approval across X, Instagram Reels, Facebook Reels & YouTube Shorts.
+ */
+export function buildCustomVideoDraft(params: {
+  title: string;
+  pillar?: SocialPillar;
+  targetUrl?: string;
+  reelMediaUrl: string;
+  mediaUrl?: string | null;
+  xText?: string;
+  socialCaption?: string;
+  youtubeTitle?: string;
+}): SocialPostDraft {
+  const pillar: SocialPillar = params.pillar || 'integrity_film';
+  const targetUrl = params.targetUrl?.trim() || `${SITE_ORIGIN}/#our-film`;
+  const title = params.title.trim().slice(0, 120);
+  const defaultYt = title.toLowerCase().includes('#shorts')
+    ? title.slice(0, 100)
+    : `${title.slice(0, 91)} #Shorts`;
+  const xText = clampTweetLength(
+    params.xText ||
+      `${title}\n\nShop 50+ California lending partners with zero credit pull to review options: ${targetUrl}`,
+    targetUrl,
+    `${title.slice(0, 180)}\n\n${targetUrl}`
+  );
+  const socialCaption = (
+    params.socialCaption ||
+    `${title}\n\nAt Capital Bridge Solutions (Erol Senel, Mortgage Broker, NMLS #252085), we shop 50+ lending partners so California homeowners and investors can review clear, straightforward financing options without pressure.\n\nExplore options privately: ${targetUrl.replace(/^https?:\/\/www\./, '')}\nDirect desk: (949) 339-3555\n\n#CaliforniaRealEstate #DSCRLoans #HomeEquity #CapitalBridgeSolutions`
+  ).trim();
+
+  return {
+    id: `soc_vid_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+    pillar,
+    title,
+    targetUrl,
+    xText,
+    socialCaption,
+    mediaUrl: params.mediaUrl?.trim() || params.reelMediaUrl.trim(),
+    reelMediaUrl: params.reelMediaUrl.trim(),
+    youtubeTitle: (params.youtubeTitle?.trim() || defaultYt).slice(0, 100),
+    modelUsed: 'custom_video_launch',
+    status: 'pending',
+  };
+}
+
 // ============================================================================
-// Zapier Multi-Platform Reels / Shorts Webhook Dispatcher
-// (Instagram Reels + Facebook Pages Video/Reel + YouTube Shorts)
+// Zapier Unified Multi-Platform Social Dispatcher
+// (Instagram Reels/Photos + Facebook Reels/Photos + YouTube Shorts)
 // ============================================================================
 
 export function isZapierReelsWebhookConfigured(): boolean {
   return Boolean(process.env.ZAPIER_SOCIAL_WEBHOOK_URL?.trim());
 }
 
-export interface ZapierReelDispatchResult {
+export interface ZapierSocialDispatchResult {
   dispatched: boolean;
-  status: 'dispatched' | 'skipped_no_webhook' | 'skipped_no_reel' | 'already_dispatched' | 'failed';
+  mode?: 'video' | 'image';
+  platforms?: { facebook: boolean; instagram: boolean; youtube: boolean };
+  imageUrl?: string | null;
+  status:
+    | 'dispatched'
+    | 'skipped_no_webhook'
+    | 'skipped_no_media'
+    | 'skipped_no_platforms'
+    | 'already_dispatched'
+    | 'failed';
   httpStatus?: number;
   responseBody?: Record<string, any> | null;
   error?: string;
 }
 
-export async function dispatchReelsToZapier(
+export type ZapierReelDispatchResult = ZapierSocialDispatchResult;
+
+export async function dispatchSocialToZapier(
   draft: SocialPostDraft,
   overrides?: {
     socialCaption?: string;
     youtubeTitle?: string;
     tweetId?: string | null;
+    platforms?: Partial<Pick<SocialPlatformSelection, 'facebook' | 'instagram' | 'youtube'>>;
+    forcePostType?: 'video' | 'image';
+    dryRun?: boolean;
   }
-): Promise<ZapierReelDispatchResult> {
-  if (draft.zapierDispatchedAt) {
+): Promise<ZapierSocialDispatchResult> {
+  if (draft.zapierDispatchedAt && !overrides?.dryRun) {
     return { dispatched: false, status: 'already_dispatched' };
   }
 
@@ -764,12 +889,30 @@ export async function dispatchReelsToZapier(
     };
   }
 
-  const reelMediaUrl = draft.reelMediaUrl?.trim();
-  if (!reelMediaUrl) {
+  const reelMediaUrl = draft.reelMediaUrl?.trim() || '';
+  const hasHttpsVideo = reelMediaUrl.startsWith('https://');
+  const postType: 'video' | 'image' =
+    overrides?.forcePostType === 'image'
+      ? 'image'
+      : overrides?.forcePostType === 'video' && hasHttpsVideo
+      ? 'video'
+      : hasHttpsVideo
+      ? 'video'
+      : 'image';
+
+  const imageUrl = postType === 'image' ? getSocialCardUrl(draft.id) : null;
+
+  const wantFacebook = overrides?.platforms?.facebook !== false;
+  const wantInstagram = overrides?.platforms?.instagram !== false;
+  const wantYoutube = postType === 'video' && overrides?.platforms?.youtube !== false;
+
+  if (!wantFacebook && !wantInstagram && !wantYoutube) {
     return {
       dispatched: false,
-      status: 'skipped_no_reel',
-      error: 'Draft does not have a 9:16 Reel video URL.',
+      mode: postType,
+      platforms: { facebook: false, instagram: false, youtube: false },
+      status: 'skipped_no_platforms',
+      error: 'No Instagram, Facebook, or YouTube channels were selected.',
     };
   }
 
@@ -786,11 +929,13 @@ export async function dispatchReelsToZapier(
   };
 
   const payload = {
-    event: 'cbs.social_reel.approved',
+    event: postType === 'video' ? 'cbs.social_reel.approved' : 'cbs.social_post.approved',
+    postType,
     draftId: draft.id,
     pillar: draft.pillar,
     filmTitle: draft.title,
-    videoUrl: reelMediaUrl,
+    videoUrl: postType === 'video' ? reelMediaUrl : null,
+    imageUrl,
     caption,
     youtubeTitle,
     youtubeDescription: caption,
@@ -801,6 +946,12 @@ export async function dispatchReelsToZapier(
     facebookDescription: caption,
     targetUrl: draft.targetUrl,
     xTweetId: overrides?.tweetId || draft.tweetId || null,
+    platforms: {
+      facebook: wantFacebook,
+      instagram: wantInstagram,
+      youtube: wantYoutube,
+    },
+    dryRun: Boolean(overrides?.dryRun),
     brokerCredit: 'Erol Senel, Mortgage Broker, NMLS #252085',
     phone: '(949) 339-3555',
     website: SITE_ORIGIN,
@@ -842,6 +993,9 @@ export async function dispatchReelsToZapier(
     if (!res.ok) {
       return {
         dispatched: false,
+        mode: postType,
+        platforms: { facebook: wantFacebook, instagram: wantInstagram, youtube: wantYoutube },
+        imageUrl,
         status: 'failed',
         httpStatus: res.status,
         responseBody: parsed,
@@ -851,6 +1005,9 @@ export async function dispatchReelsToZapier(
 
     return {
       dispatched: true,
+      mode: postType,
+      platforms: { facebook: wantFacebook, instagram: wantInstagram, youtube: wantYoutube },
+      imageUrl,
       status: 'dispatched',
       httpStatus: res.status,
       responseBody: parsed,
@@ -858,11 +1015,16 @@ export async function dispatchReelsToZapier(
   } catch (err: unknown) {
     return {
       dispatched: false,
+      mode: postType,
+      platforms: { facebook: wantFacebook, instagram: wantInstagram, youtube: wantYoutube },
+      imageUrl,
       status: 'failed',
       error: err instanceof Error ? err.message : 'Network error calling Zapier webhook',
     };
   }
 }
+
+export const dispatchReelsToZapier = dispatchSocialToZapier;
 
 // ============================================================================
 // Clean Telegram 1-Click Approval Card
@@ -903,41 +1065,60 @@ export async function sendSocialDraftToTelegram(
     hea_buyout: '🛡️ HEA / Shared-Equity Buyout',
   };
 
-  const zapierReady = isZapierReelsWebhookConfigured() && Boolean(draft.reelMediaUrl);
-  const approveLabel = zapierReady
-    ? '🚀 Approve & Post All (X + Reels/Shorts)'
-    : '🚀 Approve & Post to X';
+  const zapierConfigured = isZapierReelsWebhookConfigured();
+  const hasReelVideo = Boolean(draft.reelMediaUrl?.trim().startsWith('https://'));
+  const duplicateReel = hasReelVideo
+    ? await isVideoAlreadyPublishedOnReels(draft.reelMediaUrl, draft.id)
+    : false;
+  const isFreshVideoLaunch = hasReelVideo && !duplicateReel;
+  const cardPreviewUrl = getSocialCardUrl(draft.id);
+
+  const approveLabel = !zapierConfigured
+    ? '🚀 Approve & Post to X'
+    : isFreshVideoLaunch
+    ? '🚀 Approve All 4 (X · IG · FB · YT)'
+    : duplicateReel
+    ? '🚀 Post X Only (Video Already Live)'
+    : '🚀 Approve All 3 (X · IG · FB)';
+
+  const duplicateWarningLine = duplicateReel
+    ? `⚠️ <b>Duplicate Guard Active:</b> This 9:16 video is already live on IG/FB Reels &amp; YouTube Shorts — 1-click posts X only (open <i>Pick Channels</i> to override).`
+    : '';
+
+  const channelSummaryLine = !zapierConfigured
+    ? `📡 <b>Destination:</b> X (<code>@${CBS_X_HANDLE}</code>)`
+    : isFreshVideoLaunch
+    ? `📡 <b>4-Platform Video Launch:</b> X (<code>@${CBS_X_HANDLE}</code>) · IG Reel (<code>@capitalbridgesol</code>) · FB Reel · YouTube Short (<code>@capitalbridgesolutions</code>)`
+    : duplicateReel
+    ? `📡 <b>Default Destination:</b> X (<code>@${CBS_X_HANDLE}</code>) — IG/FB/YT paused to prevent duplicate video`
+    : `📡 <b>3-Platform Branded Card Post:</b> X (<code>@${CBS_X_HANDLE}</code>) · IG Feed (<code>@capitalbridgesol</code>) · FB Page Photo <i>(YouTube skipped cleanly — image post)</i>`;
 
   const htmlMessage = [
-    `<b>📱 ━━━ SOCIAL POST &amp; REEL DRAFT • X / IG / FB ━━━</b>`,
+    `<b>📱 ━━━ UNIFIED SOCIAL DESK • X · IG · FB · YT ━━━</b>`,
     `${isTest ? '🧪 <b>[LIVE TEST]</b> ' : ''}<b>Pillar:</b> ${pillarBadge[draft.pillar] || draft.pillar}`,
     `<b>Topic:</b> ${escapeHtml(draft.title)}`,
+    channelSummaryLine,
+    duplicateWarningLine,
     `<b>Model:</b> <code>${escapeHtml(draft.modelUsed || 'gpt-6.3-astra')}</code>`,
     ``,
     `<b>🐦 X.com Draft (<code>@${CBS_X_HANDLE}</code>):</b>`,
     `<pre>${escapeHtml(draft.xText)}</pre>`,
-    draft.youtubeTitle
+    isFreshVideoLaunch && draft.youtubeTitle
       ? `\n<b>▶️ YouTube Shorts Title:</b>\n<code>${escapeHtml(draft.youtubeTitle)}</code>`
       : '',
     ``,
-    `<b>📱 IG Reels / FB Reels / YouTube Shorts Caption:</b>`,
+    `<b>📱 Instagram · Facebook${isFreshVideoLaunch ? ' · YouTube Shorts' : ''} Caption:</b>`,
     `<pre>${escapeHtml(draft.socialCaption.slice(0, 900))}</pre>`,
     draft.mediaUrl
-      ? `\n🎥 <b>16:9 HD Video (Auto-Attaches on X):</b> <a href="${draft.mediaUrl}">${
-          draft.mediaUrl.includes('equity-3pct')
-            ? 'Open 31-Sec "Keep Your Low-Rate 1st Mortgage" Film'
-            : draft.mediaUrl.includes('dscr-599')
-            ? 'Open 32-Sec "5.99% DSCR • Zero Tax Returns" Film'
-            : draft.mediaUrl.includes('bright-momentum')
-            ? 'Open 31-Sec Bright Daylight Film'
-            : 'Open 38-Sec Integrity Film'
-        }</a>`
+      ? `\n🎥 <b>Video (Auto-Attaches on X):</b> <a href="${draft.mediaUrl}">Open HD Video</a>`
       : '',
-    draft.reelMediaUrl
+    hasReelVideo
       ? `📲 <b>9:16 Vertical Reel MP4 (${
-          zapierReady ? 'Auto-Dispatches to IG / FB / YT via Zapier' : 'Ready for Zapier IG / FB / YT'
-        }):</b> <a href="${draft.reelMediaUrl}">Open 9:16 Reel MP4</a>`
-      : '',
+          isFreshVideoLaunch
+            ? 'Auto-Publishes to IG Reels · FB Reels · YT Shorts'
+            : 'Already Live on IG / FB / YT'
+        }):</b> <a href="${draft.reelMediaUrl}">Open 9:16 Video</a>`
+      : `🖼️ <b>Branded 1080×1350 Visual Card (Auto-Publishes to IG &amp; FB):</b> <a href="${cardPreviewUrl}">Preview Branded Card PNG</a>`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -954,7 +1135,7 @@ export async function sendSocialDraftToTelegram(
         inline_keyboard: [
           [
             { text: approveLabel, url: approveUrl },
-            { text: '✏️ Edit Before Posting', url: editUrl },
+            { text: '🎛️ Pick Channels / Edit', url: editUrl },
           ],
           [
             { text: '🔗 Open Target Page', url: draft.targetUrl },

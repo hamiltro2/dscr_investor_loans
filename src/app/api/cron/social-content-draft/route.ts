@@ -12,10 +12,13 @@
  *   - `?testDraft=1`    -> saves a real draft & sends a labeled approval card to Telegram right now
  *   - `?pillar=<name>`  -> force pillar (`equity_rescue_county`, `dscr_investor`, `hea_buyout`, `integrity_film`)
  *   - `?film=<key>`     -> queue verified final 9:16 Reel (`film2_bright`, `film3_equity`, `film4_dscr`)
+ *   - `?videoUrl=https://...&title=...` -> queue a brand-new 9:16 vertical video for 4-platform launch (X + IG + FB + YT)
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import {
+  SocialPillar,
+  buildCustomVideoDraft,
   buildFinalFilmDraft,
   generateSocialDraft,
   saveSocialDraft,
@@ -56,10 +59,34 @@ export async function GET(req: NextRequest) {
   const isTestDraft = req.nextUrl.searchParams.get('testDraft') === '1';
   const pillar = req.nextUrl.searchParams.get('pillar') || undefined;
   const filmParam = req.nextUrl.searchParams.get('film');
+  const customVideoUrl = req.nextUrl.searchParams.get('videoUrl')?.trim();
+  const customTitle = req.nextUrl.searchParams.get('title')?.trim();
+  const customTargetUrl = req.nextUrl.searchParams.get('targetUrl')?.trim();
+  const customYoutubeTitle = req.nextUrl.searchParams.get('youtubeTitle')?.trim();
+  const customXVideoUrl = req.nextUrl.searchParams.get('xVideoUrl')?.trim();
 
   try {
+    const validPillar: SocialPillar | undefined =
+      pillar === 'equity_rescue_county' ||
+      pillar === 'dscr_investor' ||
+      pillar === 'hea_buyout' ||
+      pillar === 'integrity_film'
+        ? pillar
+        : undefined;
+
     const draft =
-      filmParam === 'film2_bright' || filmParam === 'film3_equity' || filmParam === 'film4_dscr'
+      customVideoUrl && customVideoUrl.startsWith('https://')
+        ? buildCustomVideoDraft({
+            title: customTitle || 'New Capital Bridge Solutions Film',
+            pillar: validPillar,
+            targetUrl: customTargetUrl,
+            reelMediaUrl: customVideoUrl,
+            mediaUrl: customXVideoUrl || customVideoUrl,
+            youtubeTitle: customYoutubeTitle,
+          })
+        : filmParam === 'film2_bright' ||
+          filmParam === 'film3_equity' ||
+          filmParam === 'film4_dscr'
         ? buildFinalFilmDraft(filmParam)
         : await generateSocialDraft(pillar);
 
