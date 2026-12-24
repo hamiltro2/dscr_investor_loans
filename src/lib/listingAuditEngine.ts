@@ -311,7 +311,6 @@ export function buildAgentOutreachDraft(params: {
   daysOnMarket?: number | null;
 }): { subject: string; body: string } {
   const street = params.address.split(',')[0].trim();
-  const shortLocation = `${street}, ${params.city}`;
   const firstName =
     params.agentName && !/^unverified$/i.test(params.agentName.trim())
       ? params.agentName.trim().split(/\s+/)[0]
@@ -319,27 +318,27 @@ export function buildAgentOutreachDraft(params: {
   const flyerUrl = `${SITE_ORIGIN}/deals/${params.id}`;
   const pointsLine =
     params.loanAmount >= 450_000
-      ? '0.75% origination points on loans over $450K, '
+      ? '0.75% origination points over $450K, '
       : '';
   const cashFlowPhrase =
     params.monthlyCashFlow >= 0
-      ? `+$${params.monthlyCashFlow.toLocaleString()}/mo estimated net cash flow`
+      ? `+$${params.monthlyCashFlow.toLocaleString()}/mo est. net cash flow`
       : `est. $${params.estimatedRent.toLocaleString()}/mo gross rent`;
 
-  const subject = `5.99% No-Tax-Return DSCR Investor Sheet — ${shortLocation}`;
+  const subject = `5.99% DSCR buyer sheet for ${street}`;
   const body = `Hi ${firstName},
 
-I ran the no-tax-return DSCR numbers on your active listing at ${shortLocation} ($${params.purchasePrice.toLocaleString()}, ${cashFlowPhrase}, ${params.dscrRatio.toFixed(2)}x DSCR at 5.99% with 20% down).
+I ran the zero-tax-return DSCR numbers on your active listing at ${street} in ${params.city} ($${params.purchasePrice.toLocaleString()}, ${cashFlowPhrase}, ${params.dscrRatio.toFixed(2)}x DSCR at 5.99% with 20% down).
 
-Happy to share the exact 5.99% buyer financing sheet you can pass directly to self-employed or LLC investors (zero tax returns required, ${pointsLine}50+ lenders shopped, 7–10 business day closings):
+Happy to share the 1-page 5.99% buyer financing sheet you can pass directly to self-employed or LLC investors (no tax returns, ${pointsLine}50+ lenders shopped, 7-10 business day closings):
 ${flyerUrl}
 
-Feel free to share that link with your buyers or print the 1-page financing flyer for showings—and if you have any self-employed buyers whose bank stalled on tax write-offs, my desk is happy to run a same-day scenario.
+Feel free to share that link with your buyers or print the 1-page financing flyer for showings. If you have any self-employed buyers whose bank stalled on tax write-offs, my desk is happy to run a same-day scenario.
 
 Best regards,
 
 Erol Senel
-Mortgage Broker • NMLS #252085
+Mortgage Broker | NMLS #252085
 Capital Bridge Solutions
 Direct: (949) 339-3555
 ${SITE_ORIGIN}`;

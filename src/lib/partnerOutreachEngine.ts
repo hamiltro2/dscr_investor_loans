@@ -241,6 +241,19 @@ export function computePartnerOpportunityScore(params: {
   };
 }
 
+export function stripLegalSuffixes(name: string): string {
+  return String(name || '')
+    .replace(
+      /,?\s+\b(APLC|APC|PLLC|LLP|LLC|LP|PC|PA|INC\.?|CORP\.?|LTD\.?|CO\.?|CPA|CPAS)\b\.?$/gi,
+      ''
+    )
+    .replace(
+      /,?\s+\b(APLC|APC|PLLC|LLP|LLC|LP|PC|PA|INC\.?|CORP\.?|LTD\.?|CO\.?)\b\.?$/gi,
+      ''
+    )
+    .trim();
+}
+
 export function buildPartnerOutreachDraft(params: {
   track: PartnerTrack;
   firmName: string;
@@ -256,65 +269,63 @@ export function buildPartnerOutreachDraft(params: {
     cleanName && !/^(team|office|info|contact|managing partner|owner)$/i.test(cleanName)
       ? cleanName.split(/\s+/)[0].replace(/,$/, '')
       : 'there';
+  const cleanCity = (params.city || params.county || 'California').trim();
+  const cleanCounty = (params.county || cleanCity).trim();
 
   const sig = `Best regards,
 
 Erol Senel
-Mortgage Broker • NMLS #252085
+Mortgage Broker | NMLS #252085
 Capital Bridge Solutions
 Direct: (949) 339-3555
 ${SITE_ORIGIN}`;
 
   if (params.track === 'cpa') {
-    const subject = `Write-Off Safe 5.99% DSCR Desk for ${params.firmName} Clients`;
+    const subject = `Write-off safe 5.99% DSCR option for your ${cleanCity} clients`;
     const body = `Hi ${firstName},
 
-I saw ${params.firmName} works closely with self-employed business owners and real estate clients in ${params.city}. One frustration we hear constantly from California CPAs is clients taking completely legitimate tax write-offs—only to get declined by traditional banks on their next rental purchase or refinance.
+I saw your firm in ${cleanCity} works with self-employed business owners and real estate clients. One thing we hear a lot from California CPAs is clients taking completely legal tax write-offs, only to get turned down by traditional banks on their next rental purchase or refi.
 
-I run a California mortgage brokerage with a dedicated Zero-Tax-Return DSCR Desk (rates starting at 5.99%, 0.75% origination points on loans over $450K, 50+ wholesale lenders shopped, 7–10 business day closings). Qualification is based strictly on property rental cash flow—never Schedule C, K-1s, or adjusted gross income—and clients can close in an LLC.
+I run a California mortgage brokerage with a zero-tax-return DSCR desk (rates from 5.99%, 0.75% origination points over $450K, 50+ lenders shopped, 7-10 business day closings). Qualification is strictly on property rental income, never Schedule C or K-1s, and clients can close in an LLC.
 
-Here is a clean 1-page overview you're welcome to bookmark or share anytime a client runs into a bank DTI wall:
+Here's a quick 1-page overview you can bookmark or share if a client ever hits a bank DTI wall:
 ${params.briefUrl}
 
-Zero referral fees or obligations—just an independent broker resource so your clients keep 100% of their tax strategy and still close. Happy to run a same-day anonymous scenario anytime.
+Zero referral fees or obligations, just an independent broker resource so your clients keep 100% of their tax strategy and still close. Happy to run a same-day anonymous scenario anytime.
 
 ${sig}`;
     return { subject, body };
   }
 
   if (params.track === 'attorney') {
-    const subject = `7–10 Day ${params.county} Equity Protection Resource — ${params.firmName}`;
+    const subject = `7-10 day ${cleanCounty} equity option (keep low-rate 1st mortgages)`;
     const body = `Hi ${firstName},
 
-I came across ${params.firmName} while researching ${params.county} ${
-      params.specialty || 'probate, trust, and estate'
-    } practices. When equity-rich California homeowners or estates need fast liquidity for a buyout, settlement, or reinstatement—and refuse to give up a 2.5%–4% first mortgage or sell to a 65¢ cash buyer—traditional banks almost never move fast enough.
+I came across your practice in ${cleanCity} while looking at ${cleanCounty} estate and trust firms. When equity-rich clients need fast liquidity for a buyout, settlement, or reinstatement, most refuse to give up a 3% first mortgage or sell to a 65-cent cash buyer, and traditional banks rarely move fast enough.
 
-My California mortgage brokerage operates a 7–10 business day Rapid-Underwrite Desk specializing in standalone 2nd-position equity loans (leaving low-rate 1st mortgages untouched, with optional 12-month $0 out-of-pocket payment reserves) as well as shared-equity buyouts across 50+ lending partners.
+My California mortgage brokerage handles 7-10 business day standalone 2nd-position equity loans (leaving low-rate 1st mortgages untouched, with optional 12-month $0 payment reserves) as well as shared-equity buyouts across 50+ lenders.
 
-Here is our ${params.county} Equity Protection Brief (includes a zero-credit-pull anonymous simulator you can share with clients):
+Here's our ${cleanCounty} brief with a free anonymous calculator you're welcome to share with clients:
 ${params.briefUrl}
 
-Purely an independent broker resource—no referral fees, no pressure. If an estate or client ever needs same-day written numbers before a deadline, my direct desk is open.
+Purely an independent broker resource, no referral fees and no pressure. If an estate or client ever needs same-day written numbers before a deadline, my direct desk is open.
 
 ${sig}`;
     return { subject, body };
   }
 
   // track === 'contractor'
-  const subject = `Help ${params.firmName} Clients Fund $150K–$400K Builds Without Touching Their 3% Mortgage`;
+  const subject = `Helping your ${cleanCity} clients fund $150K-$400K builds without refinancing`;
   const body = `Hi ${firstName},
 
-I checked out ${params.firmName}'s ${
-    params.specialty || 'ADU and remodeling'
-  } work in ${params.city}. A pattern we see across California builders right now is solid $150K–$400K proposals stalling out because homeowners refuse to refinance a 3% first mortgage just to pull cash up front.
+I saw your ADU and remodeling work in ${cleanCity}. A common hold-up we're seeing with California builders right now is solid $150K-$400K quotes stalling out because homeowners don't want to touch their 3% first mortgage to pull cash up front.
 
-My California mortgage brokerage helps homeowners and rental investors unlock up-front construction capital without touching their existing low-rate 1st mortgage—using standalone 2nd-position equity loans for equity-rich owners, or private bridge/rehab draw loans (plus optional 5.99% zero-tax-return DSCR takeout once an investment ADU is rented) across 50+ wholesale lenders, closing in 7–10 business days.
+My California mortgage brokerage helps owners and rental investors unlock up-front build capital without refinancing their low-rate 1st mortgage, using standalone 2nd-position equity loans or bridge/rehab draws (plus optional 5.99% zero-tax-return DSCR takeout once an investment ADU is rented), closing in 7-10 business days across 50+ lenders.
 
-Here is a clean 1-page financing sheet you're welcome to attach to any quote where cash-up-front is holding up the build:
+Here's a clean 1-page financing sheet you can attach to any stalled proposal:
 ${params.briefUrl}
 
-Zero contractor fees or red tape—just a fast broker desk that turns stalled estimates into funded projects. Happy to run a same-day scenario for any client on your desk.
+Zero contractor fees or red tape, just a fast broker desk that turns stalled estimates into funded projects. Happy to run a same-day scenario for any client on your desk.
 
 ${sig}`;
   return { subject, body };
