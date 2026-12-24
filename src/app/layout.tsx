@@ -175,6 +175,7 @@ export default function RootLayout({
               "sameAs": [
                 "https://www.facebook.com/profile.php?id=61595310603391",
                 "https://www.instagram.com/capitalbridgesol/",
+                "https://www.youtube.com/@capitalbridgesolutions",
                 "https://www.linkedin.com/company/capital-bridge-solutions",
                 "https://x.com/capbridgesol"
               ],
