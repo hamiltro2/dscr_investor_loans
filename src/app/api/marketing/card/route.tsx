@@ -1,11 +1,14 @@
-import fs from 'fs';
-import path from 'path';
 import { NextRequest } from 'next/server';
 import { ImageResponse } from 'next/og';
-import { getSocialDraft, SocialPillar } from '@/lib/socialDraftEngine';
 
-export const runtime = 'nodejs';
+export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
+
+type SocialPillar =
+  | 'equity_rescue_county'
+  | 'dscr_investor'
+  | 'hea_buyout'
+  | 'integrity_film';
 
 interface PillarTheme {
   badge: string;
@@ -16,6 +19,10 @@ interface PillarTheme {
   stats: Array<{ value: string; label: string }>;
   cta: string;
 }
+
+const SITE_ORIGIN = 'https://www.capitalbridgesolutions.com';
+const SUPABASE_URL =
+  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://jubvoulgtndbgsipyfgt.supabase.co';
 
 const PILLAR_THEMES: Record<SocialPillar, PillarTheme> = {
   equity_rescue_county: {
@@ -72,30 +79,6 @@ const PILLAR_THEMES: Record<SocialPillar, PillarTheme> = {
   },
 };
 
-let cachedLogoDataUrl: string | null = null;
-
-function getLogoDataUrl(): string | null {
-  if (cachedLogoDataUrl !== null) return cachedLogoDataUrl || null;
-  const candidates = [
-    path.join(process.cwd(), 'public', 'Small_logo_CBS-128.png'),
-    path.join(process.cwd(), 'public', 'logo_transparent.png'),
-    path.join(process.cwd(), 'public', 'logo.png'),
-  ];
-  for (const filePath of candidates) {
-    try {
-      if (fs.existsSync(filePath)) {
-        const buf = fs.readFileSync(filePath);
-        cachedLogoDataUrl = `data:image/png;base64,${buf.toString('base64')}`;
-        return cachedLogoDataUrl;
-      }
-    } catch {
-      // try next candidate
-    }
-  }
-  cachedLogoDataUrl = '';
-  return null;
-}
-
 function cleanHeadline(rawTitle: string): string {
   return rawTitle
     .replace(/\s*\(0:\d+\)\s*/g, '')
@@ -114,6 +97,32 @@ function extractHighlightLine(xText: string, fallback: string): string {
   return firstSentence.length <= 165 ? firstSentence : `${firstSentence.slice(0, 162)}...`;
 }
 
+async function fetchDraftSummary(
+  id: string
+): Promise<{ pillar?: string; title?: string; xText?: string } | null> {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!serviceKey || serviceKey === 'dummy-key-for-build-stage') return null;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/SocialPostDraft?id=eq.${encodeURIComponent(
+        id
+      )}&select=pillar,title,xText&limit=1`,
+      {
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{ pillar?: string; title?: string; xText?: string }>;
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const id = (searchParams.get('id') || '').trim();
@@ -123,11 +132,15 @@ export async function GET(request: NextRequest) {
   let subline =
     'Standalone 2nd-position financing and DSCR investor loans shopped across 50+ lending partners.';
 
-  const draft = id ? await getSocialDraft(id) : null;
+  const draft = id ? await fetchDraftSummary(id) : null;
   if (draft) {
-    pillar = draft.pillar in PILLAR_THEMES ? draft.pillar : 'integrity_film';
-    headline = cleanHeadline(draft.title || headline);
-    subline = extractHighlightLine(draft.xText || '', subline);
+    if (draft.pillar && draft.pillar in PILLAR_THEMES) {
+      pillar = draft.pillar as SocialPillar;
+    } else {
+      pillar = 'integrity_film';
+    }
+    if (draft.title) headline = cleanHeadline(draft.title);
+    if (draft.xText) subline = extractHighlightLine(draft.xText, subline);
   } else {
     const qPillar = (searchParams.get('pillar') || '').trim() as SocialPillar;
     if (qPillar in PILLAR_THEMES) pillar = qPillar;
@@ -138,7 +151,7 @@ export async function GET(request: NextRequest) {
   }
 
   const theme = PILLAR_THEMES[pillar];
-  const logoSrc = getLogoDataUrl();
+  const logoSrc = `${SITE_ORIGIN}/Small_logo_CBS-128.png`;
   const headlineFontSize = headline.length > 68 ? 54 : headline.length > 48 ? 62 : 70;
 
   return new ImageResponse(
@@ -157,7 +170,6 @@ export async function GET(request: NextRequest) {
           position: 'relative',
         }}
       >
-        {/* Subtle top accent bar */}
         <div
           style={{
             position: 'absolute',
@@ -169,7 +181,6 @@ export async function GET(request: NextRequest) {
           }}
         />
 
-        {/* Header Row: CBS Brand + Pillar Pill */}
         <div
           style={{
             display: 'flex',
@@ -179,35 +190,16 @@ export async function GET(request: NextRequest) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
-            {logoSrc ? (
-              <img
-                src={logoSrc}
-                width={64}
-                height={64}
-                style={{
-                  borderRadius: '14px',
-                  background: '#ffffff',
-                  padding: '6px',
-                }}
-              />
-            ) : (
-              <div
-                style={{
-                  width: '60px',
-                  height: '60px',
-                  borderRadius: '14px',
-                  background: theme.accent,
-                  color: '#030712',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '26px',
-                  fontWeight: 900,
-                }}
-              >
-                CBS
-              </div>
-            )}
+            <img
+              src={logoSrc}
+              width={64}
+              height={64}
+              style={{
+                borderRadius: '14px',
+                background: '#ffffff',
+                padding: '6px',
+              }}
+            />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span
                 style={{
@@ -226,7 +218,6 @@ export async function GET(request: NextRequest) {
           </div>
         </div>
 
-        {/* Center Editorial Story Block */}
         <div
           style={{
             display: 'flex',
@@ -276,7 +267,6 @@ export async function GET(request: NextRequest) {
             {subline}
           </div>
 
-          {/* 3-Metric High-Trust Strip */}
           <div
             style={{
               display: 'flex',
@@ -324,7 +314,6 @@ export async function GET(request: NextRequest) {
           </div>
         </div>
 
-        {/* Bottom CTA + Compliance Footer */}
         <div
           style={{
             display: 'flex',
