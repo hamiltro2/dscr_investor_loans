@@ -11,7 +11,7 @@
  *   - `?preview=1`      -> generates & returns draft JSON without saving or pinging Telegram
  *   - `?testDraft=1`    -> saves a real draft & sends a labeled approval card to Telegram right now
  *   - `?pillar=<name>`  -> force pillar (`equity_rescue_county`, `dscr_investor`, `hea_buyout`, `integrity_film`)
- *   - `?film=<key>`     -> queue verified final 9:16 Reel (`film2_bright`, `film3_equity`, `film4_dscr`, `film5_adu`)
+ *   - `?film=<key>`     -> queue verified final 9:16 Reel (`film2_bright`, `film3_equity`, `film4_dscr`, `film5_adu`, `film6_hardmoney`)
  *   - `?videoUrl=https://...&title=...` -> queue a brand-new 9:16 vertical video for 4-platform launch (X + IG + FB + YT)
  */
 
@@ -87,7 +87,8 @@ export async function GET(req: NextRequest) {
         : filmParam === 'film2_bright' ||
           filmParam === 'film3_equity' ||
           filmParam === 'film4_dscr' ||
-          filmParam === 'film5_adu'
+          filmParam === 'film5_adu' ||
+          filmParam === 'film6_hardmoney'
         ? buildFinalFilmDraft(filmParam)
         : await generateSocialDraft(pillar);
 

@@ -526,7 +526,7 @@ export async function postTweetToCBS(
 // ============================================================================
 
 interface TopicSeed {
-  filmKey?: 'film2_bright' | 'film3_equity' | 'film4_dscr' | 'film5_adu';
+  filmKey?: 'film2_bright' | 'film3_equity' | 'film4_dscr' | 'film5_adu' | 'film6_hardmoney';
   pillar: SocialPillar;
   title: string;
   targetUrl: string;
@@ -539,6 +539,21 @@ interface TopicSeed {
 }
 
 const TOPIC_LIBRARY: TopicSeed[] = [
+  {
+    filmKey: 'film6_hardmoney',
+    pillar: 'dscr_investor',
+    title: '28-Sec Contractor-Investor Commercial — "The Property Pays." (Exit Hard Money at 5.99% DSCR)',
+    targetUrl: `${SITE_ORIGIN}/calculators/dscr`,
+    mediaUrl: `${SITE_ORIGIN}/videos/cbs-hardmoney-exit-599-9x16.mp4`,
+    reelMediaUrl: `${SITE_ORIGIN}/videos/cbs-hardmoney-exit-599-9x16.mp4`,
+    youtubeTitle: 'Exit 12% Hard Money Into 5.99% Zero-Tax-Return DSCR | Buy the Next One #Shorts',
+    angle:
+      'Witty 28-second California commercial for contractors and multi-property investors exiting short-term 12% hard money into a 30-year fixed 5.99% zero-tax-return DSCR loan (0.75% points over $450K, LLC friendly, 7-10 business days) so they keep their write-offs, pull capital out, and buy the next property.',
+    fallbackX:
+      `Finished the rehab—still bleeding 12% hard money?\n\nTraditional banks hate write-offs. Good thing the property pays the loan, not your tax return.\n\nExit into 5.99% DSCR (0 tax returns, 0.75% pts > $450K, LLC friendly, 7-10 days):\n${SITE_ORIGIN}/calculators/dscr`,
+    fallbackSocial:
+      `Finished the rehab—and still paying 12% hard money because a traditional bank rejected your tax write-offs?\n\nGood thing the property pays the loan, not your tax return.\n\nAt Capital Bridge Solutions (Erol Senel, Mortgage Broker, NMLS #252085), we help California contractors and multi-property investors recycle capital fast across 50+ wholesale lenders:\n• Exit short-term hard money & bridge loans into 30-year fixed DSCR from 5.99%\n• Zero personal tax returns or W-2s—qualify strictly on rental cash flow\n• 0.75% origination points on DSCR loans over $450K\n• Close in your LLC in 7–10 business days, pull cash out, and buy the next deal\n\nRun your numbers privately (zero credit pull):\ncapitalbridgesolutions.com/calculators/dscr\nDirect desk: (949) 339-3555\n\nEqual Housing Opportunity. Subject to underwriting approval.\n\n#HardMoneyExit #DSCRLoans #CaliforniaContractors #BRRRR #RealEstateInvesting #CashOutRefinance #CapitalBridgeSolutions`,
+  },
   {
     filmKey: 'film5_adu',
     pillar: 'equity_rescue_county',
@@ -789,7 +804,7 @@ Return STRICT JSON ONLY:
  * Creates a deterministic, compliance-verified draft for one of the 3 final 9:16 Reels.
  */
 export function buildFinalFilmDraft(
-  filmKey: 'film2_bright' | 'film3_equity' | 'film4_dscr' | 'film5_adu'
+  filmKey: 'film2_bright' | 'film3_equity' | 'film4_dscr' | 'film5_adu' | 'film6_hardmoney'
 ): SocialPostDraft {
   const topic = TOPIC_LIBRARY.find((t) => t.filmKey === filmKey) || TOPIC_LIBRARY[0];
   return {
