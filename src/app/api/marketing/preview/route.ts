@@ -61,6 +61,7 @@ export async function GET(request: NextRequest) {
   const defaultIG = zapierConfigured && !zapierSent && !duplicateReel;
   const defaultFB = zapierConfigured && !zapierSent && !duplicateReel;
   const defaultYT = zapierConfigured && !zapierSent && isFreshVideoLaunch;
+  const defaultGBP = zapierConfigured && !zapierSent && !duplicateReel;
 
   const igFormatLabel = hasReelVideo ? 'Instagram Reel (9:16)' : 'Instagram Feed Card (4:5)';
   const fbFormatLabel = hasReelVideo ? 'Facebook Reel (9:16)' : 'Facebook Page Photo (4:5)';
@@ -178,7 +179,7 @@ export async function GET(request: NextRequest) {
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
       <div>
         <div style="font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#38bdf8;font-weight:700;">
-          Capital Bridge Solutions &bull; Unified 4-Platform Social Desk
+          Capital Bridge Solutions &bull; Unified 5-Platform Social Desk
         </div>
         <h1 style="margin:4px 0 0 0;font-size:21px;font-weight:800;">${escapeHtml(draft.title)}</h1>
       </div>
@@ -249,6 +250,16 @@ export async function GET(request: NextRequest) {
               <strong style="display:block;font-size:14px;color:#f8fafc;">YouTube Shorts</strong>
               <span style="display:block;font-size:12px;color:#94a3b8;margin-top:2px;">${
                 zapierSent ? 'Already dispatched via Zapier' : ytFormatLabel
+              }</span>
+            </span>
+          </label>
+
+          <label class="channel-card ${!zapierConfigured || zapierSent ? 'is-disabled' : ''}" for="ch-gbp">
+            <input type="checkbox" id="ch-gbp" name="publishGbp" value="1" ${defaultGBP ? 'checked' : ''} ${!zapierConfigured || zapierSent ? 'disabled' : ''} />
+            <span class="ch-text">
+              <strong style="display:block;font-size:14px;color:#f8fafc;">Google Business Profile</strong>
+              <span style="display:block;font-size:12px;color:#94a3b8;margin-top:2px;">${
+                zapierSent ? 'Already dispatched via Zapier' : 'Google Search & Maps Update + Learn More'
               }</span>
             </span>
           </label>
@@ -355,10 +366,12 @@ export async function GET(request: NextRequest) {
         var cig = document.getElementById('ch-ig');
         var cfb = document.getElementById('ch-fb');
         var cyt = document.getElementById('ch-yt');
+        var cgbp = document.getElementById('ch-gbp');
         if (cx && cx.checked && !cx.disabled) names.push('X');
         if (cig && cig.checked && !cig.disabled) names.push('IG');
         if (cfb && cfb.checked && !cfb.disabled) names.push('FB');
         if (cyt && cyt.checked && !cyt.disabled) names.push('YT');
+        if (cgbp && cgbp.checked && !cgbp.disabled) names.push('GBP');
         if (names.length === 0) {
           btn.disabled = true;
           btn.style.opacity = '0.5';
@@ -369,7 +382,7 @@ export async function GET(request: NextRequest) {
           btn.textContent = '🚀 Publish to ' + names.join(' + ');
         }
       }
-      ['ch-x','ch-ig','ch-fb','ch-yt'].forEach(function(id) {
+      ['ch-x','ch-ig','ch-fb','ch-yt','ch-gbp'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.addEventListener('change', syncLabel);
       });

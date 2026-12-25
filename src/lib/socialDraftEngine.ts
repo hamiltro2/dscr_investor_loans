@@ -44,6 +44,7 @@ export interface SocialPlatformSelection {
   instagram: boolean;
   facebook: boolean;
   youtube: boolean;
+  gbp: boolean;
 }
 
 export function getSocialCardUrl(draftId: string): string {
@@ -849,7 +850,7 @@ export function isZapierReelsWebhookConfigured(): boolean {
 export interface ZapierSocialDispatchResult {
   dispatched: boolean;
   mode?: 'video' | 'image';
-  platforms?: { facebook: boolean; instagram: boolean; youtube: boolean };
+  platforms?: { facebook: boolean; instagram: boolean; youtube: boolean; gbp: boolean };
   imageUrl?: string | null;
   status:
     | 'dispatched'
@@ -871,7 +872,7 @@ export async function dispatchSocialToZapier(
     socialCaption?: string;
     youtubeTitle?: string;
     tweetId?: string | null;
-    platforms?: Partial<Pick<SocialPlatformSelection, 'facebook' | 'instagram' | 'youtube'>>;
+    platforms?: Partial<Pick<SocialPlatformSelection, 'facebook' | 'instagram' | 'youtube' | 'gbp'>>;
     forcePostType?: 'video' | 'image';
     dryRun?: boolean;
   }
@@ -900,19 +901,21 @@ export async function dispatchSocialToZapier(
       ? 'video'
       : 'image';
 
-  const imageUrl = postType === 'image' ? getSocialCardUrl(draft.id) : null;
+  const cardUrl = getSocialCardUrl(draft.id);
+  const imageUrl = postType === 'image' ? cardUrl : null;
 
   const wantFacebook = overrides?.platforms?.facebook !== false;
   const wantInstagram = overrides?.platforms?.instagram !== false;
   const wantYoutube = postType === 'video' && overrides?.platforms?.youtube !== false;
+  const wantGbp = overrides?.platforms?.gbp !== false;
 
-  if (!wantFacebook && !wantInstagram && !wantYoutube) {
+  if (!wantFacebook && !wantInstagram && !wantYoutube && !wantGbp) {
     return {
       dispatched: false,
       mode: postType,
-      platforms: { facebook: false, instagram: false, youtube: false },
+      platforms: { facebook: false, instagram: false, youtube: false, gbp: false },
       status: 'skipped_no_platforms',
-      error: 'No Instagram, Facebook, or YouTube channels were selected.',
+      error: 'No Instagram, Facebook, YouTube, or Google Business Profile channels were selected.',
     };
   }
 
@@ -936,6 +939,7 @@ export async function dispatchSocialToZapier(
     filmTitle: draft.title,
     videoUrl: postType === 'video' ? reelMediaUrl : null,
     imageUrl,
+    gbpPhotoUrl: cardUrl,
     caption,
     youtubeTitle,
     youtubeDescription: caption,
@@ -950,6 +954,7 @@ export async function dispatchSocialToZapier(
       facebook: wantFacebook,
       instagram: wantInstagram,
       youtube: wantYoutube,
+      gbp: wantGbp,
     },
     dryRun: Boolean(overrides?.dryRun),
     brokerCredit: 'Erol Senel, Mortgage Broker, NMLS #252085',
@@ -994,7 +999,7 @@ export async function dispatchSocialToZapier(
       return {
         dispatched: false,
         mode: postType,
-        platforms: { facebook: wantFacebook, instagram: wantInstagram, youtube: wantYoutube },
+        platforms: { facebook: wantFacebook, instagram: wantInstagram, youtube: wantYoutube, gbp: wantGbp },
         imageUrl,
         status: 'failed',
         httpStatus: res.status,
@@ -1006,7 +1011,7 @@ export async function dispatchSocialToZapier(
     return {
       dispatched: true,
       mode: postType,
-      platforms: { facebook: wantFacebook, instagram: wantInstagram, youtube: wantYoutube },
+      platforms: { facebook: wantFacebook, instagram: wantInstagram, youtube: wantYoutube, gbp: wantGbp },
       imageUrl,
       status: 'dispatched',
       httpStatus: res.status,
@@ -1016,7 +1021,7 @@ export async function dispatchSocialToZapier(
     return {
       dispatched: false,
       mode: postType,
-      platforms: { facebook: wantFacebook, instagram: wantInstagram, youtube: wantYoutube },
+      platforms: { facebook: wantFacebook, instagram: wantInstagram, youtube: wantYoutube, gbp: wantGbp },
       imageUrl,
       status: 'failed',
       error: err instanceof Error ? err.message : 'Network error calling Zapier webhook',
@@ -1076,10 +1081,10 @@ export async function sendSocialDraftToTelegram(
   const approveLabel = !zapierConfigured
     ? '🚀 Approve & Post to X'
     : isFreshVideoLaunch
-    ? '🚀 Approve All 4 (X · IG · FB · YT)'
+    ? '🚀 Approve All 5 (X · IG · FB · YT · GBP)'
     : duplicateReel
     ? '🚀 Post X Only (Video Already Live)'
-    : '🚀 Approve All 3 (X · IG · FB)';
+    : '🚀 Approve All 4 (X · IG · FB · GBP)';
 
   const duplicateWarningLine = duplicateReel
     ? `⚠️ <b>Duplicate Guard Active:</b> This 9:16 video is already live on IG/FB Reels &amp; YouTube Shorts — 1-click posts X only (open <i>Pick Channels</i> to override).`
@@ -1088,13 +1093,13 @@ export async function sendSocialDraftToTelegram(
   const channelSummaryLine = !zapierConfigured
     ? `📡 <b>Destination:</b> X (<code>@${CBS_X_HANDLE}</code>)`
     : isFreshVideoLaunch
-    ? `📡 <b>4-Platform Video Launch:</b> X (<code>@${CBS_X_HANDLE}</code>) · IG Reel (<code>@capitalbridgesol</code>) · FB Reel · YouTube Short (<code>@capitalbridgesolutions</code>)`
+    ? `📡 <b>5-Platform Video Launch:</b> X (<code>@${CBS_X_HANDLE}</code>) · IG Reel · FB Reel · YouTube Short · Google Business Profile`
     : duplicateReel
-    ? `📡 <b>Default Destination:</b> X (<code>@${CBS_X_HANDLE}</code>) — IG/FB/YT paused to prevent duplicate video`
-    : `📡 <b>3-Platform Branded Card Post:</b> X (<code>@${CBS_X_HANDLE}</code>) · IG Feed (<code>@capitalbridgesol</code>) · FB Page Photo <i>(YouTube skipped cleanly — image post)</i>`;
+    ? `📡 <b>Default Destination:</b> X (<code>@${CBS_X_HANDLE}</code>) — IG/FB/YT/GBP paused to prevent duplicate video`
+    : `📡 <b>4-Platform Branded Card Post:</b> X (<code>@${CBS_X_HANDLE}</code>) · IG Feed · FB Page Photo · Google Business Profile <i>(YouTube skipped — image post)</i>`;
 
   const htmlMessage = [
-    `<b>📱 ━━━ UNIFIED SOCIAL DESK • X · IG · FB · YT ━━━</b>`,
+    `<b>📱 ━━━ UNIFIED SOCIAL DESK • X · IG · FB · YT · GBP ━━━</b>`,
     `${isTest ? '🧪 <b>[LIVE TEST]</b> ' : ''}<b>Pillar:</b> ${pillarBadge[draft.pillar] || draft.pillar}`,
     `<b>Topic:</b> ${escapeHtml(draft.title)}`,
     channelSummaryLine,

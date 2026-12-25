@@ -182,20 +182,23 @@ async function publishDraft(params: {
   let wantIG = zapierConfigured && !draft.zapierDispatchedAt && !duplicateReel;
   let wantFB = zapierConfigured && !draft.zapierDispatchedAt && !duplicateReel;
   let wantYT = zapierConfigured && !draft.zapierDispatchedAt && hasReelVideo && !duplicateReel;
+  let wantGBP = zapierConfigured && !draft.zapierDispatchedAt && !duplicateReel;
 
   if (mode === 'reels_only') {
     wantX = false;
     wantIG = zapierConfigured && !draft.zapierDispatchedAt;
     wantFB = zapierConfigured && !draft.zapierDispatchedAt;
     wantYT = zapierConfigured && !draft.zapierDispatchedAt && hasReelVideo;
+    wantGBP = zapierConfigured && !draft.zapierDispatchedAt;
   } else if (hasCustomSelection && selection) {
     wantX = Boolean(selection.x) && !draft.tweetId;
     wantIG = Boolean(selection.instagram) && zapierConfigured && !draft.zapierDispatchedAt;
     wantFB = Boolean(selection.facebook) && zapierConfigured && !draft.zapierDispatchedAt;
     wantYT = Boolean(selection.youtube) && zapierConfigured && !draft.zapierDispatchedAt && hasReelVideo;
+    wantGBP = Boolean(selection.gbp) && zapierConfigured && !draft.zapierDispatchedAt;
   }
 
-  const wantAnyZapier = wantIG || wantFB || wantYT;
+  const wantAnyZapier = wantIG || wantFB || wantYT || wantGBP;
 
   // Guard if already completely published
   if (!wantX && !wantAnyZapier) {
@@ -240,7 +243,7 @@ async function publishDraft(params: {
     }
   }
 
-  // 2. Dispatch to Zapier (Instagram Reels/Photos + Facebook Reels/Photos + YouTube Shorts)
+  // 2. Dispatch to Zapier (Instagram + Facebook + YouTube Shorts + Google Business Profile)
   let zapResult = null;
   if (wantAnyZapier) {
     zapResult = await dispatchSocialToZapier(draft, {
@@ -251,6 +254,7 @@ async function publishDraft(params: {
         facebook: wantFB,
         instagram: wantIG,
         youtube: wantYT,
+        gbp: wantGBP,
       },
       forcePostType: hasReelVideo ? 'video' : 'image',
     });
@@ -288,6 +292,9 @@ async function publishDraft(params: {
   if (zapSucceeded && wantYT) {
     publishedBadges.push('✓ YouTube Short');
   }
+  if (zapSucceeded && wantGBP) {
+    publishedBadges.push('✓ Google Business Profile');
+  }
 
   await updateSocialDraft(id, {
     status: 'posted',
@@ -301,7 +308,7 @@ async function publishDraft(params: {
     zapierResponse: zapResult
       ? {
           mode: zapResult.mode || postMode,
-          platforms: zapResult.platforms || { facebook: wantFB, instagram: wantIG, youtube: wantYT },
+          platforms: zapResult.platforms || { facebook: wantFB, instagram: wantIG, youtube: wantYT, gbp: wantGBP },
           imageUrl: zapResult.imageUrl || null,
           httpStatus: zapResult.httpStatus || null,
           body: zapResult.responseBody || null,
@@ -316,6 +323,7 @@ async function publishDraft(params: {
     if (wantIG) zNames.push(postMode === 'video' ? 'Instagram Reels' : 'Instagram Feed');
     if (wantFB) zNames.push(postMode === 'video' ? 'Facebook Reels' : 'Facebook Page Photo');
     if (wantYT) zNames.push('YouTube Shorts');
+    if (wantGBP) zNames.push('Google Business Profile');
     reelNotice = `📲 Dispatched via Zapier to: ${zNames.join(' · ')}.`;
   } else if (duplicateReel && !hasCustomSelection) {
     reelNotice =
@@ -388,6 +396,7 @@ export async function GET(request: NextRequest) {
       instagram: parts.has('ig') || parts.has('instagram'),
       facebook: parts.has('fb') || parts.has('facebook'),
       youtube: parts.has('yt') || parts.has('youtube'),
+      gbp: parts.has('gbp') || parts.has('google'),
     };
   }
 
@@ -419,6 +428,7 @@ export async function POST(request: NextRequest) {
             instagram: Boolean(body.platforms?.instagram ?? body.publishInstagram),
             facebook: Boolean(body.platforms?.facebook ?? body.publishFacebook),
             youtube: Boolean(body.platforms?.youtube ?? body.publishYoutube),
+            gbp: Boolean(body.platforms?.gbp ?? body.publishGbp),
           }
         : undefined,
     });
@@ -440,6 +450,7 @@ export async function POST(request: NextRequest) {
           instagram: form.get('publishInstagram') === '1',
           facebook: form.get('publishFacebook') === '1',
           youtube: form.get('publishYoutube') === '1',
+          gbp: form.get('publishGbp') === '1',
         }
       : undefined,
   });
