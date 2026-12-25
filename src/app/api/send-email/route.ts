@@ -336,7 +336,7 @@ export async function POST(request: Request) {
       const chatId = process.env.TELEGRAM_CHAT_ID;
       if (botToken && chatId && !msgStr.includes('[NOD PRIVATE DEAL]')) {
         const tgLines = [
-          `🌐 *NEW WEBSITE FORM LEAD (${String(data.loanType || formType).toUpperCase()})*`,
+          `🌐 *━━━ INBOUND WEBSITE LEAD (${String(data.loanType || formType).toUpperCase()}) ━━━*`,
           ``,
           `👤 *Name:* ${data.name || 'N/A'}`,
           `📞 *Phone:* \`${data.phone || 'Not provided'}\``,

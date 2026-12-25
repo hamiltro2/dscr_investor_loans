@@ -329,7 +329,7 @@ export async function POST(req: NextRequest) {
       const chatId = process.env.TELEGRAM_CHAT_ID;
       if (botToken && chatId) {
         const tgText = [
-          `🧮 *CALCULATOR BREAKDOWN EMAIL SAVED*`,
+          `📊 *━━━ CALCULATOR LEAD • EMAIL CAPTURED ━━━*`,
           ``,
           `✉️ *Email:* \`${email}\``,
           ...(phone ? [`📞 *Phone:* \`${phone}\``] : []),

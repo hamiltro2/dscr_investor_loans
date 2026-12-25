@@ -226,10 +226,10 @@ export async function GET(req: NextRequest) {
     }
 
     const header = forceTest
-      ? `🧪 *TEST PREVIEW — 9 AM FOLLOW-UP REMINDER*`
-      : `☀️ *MORNING FOLLOW-UP REMINDER (${dueLeads.length} Warm QR ${
+      ? `🧪 *━━━ TEST • 9 AM EQUITY RESCUE REMINDER ━━━*`
+      : `☀️ *━━━ EQUITY RESCUE • 9 AM FOLLOW-UP (${dueLeads.length} Warm ${
           dueLeads.length === 1 ? 'Scanner' : 'Scanners'
-        })*`;
+        }) ━━━*`;
 
     let bodyLines: string;
     if (dueLeads.length === 0) {

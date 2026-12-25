@@ -186,7 +186,7 @@ export async function GET(req: NextRequest) {
     if (sendTelegram && botToken && chatId) {
       const icon = failedChecks.length === 0 && indexNowOk ? '🚀' : '⚠️';
       const lines = [
-        `${icon} *WEEKLY SEO & AEO AUTOMATION PULSE*`,
+        `${icon} *━━━ WEEKLY SEO & AEO PULSE ━━━*`,
         ``,
         `📡 *IndexNow Push:* ${indexNowOk ? `✅ Submitted ${allIndexUrls.length} URLs (HTTP ${idxRes.status})` : `❌ HTTP ${idxRes.status}`}`,
         `   _(Bing, ChatGPT Search, DuckDuckGo, Yahoo, Yandex)_`,

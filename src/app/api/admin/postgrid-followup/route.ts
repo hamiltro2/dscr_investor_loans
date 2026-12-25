@@ -216,8 +216,8 @@ export async function POST(req: NextRequest) {
     if (botToken && chatId) {
       const tag =
         result.mode === 'live'
-          ? '📮 *POSTGRID 2ND-TOUCH LETTER MAILED (LIVE USPS)*'
-          : '🧪 *POSTGRID 2ND-TOUCH LETTER CREATED (TEST SANDBOX — $0)*';
+          ? '📮 *━━━ POSTGRID MAIL • LIVE LETTER MAILED ━━━*'
+          : '🧪 *━━━ POSTGRID TEST • SANDBOX LETTER ($0) ━━━*';
 
       const lines = [
         tag,

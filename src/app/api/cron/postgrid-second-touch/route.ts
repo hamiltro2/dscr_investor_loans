@@ -204,7 +204,7 @@ export async function GET(req: NextRequest) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             chat_id: chatId,
-            text: `📮 *${candidates.length} HOT QR SCANNERS READY FOR 2ND-TOUCH LETTER*\n\n${list}\n\nOpen [Admin CRM](https://www.capitalbridgesolutions.com/admin/leads) to click *Mail 2nd-Touch Letter*, or set \`POSTGRID_AUTO_SEND=true\` for hands-free daily mailing.`,
+            text: `📮 *━━━ POSTGRID MAIL • 2ND-TOUCH APPROVAL (${candidates.length}) ━━━*\n\n${list}\n\nOpen [Admin CRM](https://www.capitalbridgesolutions.com/admin/leads) to click *Mail 2nd-Touch Letter*, or set \`POSTGRID_AUTO_SEND=true\` for hands-free daily mailing.`,
             parse_mode: 'Markdown',
             disable_web_page_preview: true,
           }),
@@ -308,8 +308,8 @@ export async function GET(req: NextRequest) {
     if (botToken && chatId && sentOk.length > 0) {
       const heading =
         cfg.mode === 'live'
-          ? `📮 *AUTO 2ND-TOUCH LETTERS MAILED (${sentOk.length} LIVE USPS)*`
-          : `🧪 *AUTO 2ND-TOUCH SANDBOX PROOFS (${sentOk.length} TEST — $0)*`;
+          ? `📮 *━━━ POSTGRID MAIL • ${sentOk.length} LIVE LETTERS SENT ━━━*`
+          : `🧪 *━━━ POSTGRID TEST • ${sentOk.length} SANDBOX PROOFS ($0) ━━━*`;
 
       const lines = sentOk
         .map(

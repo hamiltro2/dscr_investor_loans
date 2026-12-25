@@ -554,7 +554,7 @@ export async function dispatchErolDossier(
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             chat_id: chatId,
-            text: `📋 EROL FULL UNDERWRITING DOSSIER\n\n${plain}`,
+            text: `📋 ━━━ EQUITY RESCUE • UNDERWRITING DOSSIER ━━━\n\n${plain}`,
             disable_web_page_preview: true,
           }),
         });

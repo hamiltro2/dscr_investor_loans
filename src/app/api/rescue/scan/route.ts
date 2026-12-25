@@ -397,8 +397,8 @@ export async function POST(request: NextRequest) {
       if (eventType === 'qr_scan' || eventType === 'direct_visit') {
         const headerTitle =
           eventType === 'qr_scan'
-            ? `🔔 *LIVE QR CODE SCAN (${visitBadge})*`
-            : `💻 *DIRECT PRIVATE DEAL LINK OPENED (${visitBadge})*`;
+            ? `🔔 *━━━ EQUITY RESCUE • LIVE QR SCAN (${visitBadge}) ━━━*`
+            : `💻 *━━━ EQUITY RESCUE • LINK OPENED (${visitBadge}) ━━━*`;
 
         text =
           `${headerTitle}\n\n` +
@@ -417,7 +417,7 @@ export async function POST(request: NextRequest) {
           `🔗 [Open Private Deal](https://www.capitalbridgesolutions.com/rescue/${lead.id}?partner=1)`;
       } else if (eventType === 'term_sheet_request') {
         text =
-          `🚨 *NEW FORM SUBMISSION — PRIVATE DEAL*\n\n` +
+          `🚨 *━━━ EQUITY RESCUE • NEW FORM LEAD ━━━*\n\n` +
           `*Owner / Contact:* ${submittedName || lead.ownerPerson}\n` +
           `*Property:* ${lead.propertyAddress}\n` +
           `*Mobile / Phone:* \`${submittedPhone || lead.uncoveredPhone || 'Not Provided'}\`\n` +
@@ -430,7 +430,7 @@ export async function POST(request: NextRequest) {
           `🔗 [Open Private Deal](https://www.capitalbridgesolutions.com/rescue/${lead.id}?partner=1)`;
       } else {
         text =
-          `🔥 *HIGH-INTENT ACTION ON PRIVATE DEAL*\n\n` +
+          `🔥 *━━━ EQUITY RESCUE • HIGH-INTENT ACTION ━━━*\n\n` +
           `*Owner:* ${lead.ownerPerson}\n` +
           `*Property:* ${lead.propertyAddress}\n` +
           `*Action:* ${actionDetail || eventType}\n` +

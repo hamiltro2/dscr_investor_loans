@@ -344,7 +344,7 @@ async function publishDraft(params: {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: chatId,
-        text: `✅ *Published Across CBS Social Desk!*\n\n*Topic:* ${draft.title}\n*Channels:* ${channelsLine}${warningLine}\n🔗 [Open Live Link](${liveUrl})`,
+        text: `✅ *━━━ SOCIAL POST PUBLISHED • CBS DESK ━━━*\n\n*Topic:* ${draft.title}\n*Channels:* ${channelsLine}${warningLine}\n🔗 [Open Live Link](${liveUrl})`,
         parse_mode: 'Markdown',
         disable_web_page_preview: true,
       }),
