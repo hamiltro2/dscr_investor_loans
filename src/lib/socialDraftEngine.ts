@@ -526,7 +526,7 @@ export async function postTweetToCBS(
 // ============================================================================
 
 interface TopicSeed {
-  filmKey?: 'film2_bright' | 'film3_equity' | 'film4_dscr';
+  filmKey?: 'film2_bright' | 'film3_equity' | 'film4_dscr' | 'film5_adu';
   pillar: SocialPillar;
   title: string;
   targetUrl: string;
@@ -539,6 +539,21 @@ interface TopicSeed {
 }
 
 const TOPIC_LIBRARY: TopicSeed[] = [
+  {
+    filmKey: 'film5_adu',
+    pillar: 'equity_rescue_county',
+    title: '27-Sec California ADU Commercial — "Hard Pass." (Keep Your 3% 1st Mortgage)',
+    targetUrl: `${SITE_ORIGIN}/partners/contractors`,
+    mediaUrl: `${SITE_ORIGIN}/videos/cbs-adu-keep-3pct-9x16.mp4`,
+    reelMediaUrl: `${SITE_ORIGIN}/videos/cbs-adu-keep-3pct-9x16.mp4`,
+    youtubeTitle: 'Give Up Your 3% Mortgage to Build a California ADU? Hard Pass. #Shorts',
+    angle:
+      'Witty 27-second Southern California commercial showing why homeowners refuse to trade a 3% first mortgage for today\'s rates to build a $250K ADU — using a standalone 2nd-position equity loan (50+ lenders, 7-10 business days) plus optional 5.99% zero-tax-return DSCR takeout for rental ADUs.',
+    fallbackX:
+      `Want to build a $250K California ADU?\n\nYour bank's idea: trade your 3% first mortgage for today's rates. Yeah... hard pass.\n\nKeep your 3% 1st untouched with a standalone 2nd lien (50+ lenders, 7-10 days).\n\nRun numbers free: ${SITE_ORIGIN}/partners/contractors`,
+    fallbackSocial:
+      `Give up a 3% first mortgage just to build a California ADU? Hard pass.\n\nCalifornia homeowners and rental owners don't have to refinance away a historic 2.5%–4% first mortgage to unlock up-front build capital.\n\nAt Capital Bridge Solutions (Erol Senel, Mortgage Broker, NMLS #252085), we shop 50+ wholesale lenders for:\n• Standalone 2nd-position equity loans (leave your 3% 1st mortgage untouched)\n• Bridge & rehab draw options for investors\n• Optional 5.99% zero-tax-return DSCR takeout once an investment ADU is rented (0.75% pts over $450K)\n• Closings in as little as 7–10 business days\n\nRun your numbers privately with zero credit pull:\ncapitalbridgesolutions.com/partners/contractors\nDirect desk: (949) 339-3555\n\nEqual Housing Opportunity. Subject to underwriting approval.\n\n#CaliforniaADU #ADUFinancing #KeepYour3Percent #CaliforniaHomeowners #RealEstateInvesting #DSCRLoans #CapitalBridgeSolutions`,
+  },
   {
     filmKey: 'film2_bright',
     pillar: 'integrity_film',
@@ -774,7 +789,7 @@ Return STRICT JSON ONLY:
  * Creates a deterministic, compliance-verified draft for one of the 3 final 9:16 Reels.
  */
 export function buildFinalFilmDraft(
-  filmKey: 'film2_bright' | 'film3_equity' | 'film4_dscr'
+  filmKey: 'film2_bright' | 'film3_equity' | 'film4_dscr' | 'film5_adu'
 ): SocialPostDraft {
   const topic = TOPIC_LIBRARY.find((t) => t.filmKey === filmKey) || TOPIC_LIBRARY[0];
   return {
