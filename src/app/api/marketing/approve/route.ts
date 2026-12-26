@@ -24,6 +24,10 @@ import {
   isZapierReelsWebhookConfigured,
   isVideoAlreadyPublishedOnReels,
 } from '@/lib/socialDraftEngine';
+import {
+  isDirectYouTubeConfigured,
+  publishShortToCBSYouTube,
+} from '@/lib/youtubeShortsPublisher';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -43,6 +47,7 @@ function renderStatusHtml(params: {
   message: string;
   tweetText?: string;
   tweetId?: string | null;
+  youtubeUrl?: string | null;
   targetUrl?: string;
   platformBadges?: string[];
   reelNotice?: string;
@@ -52,6 +57,11 @@ function renderStatusHtml(params: {
     ? `<a href="https://x.com/${CBS_X_HANDLE}/status/${encodeURIComponent(
         params.tweetId
       )}" target="_blank" style="display:inline-block;background:#0ea5e9;color:#03060e;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none;margin:6px;">View Live Post on X &rarr;</a>`
+    : '';
+  const youtubeLink = params.youtubeUrl
+    ? `<a href="${escapeHtml(
+        params.youtubeUrl
+      )}" target="_blank" style="display:inline-block;background:#ef4444;color:#ffffff;padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;margin:6px;">Watch YouTube Short &rarr;</a>`
     : '';
   const targetLink = params.targetUrl
     ? `<a href="${escapeHtml(
@@ -104,7 +114,7 @@ function renderStatusHtml(params: {
           )}</div>`
         : ''
     }
-    <div style="margin-top:20px;">${tweetLink}${targetLink}</div>
+    <div style="margin-top:20px;">${tweetLink}${youtubeLink}${targetLink}</div>
   </div>
 </body>
 </html>`;
@@ -173,6 +183,8 @@ async function publishDraft(params: {
 
   const hasReelVideo = Boolean(draft.reelMediaUrl?.trim().startsWith('https://'));
   const zapierConfigured = isZapierReelsWebhookConfigured();
+  const directYtConfigured = isDirectYouTubeConfigured();
+  const ytAlreadyPosted = Boolean(draft.zapierResponse?.youtubeDirect?.videoId);
   const duplicateReel = hasReelVideo
     ? await isVideoAlreadyPublishedOnReels(draft.reelMediaUrl, draft.id)
     : false;
@@ -181,27 +193,37 @@ async function publishDraft(params: {
   let wantX = !draft.tweetId;
   let wantIG = zapierConfigured && !draft.zapierDispatchedAt && !duplicateReel;
   let wantFB = zapierConfigured && !draft.zapierDispatchedAt && !duplicateReel;
-  let wantYT = zapierConfigured && !draft.zapierDispatchedAt && hasReelVideo && !duplicateReel;
+  let wantYT =
+    hasReelVideo &&
+    !duplicateReel &&
+    (directYtConfigured ? !ytAlreadyPosted : zapierConfigured && !draft.zapierDispatchedAt);
   let wantGBP = zapierConfigured && !draft.zapierDispatchedAt && !duplicateReel;
 
   if (mode === 'reels_only') {
     wantX = false;
     wantIG = zapierConfigured && !draft.zapierDispatchedAt;
     wantFB = zapierConfigured && !draft.zapierDispatchedAt;
-    wantYT = zapierConfigured && !draft.zapierDispatchedAt && hasReelVideo;
+    wantYT =
+      hasReelVideo &&
+      (directYtConfigured ? !ytAlreadyPosted : zapierConfigured && !draft.zapierDispatchedAt);
     wantGBP = zapierConfigured && !draft.zapierDispatchedAt;
   } else if (hasCustomSelection && selection) {
     wantX = Boolean(selection.x) && !draft.tweetId;
     wantIG = Boolean(selection.instagram) && zapierConfigured && !draft.zapierDispatchedAt;
     wantFB = Boolean(selection.facebook) && zapierConfigured && !draft.zapierDispatchedAt;
-    wantYT = Boolean(selection.youtube) && zapierConfigured && !draft.zapierDispatchedAt && hasReelVideo;
+    wantYT =
+      Boolean(selection.youtube) &&
+      hasReelVideo &&
+      (directYtConfigured ? !ytAlreadyPosted : zapierConfigured && !draft.zapierDispatchedAt);
     wantGBP = Boolean(selection.gbp) && zapierConfigured && !draft.zapierDispatchedAt;
   }
 
-  const wantAnyZapier = wantIG || wantFB || wantYT || wantGBP;
+  const wantDirectYT = wantYT && directYtConfigured;
+  const wantZapierYT = wantYT && !directYtConfigured;
+  const wantAnyZapier = wantIG || wantFB || wantZapierYT || wantGBP;
 
   // Guard if already completely published
-  if (!wantX && !wantAnyZapier) {
+  if (!wantX && !wantDirectYT && !wantAnyZapier) {
     return new NextResponse(
       renderStatusHtml({
         title: draft.status === 'posted' ? 'Already Published' : 'No Channels Selected',
@@ -212,9 +234,10 @@ async function publishDraft(params: {
             : 'Please select at least one social platform in the preview desk before publishing.',
         tweetText: draft.xText,
         tweetId: draft.tweetId,
+        youtubeUrl: draft.zapierResponse?.youtubeDirect?.url || null,
         targetUrl: draft.targetUrl,
         reelNotice: draft.zapierDispatchedAt
-          ? 'Instagram / Facebook / YouTube dispatch was already completed via Zapier.'
+          ? 'Instagram / Facebook / YouTube dispatch was already completed.'
           : undefined,
       }),
       { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
@@ -243,7 +266,48 @@ async function publishDraft(params: {
     }
   }
 
-  // 2. Dispatch to Zapier (Instagram + Facebook + YouTube Shorts + Google Business Profile)
+  // 2. Publish YouTube Short directly via YouTube Data API v3 (bypasses Zapier throttle)
+  let ytDirectResult: {
+    videoId: string;
+    url: string;
+    title: string;
+    privacyStatus: string;
+    channelId?: string;
+    publishedAt: string;
+  } | null = draft.zapierResponse?.youtubeDirect || null;
+  let ytDirectSucceeded = false;
+  let ytDirectError: string | null = null;
+
+  if (wantDirectYT && draft.reelMediaUrl) {
+    const tagsByPillar: Record<string, string[]> = {
+      equity_rescue_county: ['CaliforniaHomeowners', 'HomeEquity', 'MortgageRates', 'SecondMortgage', 'Shorts'],
+      dscr_investor: ['DSCRLoans', 'RealEstateInvestor', 'RentalProperty', 'HardMoneyExit', 'Shorts'],
+      hea_buyout: ['HomeEquityAgreement', 'HEABuyout', 'CaliforniaRealEstate', 'HomeEquity', 'Shorts'],
+      integrity_film: ['CapitalBridgeSolutions', 'CaliforniaMortgage', 'RealEstateFinancing', 'DSCRLoans', 'Shorts'],
+    };
+    const ytRes = await publishShortToCBSYouTube({
+      videoUrl: draft.reelMediaUrl,
+      title: finalYoutubeTitle,
+      description: finalCaption,
+      tags: tagsByPillar[draft.pillar] || ['CapitalBridgeSolutions', 'CaliforniaRealEstate', 'Shorts'],
+      privacyStatus: 'public',
+    });
+    if (ytRes.success && ytRes.videoId && ytRes.url) {
+      ytDirectSucceeded = true;
+      ytDirectResult = {
+        videoId: ytRes.videoId,
+        url: ytRes.url,
+        title: ytRes.title || finalYoutubeTitle,
+        privacyStatus: ytRes.privacyStatus || 'public',
+        channelId: ytRes.channelId,
+        publishedAt: new Date().toISOString(),
+      };
+    } else {
+      ytDirectError = ytRes.error || 'Direct YouTube Shorts upload failed';
+    }
+  }
+
+  // 3. Dispatch remaining platforms to Zapier (Instagram + Facebook + GBP, and YT fallback only if direct YT isn't configured)
   let zapResult = null;
   if (wantAnyZapier) {
     zapResult = await dispatchSocialToZapier(draft, {
@@ -253,7 +317,7 @@ async function publishDraft(params: {
       platforms: {
         facebook: wantFB,
         instagram: wantIG,
-        youtube: wantYT,
+        youtube: wantZapierYT,
         gbp: wantGBP,
       },
       forcePostType: hasReelVideo ? 'video' : 'image',
@@ -263,14 +327,16 @@ async function publishDraft(params: {
   const xSucceeded = wantX && !xError;
   const zapSucceeded = Boolean(zapResult?.dispatched);
 
-  if (!xSucceeded && !zapSucceeded) {
+  if (!xSucceeded && !ytDirectSucceeded && !zapSucceeded) {
     return new NextResponse(
       renderStatusHtml({
         title: 'Publish Failed',
         accent: '#f43f5e',
         message: 'Could not publish to the requested social channels.',
         tweetText: finalTweetText,
-        errorDetail: [xError, zapResult?.error].filter(Boolean).join(' | ') || 'Unknown error',
+        errorDetail:
+          [xError, ytDirectError, zapResult?.error].filter(Boolean).join(' | ') ||
+          'Unknown error',
         targetUrl: draft.targetUrl,
       }),
       { status: 502, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
@@ -283,18 +349,42 @@ async function publishDraft(params: {
   if (xSucceeded) {
     publishedBadges.push(attachedVideo ? `✓ X (@${CBS_X_HANDLE} + HD Video)` : `✓ X (@${CBS_X_HANDLE})`);
   }
+  if (ytDirectSucceeded) {
+    publishedBadges.push('✓ YouTube Short (Direct API)');
+  }
   if (zapSucceeded && wantIG) {
     publishedBadges.push(postMode === 'video' ? '✓ Instagram Reel' : '✓ Instagram Feed Card');
   }
   if (zapSucceeded && wantFB) {
     publishedBadges.push(postMode === 'video' ? '✓ Facebook Reel' : '✓ Facebook Page Photo');
   }
-  if (zapSucceeded && wantYT) {
+  if (zapSucceeded && wantZapierYT) {
     publishedBadges.push('✓ YouTube Short');
   }
   if (zapSucceeded && wantGBP) {
     publishedBadges.push('✓ Google Business Profile');
   }
+
+  const nextZapierResponse = {
+    ...(draft.zapierResponse || {}),
+    ...(zapResult
+      ? {
+          mode: zapResult.mode || postMode,
+          platforms: zapResult.platforms || {
+            facebook: wantFB,
+            instagram: wantIG,
+            youtube: wantZapierYT,
+            gbp: wantGBP,
+          },
+          imageUrl: zapResult.imageUrl || null,
+          httpStatus: zapResult.httpStatus || null,
+          body: zapResult.responseBody || null,
+          error: zapResult.error || null,
+        }
+      : {}),
+    ...(ytDirectResult ? { youtubeDirect: ytDirectResult } : {}),
+    ...(ytDirectError ? { youtubeDirectError: ytDirectError } : {}),
+  };
 
   await updateSocialDraft(id, {
     status: 'posted',
@@ -305,34 +395,36 @@ async function publishDraft(params: {
     postedAt: draft.postedAt || nowIso,
     zapierDispatchedAt: zapSucceeded ? nowIso : draft.zapierDispatchedAt || null,
     zapierDispatchStatus: zapResult ? zapResult.status : draft.zapierDispatchStatus || null,
-    zapierResponse: zapResult
-      ? {
-          mode: zapResult.mode || postMode,
-          platforms: zapResult.platforms || { facebook: wantFB, instagram: wantIG, youtube: wantYT, gbp: wantGBP },
-          imageUrl: zapResult.imageUrl || null,
-          httpStatus: zapResult.httpStatus || null,
-          body: zapResult.responseBody || null,
-          error: zapResult.error || null,
-        }
-      : draft.zapierResponse || null,
+    zapierResponse: Object.keys(nextZapierResponse).length > 0 ? nextZapierResponse : null,
   });
 
-  let reelNotice: string | undefined;
+  const notices: string[] = [];
+  if (ytDirectSucceeded && ytDirectResult?.url) {
+    notices.push(`▶️ YouTube Short live via Direct API: ${ytDirectResult.url}`);
+  } else if (ytDirectError) {
+    notices.push(`⚠️ YouTube Direct API failed: ${ytDirectError}`);
+  }
   if (zapSucceeded) {
     const zNames: string[] = [];
     if (wantIG) zNames.push(postMode === 'video' ? 'Instagram Reels' : 'Instagram Feed');
     if (wantFB) zNames.push(postMode === 'video' ? 'Facebook Reels' : 'Facebook Page Photo');
-    if (wantYT) zNames.push('YouTube Shorts');
+    if (wantZapierYT) zNames.push('YouTube Shorts');
     if (wantGBP) zNames.push('Google Business Profile');
-    reelNotice = `📲 Dispatched via Zapier to: ${zNames.join(' · ')}.`;
+    if (zNames.length > 0) {
+      notices.push(`📲 Dispatched via Zapier to: ${zNames.join(' · ')}.`);
+    }
   } else if (duplicateReel && !hasCustomSelection) {
-    reelNotice =
-      '🛡️ Duplicate Guard: Instagram, Facebook & YouTube were skipped because this 9:16 video is already live there.';
+    notices.push(
+      '🛡️ Duplicate Guard: Instagram, Facebook & YouTube were skipped because this 9:16 video is already live there.'
+    );
   } else if (zapResult?.status === 'failed') {
-    reelNotice = `⚠️ Zapier multi-platform dispatch failed${xSucceeded ? ' (X post succeeded)' : ''}: ${
-      zapResult.error || 'Unknown error'
-    }`;
+    notices.push(
+      `⚠️ Zapier multi-platform dispatch failed${xSucceeded || ytDirectSucceeded ? ' (other platforms succeeded)' : ''}: ${
+        zapResult.error || 'Unknown error'
+      }`
+    );
   }
+  const reelNotice = notices.length > 0 ? notices.join(' ') : undefined;
 
   // Send crisp Telegram confirmation listing every published channel
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
@@ -340,19 +432,23 @@ async function publishDraft(params: {
   if (botToken && chatId) {
     const liveUrl = tweetId
       ? `https://x.com/${CBS_X_HANDLE}/status/${tweetId}`
-      : draft.targetUrl;
+      : ytDirectResult?.url || draft.targetUrl;
     const channelsLine = publishedBadges.join(' · ');
-    const warningLine = xError
-      ? `\n⚠️ *X Warning:* ${xError}`
-      : zapResult?.status === 'failed'
-      ? `\n⚠️ *Zapier Warning:* ${zapResult.error || 'Dispatch failed'}`
+    const ytLine = ytDirectResult?.url
+      ? `\n▶️ [Watch Live YouTube Short](${ytDirectResult.url})`
       : '';
+    const warnings = [
+      xError ? `X: ${xError}` : null,
+      ytDirectError ? `YouTube: ${ytDirectError}` : null,
+      zapResult?.status === 'failed' ? `Zapier: ${zapResult.error || 'Dispatch failed'}` : null,
+    ].filter(Boolean);
+    const warningLine = warnings.length > 0 ? `\n⚠️ *Warning:* ${warnings.join(' | ')}` : '';
     await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: chatId,
-        text: `✅ *━━━ SOCIAL POST PUBLISHED • CBS DESK ━━━*\n\n*Topic:* ${draft.title}\n*Channels:* ${channelsLine}${warningLine}\n🔗 [Open Live Link](${liveUrl})`,
+        text: `✅ *━━━ SOCIAL POST PUBLISHED • CBS DESK ━━━*\n\n*Topic:* ${draft.title}\n*Channels:* ${channelsLine}${warningLine}\n🔗 [Open Live Link](${liveUrl})${ytLine}`,
         parse_mode: 'Markdown',
         disable_web_page_preview: true,
       }),
@@ -365,13 +461,14 @@ async function publishDraft(params: {
       accent: '#10b981',
       platformBadges: publishedBadges,
       message: xSucceeded && attachedVideo
-        ? `Your post + native HD video is live on @${CBS_X_HANDLE} (with clickable link in reply), and your selected Zapier channels have been dispatched.`
+        ? `Your post + native HD video is live on @${CBS_X_HANDLE} (with clickable link in reply), and your selected social channels have been published.`
         : `Your Capital Bridge Solutions post has been published cleanly with zero duplicates.`,
       tweetText: xSucceeded ? finalTweetText : undefined,
       tweetId,
+      youtubeUrl: ytDirectResult?.url || null,
       targetUrl: draft.targetUrl,
       reelNotice,
-      errorDetail: xError || undefined,
+      errorDetail: [xError, ytDirectError].filter(Boolean).join(' | ') || undefined,
     }),
     { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   );

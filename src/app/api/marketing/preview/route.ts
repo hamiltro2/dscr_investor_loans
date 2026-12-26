@@ -17,6 +17,7 @@ import {
   isZapierReelsWebhookConfigured,
   isVideoAlreadyPublishedOnReels,
 } from '@/lib/socialDraftEngine';
+import { isDirectYouTubeConfigured } from '@/lib/youtubeShortsPublisher';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -47,6 +48,8 @@ export async function GET(request: NextRequest) {
   const isPosted = draft.status === 'posted';
   const xAlreadyPosted = Boolean(draft.tweetId);
   const zapierConfigured = isZapierReelsWebhookConfigured();
+  const directYtConfigured = isDirectYouTubeConfigured();
+  const ytAlreadyPosted = Boolean(draft.zapierResponse?.youtubeDirect?.videoId);
   const zapierSent = Boolean(draft.zapierDispatchedAt);
   const hasReelVideo = Boolean(draft.reelMediaUrl?.trim().startsWith('https://'));
   const duplicateReel = hasReelVideo
@@ -60,14 +63,19 @@ export async function GET(request: NextRequest) {
   const defaultX = !xAlreadyPosted;
   const defaultIG = zapierConfigured && !zapierSent && !duplicateReel;
   const defaultFB = zapierConfigured && !zapierSent && !duplicateReel;
-  const defaultYT = zapierConfigured && !zapierSent && isFreshVideoLaunch;
+  const ytAvailable = directYtConfigured ? !ytAlreadyPosted : zapierConfigured && !zapierSent;
+  const defaultYT = ytAvailable && isFreshVideoLaunch;
   const defaultGBP = zapierConfigured && !zapierSent && !duplicateReel;
 
   const igFormatLabel = hasReelVideo ? 'Instagram Reel (9:16)' : 'Instagram Feed Card (4:5)';
   const fbFormatLabel = hasReelVideo ? 'Facebook Reel (9:16)' : 'Facebook Page Photo (4:5)';
   const ytFormatLabel = hasReelVideo
-    ? duplicateReel
+    ? ytAlreadyPosted
+      ? 'Already live on YouTube Shorts (Direct API)'
+      : duplicateReel
       ? 'Already Live on YouTube Shorts'
+      : directYtConfigured
+      ? 'YouTube Short (Direct API · Zero Throttle)'
       : 'YouTube Short (Public · Education)'
     : 'Video-only (skipped on graphic posts)';
 
@@ -244,12 +252,12 @@ export async function GET(request: NextRequest) {
             </span>
           </label>
 
-          <label class="channel-card ${!zapierConfigured || zapierSent || !hasReelVideo ? 'is-disabled' : ''}" for="ch-yt">
-            <input type="checkbox" id="ch-yt" name="publishYoutube" value="1" ${defaultYT ? 'checked' : ''} ${!zapierConfigured || zapierSent || !hasReelVideo ? 'disabled' : ''} />
+          <label class="channel-card ${!ytAvailable || !hasReelVideo ? 'is-disabled' : ''}" for="ch-yt">
+            <input type="checkbox" id="ch-yt" name="publishYoutube" value="1" ${defaultYT ? 'checked' : ''} ${!ytAvailable || !hasReelVideo ? 'disabled' : ''} />
             <span class="ch-text">
               <strong style="display:block;font-size:14px;color:#f8fafc;">YouTube Shorts</strong>
               <span style="display:block;font-size:12px;color:#94a3b8;margin-top:2px;">${
-                zapierSent ? 'Already dispatched via Zapier' : ytFormatLabel
+                !directYtConfigured && zapierSent ? 'Already dispatched via Zapier' : ytFormatLabel
               }</span>
             </span>
           </label>
@@ -311,7 +319,7 @@ export async function GET(request: NextRequest) {
 
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
         ${
-          xAlreadyPosted && zapierSent
+          xAlreadyPosted && zapierSent && (!hasReelVideo || !directYtConfigured || ytAlreadyPosted)
             ? `<a href="https://x.com/${CBS_X_HANDLE}/status/${encodeURIComponent(
                 draft.tweetId || ''
               )}" target="_blank" style="flex:1;text-align:center;background:#10b981;color:#03060e;padding:13px 20px;border-radius:14px;font-weight:800;text-decoration:none;font-size:14px;">Already Published Across Channels &rarr;</a>`
